@@ -17,4 +17,7 @@ private def p0 (t x z : Bool) : ℚ :=
 
 theorem OMA.solution : type_of% @OMA.S_mo_173052.main := by
   refine ⟨p0, ?_, ?_, ?_, ?_⟩
-  all_goals decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel

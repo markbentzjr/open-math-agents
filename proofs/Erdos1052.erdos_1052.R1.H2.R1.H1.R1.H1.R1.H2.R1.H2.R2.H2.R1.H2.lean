@@ -12,10 +12,6 @@ namespace E1052Exp13TwentyThree
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 
-private lemma f3 {n : ℕ} (h : ¬ 3 ∣ n) : n.factorization 3 = 0 :=
-  Nat.factorization_eq_zero_of_not_dvd h
-
-
 private lemma path_bound_w (g : ℕ → ℕ) (α β : ℕ → ℚ) :
     ∀ (n : ℕ) (P : Finset ℕ), P.card = n →
     (∀ p ∈ P, 0 < α p) →
@@ -373,7 +369,9 @@ private lemma βFun_bounds {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hp7 : p ≠
   have htpos : (0 : ℚ) < tVal := by norm_num [tVal]
   by_cases h31 : p = 31
   · subst h31
-    rw [f3 (n := 31 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (31 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   by_cases h47 : p = 47
   · subst h47
     have hv : (47 + 1 : ℕ).factorization 3 = 1 := by decide +kernel
@@ -384,7 +382,9 @@ private lemma βFun_bounds {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hp7 : p ≠
     rw [hv]; norm_num [βFun, tVal]
   by_cases h61 : p = 61
   · subst h61
-    rw [f3 (n := 61 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (61 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   by_cases h71 : p = 71
   · subst h71
     have hv : (71 + 1 : ℕ).factorization 3 = 2 := by decide +kernel
@@ -395,7 +395,9 @@ private lemma βFun_bounds {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hp7 : p ≠
     rw [hv]; norm_num [βFun, tVal]
   by_cases h127 : p = 127
   · subst h127
-    rw [f3 (n := 127 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (127 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   by_cases h137 : p = 137
   · subst h137
     have hv : (137 + 1 : ℕ).factorization 3 = 1 := by decide +kernel
@@ -406,31 +408,49 @@ private lemma βFun_bounds {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hp7 : p ≠
     rw [hv]; norm_num [βFun, tVal]
   by_cases h211 : p = 211
   · subst h211
-    rw [f3 (n := 211 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (211 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   by_cases h283 : p = 283
   · subst h283
-    rw [f3 (n := 283 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (283 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   by_cases h367 : p = 367
   · subst h367
-    rw [f3 (n := 367 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (367 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   by_cases h421 : p = 421
   · subst h421
-    rw [f3 (n := 421 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (421 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   by_cases h487 : p = 487
   · subst h487
-    rw [f3 (n := 487 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (487 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   by_cases h547 : p = 547
   · subst h547
-    rw [f3 (n := 547 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (547 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   by_cases h733 : p = 733
   · subst h733
-    rw [f3 (n := 733 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (733 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   by_cases h751 : p = 751
   · subst h751
-    rw [f3 (n := 751 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (751 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   by_cases h1093 : p = 1093
   · subst h1093
-    rw [f3 (n := 1093 + 1) (by decide)]; norm_num [βFun, tVal]
+    have hv : (1093 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; norm_num [βFun, tVal]
   have hdef : βFun p = (((p : ℚ) + 1) / ((p : ℚ) - 1)) / tVal ^ ((p + 1).factorization 3) := by
     simp [βFun, hp3, hp7, h31, h47, h53, h61, h71, h107, h127, h137, h191, h211, h283,
       h367, h421, h487, h547, h733, h751, h1093]
@@ -450,7 +470,9 @@ private lemma h4_step {p c : ℕ}
   obtain ⟨j, hj0, heq⟩ := parent_quot_exists hp hp2 hc hc2 hd
   by_cases h31 : c = 31
   · subst h31
-    rw [f3 (n := 31 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (31 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 50931 / 50000 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -478,12 +500,12 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 16
         · obtain ⟨k, hk⟩ := parent_quot_two_pow hj0 (by omega) (by omega) heq hmin' h3j
           rcases two_pow_cases_lt_16 hk hlt with rfl | rfl | rfl | rfl
-          · obtain rfl : p = 93 := by omega
-            norm_num at hp
-          · obtain rfl : p = 187 := by omega
-            norm_num at hp
-          · obtain rfl : p = 375 := by omega
-            norm_num at hp
+          · have hpeq : p = 93 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 187 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 375 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
           · have hpeq : p = 751 := by omega
             rw [hpeq]; norm_num [βFun]
         · have hpge : 1503 ≤ p := by omega
@@ -505,8 +527,8 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 4
         · have hcases : j = 1 ∨ j = 2 := by omega
           rcases hcases with rfl | rfl
-          · obtain rfl : p = 105 := by omega
-            norm_num at hp
+          · have hpeq : p = 105 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
           · have hpeq : p = 211 := by omega
             rw [hpeq]; norm_num [βFun]
         · have hpge : 423 ≤ p := by omega
@@ -517,7 +539,9 @@ private lemma h4_step {p c : ℕ}
       _ ≤ βFun 53 := by norm_num [βFun, tVal]
   by_cases h61 : c = 61
   · subst h61
-    rw [f3 (n := 61 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (61 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 100219 / 100000 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -527,10 +551,10 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 8
         · obtain ⟨k, hk⟩ := parent_quot_two_pow hj0 (by omega) (by omega) heq hmin' h3j
           rcases two_pow_cases_lt_8 hk hlt with rfl | rfl | rfl
-          · obtain rfl : p = 121 := by omega
-            norm_num at hp
-          · obtain rfl : p = 243 := by omega
-            norm_num at hp
+          · have hpeq : p = 121 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 243 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
           · have hpeq : p = 487 := by omega
             rw [hpeq]; norm_num [βFun]
         · have hpge : 975 ≤ p := by omega
@@ -551,8 +575,8 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 4
         · have hcases : j = 1 ∨ j = 2 := by omega
           rcases hcases with rfl | rfl
-          · obtain rfl : p = 141 := by omega
-            norm_num at hp
+          · have hpeq : p = 141 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
           · have hpeq : p = 283 := by omega
             rw [hpeq]; norm_num [βFun]
         · have hpge : 567 ≤ p := by omega
@@ -572,8 +596,8 @@ private lemma h4_step {p c : ℕ}
         exact (βFun_le_of_ge_div3 hp.two_le hpge (by decide) (three_dvd_of_quot heq h3j) hpB).trans
           (by norm_num [tVal])
       · by_cases hj1 : j = 1
-        · obtain rfl : p = 213 := by omega
-          norm_num at hp
+        · have hpeq : p = 213 := by omega
+          rw [hpeq] at hp; exact False.elim (by norm_num at hp)
         · have hpge : 427 ≤ p := by omega
           exact (βFun_le_of_ge hp.two_le hpge (by decide) hpB).trans (by norm_num)
     calc ((1 + 1 / (107 : ℚ)) / tVal ^ 3) * βFun p
@@ -582,7 +606,9 @@ private lemma h4_step {p c : ℕ}
       _ ≤ βFun 107 := by norm_num [βFun, tVal]
   by_cases h127 : c = 127
   · subst h127
-    rw [f3 (n := 127 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (127 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 2921 / 2920 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -592,16 +618,16 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 23
         · obtain ⟨k, hk⟩ := parent_quot_two_pow hj0 (by omega) hlt heq hmin' h3j
           rcases two_pow_cases_lt_23 hk hlt with rfl | rfl | rfl | rfl | rfl
-          · obtain rfl : p = 253 := by omega
-            norm_num at hp
-          · obtain rfl : p = 507 := by omega
-            norm_num at hp
-          · obtain rfl : p = 1015 := by omega
-            norm_num at hp
-          · obtain rfl : p = 2031 := by omega
-            norm_num at hp
-          · obtain rfl : p = 4063 := by omega
-            norm_num at hp
+          · have hpeq : p = 253 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 507 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 1015 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 2031 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 4063 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
         · have hpge : 5841 ≤ p := by omega
           exact (βFun_le_of_ge hp.two_le hpge (by decide) hpB).trans (by norm_num)
     calc (1 + 1 / (127 : ℚ)) * βFun p
@@ -620,8 +646,8 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 4
         · have hcases : j = 1 ∨ j = 2 := by omega
           rcases hcases with rfl | rfl
-          · obtain rfl : p = 273 := by omega
-            norm_num at hp
+          · have hpeq : p = 273 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
           · have hpeq : p = 547 := by omega
             rw [hpeq]; norm_num [βFun]
         · have hpge : 1095 ≤ p := by omega
@@ -643,16 +669,16 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 23
         · obtain ⟨k, hk⟩ := parent_quot_two_pow hj0 (by omega) hlt heq hmin' h3j
           rcases two_pow_cases_lt_23 hk hlt with rfl | rfl | rfl | rfl | rfl
-          · obtain rfl : p = 381 := by omega
-            norm_num at hp
-          · obtain rfl : p = 763 := by omega
-            norm_num at hp
-          · obtain rfl : p = 1527 := by omega
-            norm_num at hp
-          · obtain rfl : p = 3055 := by omega
-            norm_num at hp
-          · obtain rfl : p = 6111 := by omega
-            norm_num at hp
+          · have hpeq : p = 381 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 763 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 1527 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 3055 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 6111 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
         · have hpge : 8785 ≤ p := by omega
           exact (βFun_le_of_ge hp.two_le hpge (by decide) hpB).trans (by norm_num)
     calc ((1 + 1 / (191 : ℚ)) / tVal) * βFun p
@@ -661,7 +687,9 @@ private lemma h4_step {p c : ℕ}
       _ ≤ βFun 191 := by norm_num [βFun, tVal]
   by_cases h211 : c = 211
   · subst h211
-    rw [f3 (n := 211 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (211 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 12531 / 12500 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -678,7 +706,9 @@ private lemma h4_step {p c : ℕ}
       _ ≤ βFun 211 := by norm_num [βFun]
   by_cases h283 : c = 283
   · subst h283
-    rw [f3 (n := 283 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (283 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 6509 / 6508 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -688,16 +718,16 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 23
         · obtain ⟨k, hk⟩ := parent_quot_two_pow hj0 (by omega) hlt heq hmin' h3j
           rcases two_pow_cases_lt_23 hk hlt with rfl | rfl | rfl | rfl | rfl
-          · obtain rfl : p = 565 := by omega
-            norm_num at hp
-          · obtain rfl : p = 1131 := by omega
-            norm_num at hp
-          · obtain rfl : p = 2263 := by omega
-            norm_num at hp
-          · obtain rfl : p = 4527 := by omega
-            norm_num at hp
-          · obtain rfl : p = 9055 := by omega
-            norm_num at hp
+          · have hpeq : p = 565 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 1131 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 2263 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 4527 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 9055 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
         · have hpge : 13017 ≤ p := by omega
           exact (βFun_le_of_ge hp.two_le hpge (by decide) hpB).trans (by norm_num)
     calc (1 + 1 / (283 : ℚ)) * βFun p
@@ -705,7 +735,9 @@ private lemma h4_step {p c : ℕ}
       _ ≤ βFun 283 := by norm_num [βFun]
   by_cases h367 : c = 367
   · subst h367
-    rw [f3 (n := 367 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (367 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 100171 / 100000 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -722,7 +754,9 @@ private lemma h4_step {p c : ℕ}
       _ ≤ βFun 367 := by norm_num [βFun]
   by_cases h421 : c = 421
   · subst h421
-    rw [f3 (n := 421 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (421 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 9683 / 9682 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -732,16 +766,16 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 23
         · obtain ⟨k, hk⟩ := parent_quot_two_pow hj0 (by omega) hlt heq hmin' h3j
           rcases two_pow_cases_lt_23 hk hlt with rfl | rfl | rfl | rfl | rfl
-          · obtain rfl : p = 841 := by omega
-            norm_num at hp
-          · obtain rfl : p = 1683 := by omega
-            norm_num at hp
-          · obtain rfl : p = 3367 := by omega
-            norm_num at hp
-          · obtain rfl : p = 6735 := by omega
-            norm_num at hp
-          · obtain rfl : p = 13471 := by omega
-            norm_num at hp
+          · have hpeq : p = 841 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 1683 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 3367 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 6735 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 13471 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
         · have hpge : 19365 ≤ p := by omega
           exact (βFun_le_of_ge hp.two_le hpge (by decide) hpB).trans (by norm_num)
     calc (1 + 1 / (421 : ℚ)) * βFun p
@@ -749,7 +783,9 @@ private lemma h4_step {p c : ℕ}
       _ ≤ βFun 421 := by norm_num [βFun]
   by_cases h487 : c = 487
   · subst h487
-    rw [f3 (n := 487 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (487 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 7792 / 7791 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -759,14 +795,14 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 16
         · obtain ⟨k, hk⟩ := parent_quot_two_pow hj0 (by omega) (by omega) heq hmin' h3j
           rcases two_pow_cases_lt_16 hk hlt with rfl | rfl | rfl | rfl
-          · obtain rfl : p = 973 := by omega
-            norm_num at hp
-          · obtain rfl : p = 1947 := by omega
-            norm_num at hp
-          · obtain rfl : p = 3895 := by omega
-            norm_num at hp
-          · obtain rfl : p = 7791 := by omega
-            norm_num at hp
+          · have hpeq : p = 973 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 1947 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 3895 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 7791 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
         · have hpge : 15583 ≤ p := by omega
           exact (βFun_le_of_ge hp.two_le hpge (by decide) hpB).trans (by norm_num)
     calc (1 + 1 / (487 : ℚ)) * βFun p
@@ -774,7 +810,9 @@ private lemma h4_step {p c : ℕ}
       _ ≤ βFun 487 := by norm_num [βFun]
   by_cases h547 : c = 547
   · subst h547
-    rw [f3 (n := 547 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (547 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 3128 / 3125 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -791,7 +829,9 @@ private lemma h4_step {p c : ℕ}
       _ ≤ βFun 547 := by norm_num [βFun]
   by_cases h733 : c = 733
   · subst h733
-    rw [f3 (n := 733 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (733 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 2932 / 2931 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -801,10 +841,10 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 4
         · have hcases : j = 1 ∨ j = 2 := by omega
           rcases hcases with rfl | rfl
-          · obtain rfl : p = 1465 := by omega
-            norm_num at hp
-          · obtain rfl : p = 2931 := by omega
-            norm_num at hp
+          · have hpeq : p = 1465 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 2931 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
         · have hpge : 5863 ≤ p := by omega
           exact (βFun_le_of_ge hp.two_le hpge (by decide) hpB).trans (by norm_num)
     calc (1 + 1 / (733 : ℚ)) * βFun p
@@ -812,7 +852,9 @@ private lemma h4_step {p c : ℕ}
       _ ≤ βFun 733 := by norm_num [βFun]
   by_cases h751 : c = 751
   · subst h751
-    rw [f3 (n := 751 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (751 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 3004 / 3003 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -822,10 +864,10 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 4
         · have hcases : j = 1 ∨ j = 2 := by omega
           rcases hcases with rfl | rfl
-          · obtain rfl : p = 1501 := by omega
-            norm_num at hp
-          · obtain rfl : p = 3003 := by omega
-            norm_num at hp
+          · have hpeq : p = 1501 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 3003 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
         · have hpge : 6007 ≤ p := by omega
           exact (βFun_le_of_ge hp.two_le hpge (by decide) hpB).trans (by norm_num)
     calc (1 + 1 / (751 : ℚ)) * βFun p
@@ -833,7 +875,9 @@ private lemma h4_step {p c : ℕ}
       _ ≤ βFun 751 := by norm_num [βFun]
   by_cases h1093 : c = 1093
   · subst h1093
-    rw [f3 (n := 1093 + 1) (by decide)]; simp only [pow_zero, div_one]
+    have hv : (1093 + 1 : ℕ).factorization 3 = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (by decide)
+    rw [hv]; simp only [pow_zero, div_one]
     have hbp : βFun p ≤ 25139 / 25138 := by
       by_cases h3j : 3 ∣ j
       · have hj3 : 3 ≤ j := Nat.le_of_dvd hj0 h3j
@@ -843,16 +887,16 @@ private lemma h4_step {p c : ℕ}
       · by_cases hlt : j < 23
         · obtain ⟨k, hk⟩ := parent_quot_two_pow hj0 (by omega) hlt heq hmin' h3j
           rcases two_pow_cases_lt_23 hk hlt with rfl | rfl | rfl | rfl | rfl
-          · obtain rfl : p = 2185 := by omega
-            norm_num at hp
-          · obtain rfl : p = 4371 := by omega
-            norm_num at hp
-          · obtain rfl : p = 8743 := by omega
-            norm_num at hp
-          · obtain rfl : p = 17487 := by omega
-            norm_num at hp
-          · obtain rfl : p = 34975 := by omega
-            norm_num at hp
+          · have hpeq : p = 2185 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 4371 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 8743 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 17487 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
+          · have hpeq : p = 34975 := by omega
+            rw [hpeq] at hp; exact False.elim (by norm_num at hp)
         · have hpge : 50277 ≤ p := by omega
           exact (βFun_le_of_ge hp.two_le hpge (by decide) hpB).trans (by norm_num)
     calc (1 + 1 / (1093 : ℚ)) * βFun p

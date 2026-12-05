@@ -6,6 +6,7 @@ map `g⁻¹ : FC → FC/≡ ≅ NC`: `Nn ↦ ff`, `Ff, Nf ↦ fu`, `Fn ↦ ft`, 
 `Bb, Fb, Nb, Tb ↦ uu`, `Bt, Ft ↦ ut`, `Tn ↦ tf`, `Bf, Tf ↦ tu`, `Bn ↦ tt`. All conditions
 are finite and checked by `decide`.
 -/
+namespace OMA.P_arxiv_2105_15160
 
 open OMA.S_arxiv_2105_15160
 
@@ -40,5 +41,6 @@ theorem final :
       (∀ x, FC.des x ↔ NC.des (h x)) :=
   ⟨h, by decide, by decide, by decide, by decide, by decide⟩
 
+end OMA.P_arxiv_2105_15160
 
-theorem OMA.solution : type_of% @OMA.S_arxiv_2105_15160.main := final
+theorem OMA.solution : type_of% @OMA.S_arxiv_2105_15160.main := OMA.P_arxiv_2105_15160.final

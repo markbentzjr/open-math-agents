@@ -1,9 +1,11 @@
 import OMAStatements.S_mo_451483
 
 /-!
-Shorter proof based on the accepted contribution credited to @connoranderson.
-The unitary invariance and spectral exponential steps are simplified.
-Original mathematical source: Haimeng Zhao, https://mathoverflow.net/questions/451483.
+Faithful credited port of @connoranderson's complete proof:
+https://github.com/connoranderson/open-math-agents/blob/b6e41b777237598b495ef1f0c641788d2038684d/proofs/mo-451483.lean
+Linked from merged statement PR #25688 and task-desk DONE #117794.
+The mathematical source below is unchanged. This registers prior proof work.
+Source: Haimeng Zhao, https://mathoverflow.net/questions/451483 (CC BY-SA 4.0).
 Credit Terry Tao and fedja for the endpoint obstruction in the source discussion.
 -/
 
@@ -64,10 +66,11 @@ private lemma fro_unitaries {n : ℕ} (U V : unitaryGroup (Fin n) ℂ) (T : Mat 
   have hU : (U:Mat n)*star (U:Mat n) = 1 := Unitary.coe_mul_star_self U
   have hV : (V:Mat n)*star (V:Mat n) = 1 := Unitary.coe_mul_star_self V
   rw [fro_trace,fro_trace,star_mul,star_mul,star_star]
-  simp only [mul_assoc]
-  rw [←mul_assoc (V:Mat n) (star (V:Mat n)), hV, one_mul]
-  rw [←mul_assoc, ←mul_assoc, trace_mul_cycle]
-  simp [←mul_assoc (U:Mat n) (star (U:Mat n)), hU]
+  have h : (star (U:Mat n)*T*V)*(star (V:Mat n)*(star T*U)) =
+        star (U:Mat n)*(T*star T)*U := by
+    calc _ = star (U:Mat n)*T*((V:Mat n)*star (V:Mat n))*star T*U := by simp only [mul_assoc]
+      _ = _ := by rw [hV,mul_one];simp only [mul_assoc]
+  rw [h,trace_mul_cycle,hU,one_mul]
 
 lemma mixed_fro {n : ℕ} (U V : Matrix.unitaryGroup (Fin n) ℂ) (f g : Fin n → ℂ) :
     froSq (Unitary.conjStarAlgAut ℂ (Mat n) U (Matrix.diagonal f) -
@@ -79,9 +82,11 @@ lemma mixed_fro {n : ℕ} (U V : Matrix.unitaryGroup (Fin n) ℂ) (f g : Fin n �
   rw [←fro_unitaries U V]
   simp only [Unitary.conjStarAlgAut_apply,mul_sub,sub_mul]
   have hf : star (U:Mat n)*((U:Mat n)*diagonal f*star (U:Mat n))*V = diagonal f*W := by
-    simp [W, ←mul_assoc, hU]
+    calc _ = (star (U:Mat n)*U)*diagonal f*W := by simp only [W,mul_assoc]
+      _ = _ := by rw [hU,one_mul]
   have hg : star (U:Mat n)*((V:Mat n)*diagonal g*star (V:Mat n))*V = W*diagonal g := by
-    simp [W, mul_assoc, hV]
+    calc _ = W*diagonal g*(star (V:Mat n)*V) := by simp only [W,mul_assoc]
+      _ = _ := by rw [hV,mul_one]
   rw [hf,hg]
   unfold froSq
   apply sum_congr rfl
@@ -107,11 +112,14 @@ lemma phase_diag {n : ℕ} (v : Fin n → ℝ) :
 
 lemma phase_spectral {n : ℕ} (A : Mat n) (hA : A.IsHermitian) :
     phase A = conjStarAlgAut ℂ (Mat n) hA.eigenvectorUnitary (diagonal (fun i => unitPoint (hA.eigenvalues i))) := by
-  conv_lhs => rw [hA.spectral_theorem]
+  let U := hA.eigenvectorUnitary
+  let D : Mat n := diagonal (fun i => (hA.eigenvalues i:ℂ))
+  have h : A = conjStarAlgAut ℂ (Mat n) U D := hA.spectral_theorem
+  change phase A = conjStarAlgAut ℂ (Mat n) U _
   rw [←phase_diag]
-  unfold phase
-  rw [←map_smul]
-  exact Matrix.exp_units_conj (Unitary.toUnits hA.eigenvectorUnitary) _
+  change NormedSpace.exp (I • A) = conjStarAlgAut ℂ (Mat n) U (NormedSpace.exp (I • D))
+  rw [h,←map_smul]
+  exact Matrix.exp_units_conj (Unitary.toUnits U) (I • D)
 
 lemma scalar_sharp (r : ℝ) (hr : 0<r) (hp : r≤Real.pi) :
     0 < froSq (scalar r - scalar (-r)) ∧

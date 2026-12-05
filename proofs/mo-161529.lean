@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_161529
-import Mathlib
+import Mathlib.Topology.MetricSpace.GromovHausdorff
 
 open GromovHausdorff
 

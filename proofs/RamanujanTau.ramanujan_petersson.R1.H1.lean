@@ -40,10 +40,14 @@ lemma coeff_tprod_eq (N j : ℕ) (hj : j ≤ N) :
     have hnT : n ∉ T := (Finset.mem_sdiff.mp hn).2
     have hnN : N + 1 ≤ (n : ℕ) := by
       by_contra hc
-      exact hnT (Finset.mem_map.mpr ⟨n.natPred, Finset.mem_range.mpr (by
-        change (n : ℕ) - 1 < N
-        have := n.pos
-        omega), n.succPNat_natPred⟩)
+      apply hnT
+      simp only [T, Finset.mem_map, Finset.mem_range]
+      have hpos := n.pos
+      have hlt : (n : ℕ) - 1 < N := by omega
+      refine ⟨(n : ℕ) - 1, hlt, ?_⟩
+      apply PNat.eq
+      show (n : ℕ) - 1 + 1 = n
+      omega
     have h1 : ((1 : PowerSeries ℤ) - X ^ (n : ℕ)) - 1 ∣
         ((1 : PowerSeries ℤ) - X ^ (n : ℕ)) ^ 24 - 1 ^ 24 := sub_dvd_pow_sub_pow _ _ _
     rw [one_pow] at h1
@@ -101,6 +105,10 @@ noncomputable def G (q : ℂ) : ℂ := ∏' i, (1 - q ^ (i + 1))
 
 noncomputable def F' (q : ℂ) : ℂ := q * G q ^ 24
 
+lemma pN_eval (N : ℕ) (q : ℂ) :
+    (pN N).eval q = q * (∏ i ∈ Finset.range N, (1 - q ^ (i + 1))) ^ 24 := by
+  simp [pN, Polynomial.eval_prod]
+
 lemma tluo_F : TendstoLocallyUniformlyOn (fun N q => (pN N).eval q) F' Filter.atTop
     (Metric.ball (0 : ℂ) 1) := by
   have hG : ContinuousOn G (Metric.ball (0 : ℂ) 1) :=
@@ -124,7 +132,7 @@ lemma tluo_F : TendstoLocallyUniformlyOn (fun N q => (pN N).eval q) F' Filter.at
   have := (const_tluo (f := fun q : ℂ => q)).mul₀ (hpow 24) continuousOn_id (hG.pow 24)
   convert this using 1
   · ext N q
-    simp [pN, Polynomial.eval_prod]
+    simp [pN_eval]
   · ext q
     simp [F']
 
@@ -154,11 +162,19 @@ lemma cusp_eq : UpperHalfPlane.cuspFunction 1 ModularForm.discriminant =ᶠ[nhds
   simp only [F', G]
   rw [(ModularForm.multipliable_one_sub_pow (by simpa using hq)).tprod_pow]
 
+lemma iter_eventually {f g : ℂ → ℂ} (h : f =ᶠ[nhds 0] g) (k : ℕ) :
+    iteratedDeriv k f =ᶠ[nhds 0] iteratedDeriv k g := by
+  induction k with
+  | zero => simpa using h
+  | succ k ih =>
+    simp only [iteratedDeriv_succ]
+    exact ih.deriv
+
 end OMA.H1Aux
 
 theorem OMA.solution : OMA.R_RamanujanTau_ramanujan_petersson_R1.H1 := by
   intro n
-  rw [UpperHalfPlane.qExpansion_coeff, OMA.H1Aux.cusp_eq.iteratedDeriv_eq n,
+  rw [UpperHalfPlane.qExpansion_coeff, (OMA.H1Aux.iter_eventually OMA.H1Aux.cusp_eq n).eq_of_nhds,
     OMA.H1Aux.iter_F'_zero, ← mul_assoc,
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)), one_mul]
 

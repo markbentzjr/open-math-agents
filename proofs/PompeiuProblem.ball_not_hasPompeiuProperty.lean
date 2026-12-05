@@ -1,9 +1,7 @@
 import FormalConjectures.Wikipedia.PompeiuProblem
 import Mathlib.Analysis.Fourier.Inversion
 
-/-! A Fourier transform argument using centered second differences of the ball indicator.
-Original formalization by @MrSeizy. This shortening uses continuity automation and
-standard translation and negation rewrites. -/
+/-! A Fourier transform argument using centered second differences of the ball indicator. -/
 
 open Filter MeasureTheory Complex Module Metric Real
 open scoped Topology FourierTransform RealInnerProductSpace ComplexConjugate
@@ -43,7 +41,7 @@ private theorem nonneg_at_zero {f : V → ℂ} (hf : Integrable f)
     have he : g w = (Real.exp (-c⁻¹ * ‖w‖ ^ 2) : ℝ) := by simp [g]
     change 0 ≤ (g w * 𝓕 f w).re
     rw [he, re_ofReal_mul]
-    exact mul_nonneg (Real.exp_nonneg _) (hp w)
+    exact mul_nonneg (Real.exp_pos (-c⁻¹ * ‖w‖ ^ 2)).le (hp w)
   · rw [integral_undef hi]
     simp
 
@@ -76,7 +74,11 @@ omit [InnerProductSpace ℝ V] [MeasurableSpace V] [BorelSpace V] [FiniteDimensi
 private theorem secondDiff_continuousAt (a x : V) {f : V → ℂ} (h₁ : ContinuousAt f (x + a))
     (h₂ : ContinuousAt f (x + -a)) (h₃ : ContinuousAt f x) : ContinuousAt (secondDiff a f) x := by
   unfold secondDiff
-  fun_prop
+  apply ContinuousAt.add
+  · apply ContinuousAt.add
+    · exact h₁.comp (f := fun y ↦ y + a) (continuous_id.add_const a).continuousAt
+    · exact h₂.comp (f := fun y ↦ y + -a) (continuous_id.add_const (-a)).continuousAt
+  · exact h₃.const_smul (-2 : ℂ)
 
 private noncomputable def ballIndicator (c : V) (r : ℝ) : V → ℂ :=
   (ball c r).indicator (fun _ ↦ 1)
@@ -96,7 +98,7 @@ private theorem exists_negative_frequency [Nontrivial V] {r : ℝ} (hr : 0 < r) 
   have hdouble : ‖a + a‖ = 2 * ‖a‖ := by
     rw [← two_smul ℝ a, norm_smul]
     norm_num
-  have hneg : ‖-a + -a‖ = ‖a + a‖ := by rw [← neg_add, norm_neg]
+  have hneg : ‖-a + -a‖ = ‖a + a‖ := by rw [show -a + -a = -(a + a) by abel, norm_neg]
   -- The five sample points lie strictly inside or strictly outside the ball.
   have cont : ContinuousAt (secondDiff a (secondDiff a (ballIndicator (0 : V) r))) 0 := by
     apply secondDiff_continuousAt <;> apply secondDiff_continuousAt <;> apply ballIndicator_continuousAt <;>
@@ -157,11 +159,14 @@ theorem OMA.solution : type_of% @PompeiuProblem.ball_not_hasPompeiuProperty := b
   let V := EuclideanSpace ℝ (Fin (N + 1))
   obtain ⟨w, hw⟩ := exists_zero_frequency (V := V) hr
   let e : V → ℂ := fun x ↦ (Real.fourierChar (-⟪x, w⟫) : ℂ)
-  have ec : Continuous e := by dsimp [e]; fun_prop
+  have ec : Continuous e := by
+    exact continuous_subtype_val.comp (Real.continuous_fourierChar.comp
+      (continuous_id.inner continuous_const).neg)
   have translated (b : V) : 𝓕 (ballIndicator b r) w = 0 := by
     have h : ballIndicator b r = (ballIndicator 0 r) ∘ fun x ↦ x + -b := by
-      ext x
-      simp [ballIndicator, Set.indicator, Metric.mem_ball, dist_eq_norm, sub_eq_add_neg]
+      funext x
+      simp only [ballIndicator, Function.comp_apply, Set.indicator, Metric.mem_ball,
+        dist_eq_norm, sub_eq_add_neg, neg_zero, add_zero]
     rw [h]
     change VectorFourier.fourierIntegral _ _ _ _ _ = 0
     rw [VectorFourier.fourierIntegral_comp_add_right]

@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a380346
--- Credit: @uchiha-asha
+import Mathlib
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a380346.main := fun _ => rfl
+theorem OMA.solution : type_of% @OMA.S_oeis_a380346.main := by
+  (intros; aesop)

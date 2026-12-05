@@ -9,72 +9,96 @@ The 50-colouring excludes isometric copies in every dimension. The final lemma
 relates isometric copies to the pinned congruence formulation. Port by @marcusbuffett.
 -/
 
--- ===== source module Combinatorics.SphericalRamsey.Model =====
+-- ===== source module OAI.Combinatorics.SphericalRamsey.Model =====
 
 section
+
+namespace OAI
 
 /-
 The explicit twelve-point cc and the ordinary Euclidean Ramsey property.
 These definitions contain no proof-specific field derivation or affine-placement assumption.
 -/
-section
+noncomputable section
 
-noncomputable abbrev ch (n : ℕ) := EuclideanSpace ℝ (Fin n)
-noncomputable abbrev cg := Fin 3 × Fin 4
+namespace GrahamSpherical
+
+abbrev ch (n : ℕ) := EuclideanSpace ℝ (Fin n)
+abbrev cg := Fin 3 × Fin 4
 
 /-- The factorial series starts at `1!`. -/
-noncomputable def bx : ℝ := ∑' m : ℕ, 1 / (10 : ℝ) ^ ((m + 1).factorial)
+def bx : ℝ := ∑' m : ℕ, 1 / (10 : ℝ) ^ ((m + 1).factorial)
 
-noncomputable def ck : ℝ := (1 - bx ^ 2) / (1 + bx ^ 2)
-noncomputable def cl : ℝ := (2 * bx) / (1 + bx ^ 2)
+def ck : ℝ := (1 - bx ^ 2) / (1 + bx ^ 2)
+def cl : ℝ := (2 * bx) / (1 + bx ^ 2)
 
-noncomputable def bi (q : Fin 4) : Fin 2 → ℝ :=
+def bi (q : Fin 4) : Fin 2 → ℝ :=
   if q = 0 then ![1, 0] else
   if q = 1 then ![-1, 0] else
   if q = 2 then ![0, 1] else ![0, -1]
 
 /-- First the positively rotated square, then the negatively rotated square,
 and finally the original coordinate square. -/
-noncomputable def bs (i : cg) : Fin 2 → ℝ :=
+def bs (i : cg) : Fin 2 → ℝ :=
   let q := bi i.2
   if i.1 = 0 then ![ck * q 0 - cl * q 1, cl * q 0 + ck * q 1] else
   if i.1 = 1 then ![ck * q 0 + cl * q 1, -cl * q 0 + ck * q 1] else q
 
-noncomputable def ce (i : cg) : ch 2 := WithLp.toLp 2 (bs i)
+def ce (i : cg) : ch 2 := WithLp.toLp 2 (bs i)
 
-noncomputable def cc : Set (ch 2) := Set.range ce
+def cc : Set (ch 2) := Set.range ce
 
-noncomputable def cf (i : cg) : ℤ := if i.1 = 2 then -2 else 1
+def cf (i : cg) : ℤ := if i.1 = 2 then -2 else 1
 
 /-- Arbitrary colorings and exact distance-preserving copies; no measurability,
 computability, continuity of the coloring, or extension of the copy is assumed. -/
-noncomputable def bv {d n r : ℕ} (X : Set (ch d)) (color : ch n → Fin r) : Prop :=
+def bv {d n r : ℕ} (X : Set (ch d)) (color : ch n → Fin r) : Prop :=
   ¬ ∃ f : X → ch n, Isometry f ∧ ∃ c : Fin r, ∀ x, color (f x) = c
+
+end GrahamSpherical
 
 end
 
 /- Independent statement of the full authored result. -/
+namespace GrahamSpherical.Specification
+
+end GrahamSpherical.Specification
+
+end OAI
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.Specification =====
+-- ===== source module OAI.Combinatorics.SphericalRamsey.Specification =====
 
 section
+
+
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.Ramsey =====
+-- ===== source module OAI.Combinatorics.SphericalRamsey.Ramsey =====
 
 section
+
+namespace OAI
+
+namespace GrahamSpherical
+
+end GrahamSpherical
+
+end OAI
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.Coloring =====
+-- ===== source module OAI.Combinatorics.SphericalRamsey.Coloring =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
 open scoped BigOperators
+namespace GrahamSpherical
 
 /-- The actual fifty-residue rounding obstruction. No nonnegativity or
 geometric surrogate is required of the twelve input energies. -/
@@ -137,13 +161,21 @@ theorem ax (e : (Fin 3 × Fin 4) → ℝ)
   have hSu' : S < (32 : ℤ) := by exact_mod_cast hSu
   omega
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.DerivationCoordinates =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.DerivationCoordinates =====
 
 section
+
+namespace OAI
+
+namespace GrahamSpherical
 
 /-- Only the algebraic quotient rule is used; no continuity or differentiation
 of the infinite series defining the bx is involved. -/
@@ -166,14 +198,21 @@ theorem ag (D : Derivation ℤ ℝ ℝ) (t : ℝ)
     field_simp [hden]
     ring
 
+end GrahamSpherical
+
+end OAI
+
 end
 
--- ===== source module Combinatorics.SphericalRamsey.EnergyIdentity =====
+-- ===== source module OAI.Combinatorics.SphericalRamsey.EnergyIdentity =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
 open scoped BigOperators
+namespace GrahamSpherical
 
 theorem bh : ck ^ 2 + cl ^ 2 = 1 := by
   have hden : (1 + bx ^ 2 : ℝ) ≠ 0 := by positivity
@@ -224,23 +263,30 @@ theorem af {n : ℕ}
   rw [← Finset.mul_sum, Finset.sum_add_distrib, hA, hB]
   norm_num
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.MonochromaticObstruction =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.MonochromaticObstruction =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
 open scoped BigOperators
+namespace GrahamSpherical
 
 /-- The actual finite squared Euclidean energy of the entrywise derivation. -/
-noncomputable def bf {n : ℕ} (D : Derivation ℤ ℝ ℝ) (y : ch n) : ℝ :=
+def bf {n : ℕ} (D : Derivation ℤ ℝ ℝ) (y : ch n) : ℝ :=
   ∑ j : Fin n, (D (y j)) ^ 2
 
 /-- Native integer floor and Euclidean remainder, reindexed into Fin 50. -/
-noncomputable def bt {n : ℕ} (e : ch n → ℝ) (y : ch n) : Fin 50 :=
+def bt {n : ℕ} (e : ch n → ℝ) (y : ch n) : Fin 50 :=
   ⟨((Int.floor (3 * e y)) % 50).toNat, by
     have h0 := Int.emod_nonneg (Int.floor (3 * e y)) (by norm_num : (50 : ℤ) ≠ 0)
     have hlt := Int.emod_lt_of_pos (Int.floor (3 * e y)) (by norm_num : (0 : ℤ) < 50)
@@ -271,16 +317,23 @@ theorem ah {n : ℕ} (e : ch n → ℝ)
   apply ae e
   exact (hc ⟨ce i, ⟨i, rfl⟩⟩).trans (hc ⟨ce j, ⟨j, rfl⟩⟩).symm
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.AffineCopyCore =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.AffineCopyCore =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
 open scoped RealInnerProductSpace
+namespace GrahamSpherical
 
 /-- Polarization in the actual real Euclidean inner product. -/
 lemma bp (n : ℕ) (x y : ch n) :
@@ -347,16 +400,23 @@ lemma aj {ι : Type*} {n : ℕ}
     _ = p + ((a i-1) • A + b i • B) := by rw [hv]
     _ = c + a i • A + b i • B := by dsimp [c,A]; module
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.AffineCopy =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.AffineCopy =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
 open scoped RealInnerProductSpace BigOperators
+namespace GrahamSpherical
 
 lemma bo (i j : cg) :
     dist (ce i) (ce j) ^ 2 =
@@ -426,16 +486,23 @@ lemma bl {n : ℕ} (A : ch n) :
     (∑ j : Fin n, A j ^ 2) = (inner ℝ (A) (A)) := by
   rw [real_inner_self_eq_norm_sq, EuclideanSpace.real_norm_sq_eq]
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.CopyInvariant =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.CopyInvariant =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
 open scoped BigOperators RealInnerProductSpace
+namespace GrahamSpherical
 
 /-- All distance-preserving copies, with no affine-form or dimension premise. -/
 theorem ai {n : ℕ}
@@ -469,58 +536,74 @@ theorem ap {n : ℕ}
     bv cc (bt (bf (n := n) D)) :=
   ah _ (ai D hD)
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.RealTranscendenceBasis =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.RealTranscendenceBasis =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
+namespace GrahamSpherical
 
 /-- The designated transcendental real is retained in the actual maximal
 algebraically independent subset of the real field. -/
 theorem aa (a : ℝ)
     (ha : Transcendental ℚ a) :
     ∃ B : Set ℝ, a ∈ B ∧ IsTranscendenceBasis ℚ (fun b : B => (b : ℝ)) := by
-  have hs : AlgebraicIndepOn ℚ id ({a} : Set ℝ) := (algebraicIndependent_singleton_iff
+  have hs : AlgebraicIndepOn ℚ id ({a} : Set ℝ) := by
+    exact (algebraicIndependent_singleton_iff
       (R := ℚ) (x := fun b : ({a} : Set ℝ) => (b : ℝ)) ⟨a, by simp⟩).2 ha
   obtain ⟨B, hsub, hB⟩ := exists_isTranscendenceBasis_superset hs
   exact ⟨B, hsub (by simp), hB⟩
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.BasisDerivation =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.BasisDerivation =====
 
 section
 
-section
+namespace OAI
 
-noncomputable abbrev cj (ι : Type*) := MvPolynomial ι ℚ
-noncomputable abbrev cd (ι : Type*) := FractionRing (cj ι)
+noncomputable section
 
-noncomputable def bc {ι : Type*} :
+namespace GrahamSpherical
+
+private abbrev cj (ι : Type*) := MvPolynomial ι ℚ
+private abbrev cd (ι : Type*) := FractionRing (cj ι)
+
+private def bc {ι : Type*} :
     ℚ →+* TrivSqZeroExt (cd ι) (cd ι) :=
   (TrivSqZeroExt.inlHom _ _).comp (algebraMap ℚ (cd ι))
 
-noncomputable def bm {ι : Type*} (i j : ι) :
+private def bm {ι : Type*} (i j : ι) :
     TrivSqZeroExt (cd ι) (cd ι) := by
   classical
   exact (algebraMap (cj ι) (cd ι) (MvPolynomial.X j),
     if j = i then 1 else 0)
 
-noncomputable def be {ι : Type*} (i : ι) :
+private def be {ι : Type*} (i : ι) :
     cj ι →+* TrivSqZeroExt (cd ι) (cd ι) :=
   MvPolynomial.eval₂Hom bc (bm i)
 
-theorem ba {ι : Type*} (i j : ι) :
+private theorem ba {ι : Type*} (i j : ι) :
     be i (MvPolynomial.X j) = bm i j :=
   MvPolynomial.eval₂Hom_X' bc (bm i) j
 
-theorem au {ι : Type*} (i : ι) (p : cj ι) :
+private theorem au {ι : Type*} (i : ι) (p : cj ι) :
     (be i p).fst = algebraMap (cj ι) (cd ι) p := by
   classical
   have h : (TrivSqZeroExt.fstHom (cd ι) (cd ι) (cd ι)).toRingHom.comp
@@ -530,16 +613,16 @@ theorem au {ι : Type*} (i : ι) (p : cj ι) :
     · exact congrArg TrivSqZeroExt.fst (ba i j)
   exact RingHom.congr_fun h p
 
-theorem ao {ι : Type*} (i : ι)
+private theorem ao {ι : Type*} (i : ι)
     (y : nonZeroDivisors (cj ι)) : IsUnit (be i y) := by
   rw [TrivSqZeroExt.isUnit_iff_isUnit_fst, au]
   exact IsFractionRing.isUnit_map_of_injective (IsFractionRing.injective (cj ι) (cd ι)) y
 
-noncomputable def bk {ι : Type*} (i : ι) :
+private def bk {ι : Type*} (i : ι) :
     cd ι →+* TrivSqZeroExt (cd ι) (cd ι) :=
   IsLocalization.lift (ao i)
 
-theorem ay {ι : Type*} (i : ι) (x : cd ι) :
+private theorem ay {ι : Type*} (i : ι) (x : cd ι) :
     (bk i x).fst = x := by
   have h : (TrivSqZeroExt.fstHom (cd ι) (cd ι) (cd ι)).toRingHom.comp
       (bk i) = RingHom.id (cd ι) := by
@@ -551,7 +634,7 @@ theorem ay {ι : Type*} (i : ι) (x : cd ι) :
     rw [bk, IsLocalization.lift_eq, au]
   exact RingHom.congr_fun h x
 
-noncomputable def bb {ι : Type*} (i : ι) :
+private def bb {ι : Type*} (i : ι) :
     Derivation ℤ (cd ι) (cd ι) where
   toFun x := (bk i x).snd
   map_add' x y := congrArg TrivSqZeroExt.snd (map_add (bk i) x y)
@@ -567,7 +650,7 @@ noncomputable def bb {ι : Type*} (i : ι) :
       x * (bk i y).snd + y * (bk i x).snd
     rw [mul_comm (bk i x).snd y]
 
-theorem aw {ι : Type*} (i : ι) :
+private theorem aw {ι : Type*} (i : ι) :
     bb i (algebraMap (cj ι) (cd ι) (MvPolynomial.X i)) = 1 := by
   classical
   change (bk i (algebraMap (cj ι) (cd ι) (MvPolynomial.X i))).snd = 1
@@ -600,15 +683,21 @@ theorem ac {ι : Type*} (b : ι → ℝ)
   change e (bb i (e.symm (e _))) = 1
   rw [e.symm_apply_apply, aw, map_one]
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.AlgebraicExtension =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.AlgebraicExtension =====
 
 section
 
-namespace AlgebraicExtension
+namespace OAI
+
+namespace GrahamSpherical.AlgebraicExtension
 
 open IntermediateField
 open scoped Differential
@@ -684,15 +773,20 @@ theorem bg (D : Derivation ℤ F F) :
   let : Differential F := ⟨D⟩
   exact ⟨(ar (F := F) (K := K)).deriv, bj⟩
 
-end AlgebraicExtension
+end GrahamSpherical.AlgebraicExtension
+
+end OAI
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.RealDerivation =====
+-- ===== source module OAI.Combinatorics.SphericalRamsey.RealDerivation =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
+namespace GrahamSpherical
 
 /-- Prescribe a derivation at any transcendental real, with an arbitrary real
 ci. The final scalar need not belong to the rational-function subfield. -/
@@ -707,7 +801,8 @@ theorem aq (a c : ℝ) (ha : Transcendental ℚ a) :
   obtain ⟨δ, hδ⟩ := ac b hB.1 i
   obtain ⟨D, hD⟩ := AlgebraicExtension.bg (K := ℝ) δ
   let x : F := ⟨b i, IntermediateField.subset_adjoin ℚ (Set.range b) ⟨i, rfl⟩⟩
-  have hδx : δ x = 1 := hδ
+  have hδx : δ x = 1 := by
+    exact hδ
   have hDa : D a = 1 := by
     have h := hD x
     rw [hδx, map_one] at h
@@ -715,15 +810,23 @@ theorem aq (a c : ℝ) (ha : Transcendental ℚ a) :
   refine ⟨c • D, ?_⟩
   simp [Derivation.smul_apply, hDa]
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.Parameter =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.Parameter =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
+
+namespace GrahamSpherical
 
 /-- The native series includes the additional factorial-zero term. -/
 theorem az :
@@ -744,15 +847,22 @@ theorem am : Transcendental ℚ bx := by
     (IsFractionRing.isAlgebraic_iff ℤ ℚ ℝ).mpr hsum
   exact (transcendental_liouvilleNumber (m := 10) (by norm_num)) hint
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.WitnessScalars =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.WitnessScalars =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
+namespace GrahamSpherical
 
 theorem bd : 0 < 1 + bx ^ 2 := by positivity
 
@@ -761,15 +871,22 @@ theorem bq : ck ^ 2 + cl ^ 2 = 1 := by
   field_simp [ne_of_gt bd]
   ring
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.WitnessCoordinates =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.WitnessCoordinates =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
+namespace GrahamSpherical
 
 theorem bu (i : cg) : ‖ce i‖ = 1 := by
   have hs : ‖ce i‖ ^ 2 = 1 := by
@@ -784,15 +901,22 @@ theorem av : cc ⊆ Metric.sphere (0 : ch 2) 1 := by
   rintro x ⟨i, rfl⟩
   simpa [Metric.mem_sphere, dist_zero_right] using bu i
 
-end
+end GrahamSpherical
 
 end
 
--- ===== source module Combinatorics.SphericalRamsey.Main =====
+end OAI
+
+end
+
+-- ===== source module OAI.Combinatorics.SphericalRamsey.Main =====
 
 section
 
-section
+namespace OAI
+
+noncomputable section
+namespace GrahamSpherical
 
 /-- A single actual real derivation defines avoiding colorings in all dimensions. -/
 theorem ad :
@@ -803,9 +927,15 @@ theorem ad :
     ((1 + bx ^ 2) / 2) am
   exact ⟨D, hD, fun _ => ap D hD⟩
 
-end
+end GrahamSpherical
 
 end
+
+end OAI
+
+end
+
+open OAI.GrahamSpherical
 
 theorem OMA.disproof : ¬ (type_of% @Erdos174.erdos_174.variants.graham) := by
   intro h

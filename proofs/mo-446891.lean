@@ -1,5 +1,7 @@
 import OMAStatements.S_mo_446891
+import Mathlib
 
+namespace OMA.P_mo_446891
 
 open OMA.S_mo_446891
 
@@ -11,7 +13,16 @@ private theorem memAnti {G : Type} [AddCommGroup G] {σ : G ≃+ G} {x : G} :
     x ∈ antiFixed σ ↔ σ x = -x := by
   simp [antiFixed, AddMonoidHom.mem_ker, eq_neg_iff_add_eq_zero]
 
-theorem OMA.solution : type_of% @OMA.S_mo_446891.main := by
+theorem main : ∀ (G : Type) [AddCommGroup G] [Finite G] (σ : G ≃+ G),
+    Function.Involutive σ →
+    let F := fixed σ
+    let A := antiFixed σ
+    let m := addition σ
+    m.range = F ⊔ A ∧
+    (∀ x : G, x + x ∈ m.range) ∧
+    (∀ x : G, x ∈ F ⊓ A → x + x = 0) ∧
+    (∀ z : F × A, z ∈ m.ker ↔ (z.1 : G) = -(z.2 : G)) ∧
+    Nonempty ((F × A) ⧸ m.ker ≃+ m.range) := by
   intro G _ _ σ hσ
   dsimp only
   refine ⟨?_, ?_, ?_, ?_, ⟨QuotientAddGroup.quotientKerEquivRange (addition σ)⟩⟩
@@ -37,3 +48,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_446891.main := by
   · intro z
     change (z.1 : G) + (z.2 : G) = 0 ↔ _
     exact eq_neg_iff_add_eq_zero.symm
+
+end OMA.P_mo_446891
+
+theorem OMA.solution : type_of% @OMA.S_mo_446891.main := OMA.P_mo_446891.main

@@ -8,7 +8,10 @@ theorem OMA.aux (p e : ℕ) (M : ℕ) :
   | zero => simp
   | succ M ih =>
     rw [Nat.mul_succ, Finset.sum_range_add, ih]
-    simp [Nat.cast_succ, add_mul]
+    have h : ∀ x : ℕ, (((p * M + x : ℕ)) : ZMod p) = (x : ZMod p) := by
+      intro x; push_cast; simp
+    simp only [h]
+    push_cast; ring
 
 theorem OMA.giuga (N e : ℕ) (he : 1 ≤ e) (hN : 1 ≤ N) (hsq : ¬ Squarefree N) :
     ¬ N ∣ 1 + ∑ k ∈ Finset.Icc 1 (N - 1), k ^ e := by

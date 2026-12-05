@@ -1,10 +1,12 @@
 import OMAStatements.S_oeis_a109196
 import Mathlib
+
 namespace OMA.S_oeis_a109196
 theorem hc2 : hyperC 2 = 4/3 := by
   simp [hyperC, Finset.sum_range_succ, poch, Nat.factorial]
   norm_num
-theorem b2 : b025565 2 = 2 := by rfl
+theorem b2 : b025565 2 = 2 := by
+  simp [b025565, central, walks]
 end OMA.S_oeis_a109196
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a109196.main) := by

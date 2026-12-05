@@ -77,8 +77,20 @@ private lemma egypt_ones {n m : ℕ} {s : Multiset ℕ}
 
 private lemma egypt_add_iff (a b r : ℕ) (s : Multiset ℕ) :
     s + Multiset.replicate r 1 ∈ seqs (a+r) (b+r) ↔ s ∈ seqs a b := by
-  simp [seqs, Multiset.mem_add, Multiset.mem_replicate, or_imp, forall_and,
-    Multiset.map_add, Multiset.map_replicate, Multiset.sum_replicate, nsmul_eq_mul]
+  simp only [seqs, Set.mem_ofPred_eq, Multiset.card_add, Multiset.card_replicate,
+    Multiset.map_add, Multiset.sum_add, Multiset.map_replicate,
+    Nat.cast_one, div_one, Multiset.sum_replicate, nsmul_eq_mul, mul_one,
+    Nat.cast_add, add_left_inj]
+  constructor
+  · rintro ⟨hc, hp, ht⟩
+    exact ⟨hc, fun x hx => hp x (Multiset.mem_add.mpr (Or.inl hx)), ht⟩
+  · rintro ⟨hc, hp, ht⟩
+    refine ⟨hc, ?_, ht⟩
+    intro x hx
+    rcases Multiset.mem_add.mp hx with h|h
+    · exact hp x h
+    · have he := Multiset.eq_of_mem_replicate h
+      omega
 
 private lemma egypt_add_ones {a b : ℕ} {s : Multiset ℕ} (hs : s ∈ seqs a b) (r : ℕ) :
     s + Multiset.replicate r 1 ∈ seqs (a+r) (b+r) :=

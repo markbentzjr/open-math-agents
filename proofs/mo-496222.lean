@@ -3,12 +3,13 @@ import Mathlib
 
 open OMA.S_mo_496222
 
+namespace FranelResidue
 
-def reducedSquare (a : ℕ) : ℕ → ℕ
+private def reducedSquare (a : ℕ) : ℕ → ℕ
   | 0 => a % (2 ^ 32)
   | n + 1 => (reducedSquare a n) ^ 2 % (2 ^ 32)
 
-theorem reducedSquare_cast (a n : ℕ) :
+private theorem reducedSquare_cast (a n : ℕ) :
     (reducedSquare a n : ZMod (2 ^ 32)) = (a : ZMod (2 ^ 32)) ^ (2 ^ n) := by
   induction n with
   | zero => simp [reducedSquare, ZMod.natCast_mod]
@@ -16,11 +17,11 @@ theorem reducedSquare_cast (a n : ℕ) :
       rw [reducedSquare, ZMod.natCast_mod, Nat.cast_pow, ih,
         pow_succ (2 : ℕ) n, pow_mul]
 
-def residueSum : ℕ :=
+private def residueSum : ℕ :=
   ∑ k ∈ Finset.range 32,
     ((31 : ℕ).choose k * reducedSquare ((31 : ℕ).choose k) 20) % (2 ^ 32)
 
-theorem residueSum_eq : residueSum % (2 ^ 32) = 2 ^ 31 := by
+private theorem residueSum_eq : residueSum % (2 ^ 32) = 2 ^ 31 := by
   decide +kernel
 
 theorem counterexample : ¬ (type_of% @OMA.S_mo_496222.main) := by
@@ -39,6 +40,7 @@ theorem counterexample : ¬ (type_of% @OMA.S_mo_496222.main) := by
   rw [Nat.dvd_iff_mod_eq_zero.mp hd, residueSum_eq] at hv
   norm_num at hv
 
+end FranelResidue
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_496222.main) :=
-  counterexample
+  FranelResidue.counterexample

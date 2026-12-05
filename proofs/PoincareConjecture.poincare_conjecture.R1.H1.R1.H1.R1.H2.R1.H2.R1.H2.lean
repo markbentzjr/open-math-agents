@@ -17,11 +17,12 @@ theorem OMA.solution :
     { τ₁ := 𝟙 A
       τ₂ := f
       τ₃ := g
-      comm₁₂ := by grind
+      comm₁₂ := by simpa [S, T] using w.symm
       comm₂₃ := by simp [S, T, g] }
   have hleft : QuasiIso φ.τ₁ := by
     change QuasiIso (𝟙 A)
     infer_instance
-  have hmiddle : QuasiIso φ.τ₂ := by tauto
+  have hmiddle : QuasiIso φ.τ₂ := by
+    refine ⟨fun k => (quasiIsoAt_iff_isIso_homologyMap f k).mpr (hiso k)⟩
   have hright : QuasiIso φ.τ₃ := HomologySequence.quasiIso_τ₃ φ hS hT hleft hmiddle
   exact (quasiIsoAt_iff_isIso_homologyMap φ.τ₃ n).mp (hright.quasiIsoAt n)

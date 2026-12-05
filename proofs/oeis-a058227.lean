@@ -11,7 +11,8 @@ theorem a_succ (n : ℕ) : a (n + 1) = a n + 4 * (n + 1) * (2 ^ (n + 1) - 1) := 
   rw [sum_Icc_succ_top (by omega)]
   ring
 
-theorem solution_main : type_of% @OMA.S_oeis_a058227.main := by
+theorem solution_main : (∀ n : ℕ, (a n : ℤ) = (8 * n - 8) * 2 ^ n - 2 * n ^ 2 - 2 * n + 8) ∧
+    a 0 = 0 ∧ ∀ n : ℕ, 1 ≤ n → a n = a (n - 1) + 4 * n * (2 ^ n - 1) := by
   refine ⟨?_, by simp [a], ?_⟩
   · intro n
     induction n with

@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_214991
 import Mathlib
 
+namespace OMA.P214991
 
 open MvPolynomial
 
@@ -14,6 +15,7 @@ lemma eval_snd {n : ℕ} (P : MvPolynomial (Fin (n + 1)) (ℤ × ℤ)) (v : Fin 
   have := eval₂_comp_left (RingHom.snd ℤ ℤ) (RingHom.id _) v P
   simpa [Function.comp_def] using this
 
+end OMA.P214991
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_214991.main) := by
   intro h
@@ -31,7 +33,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_214991.main) := by
     refine Fin.cases ?_ (fun i => ?_) j <;> simp [z]
   have h0 : MvPolynomial.eval (Fin.cons (0 : ℤ × ℤ) z) P = 0 := by
     ext
-    · rw [eval_fst, e1, ← eval_fst, hy]
-    · rw [eval_snd, e2, ← eval_snd, hx]
+    · rw [OMA.P214991.eval_fst, e1, ← OMA.P214991.eval_fst, hy]
+    · rw [OMA.P214991.eval_snd, e2, ← OMA.P214991.eval_snd, hx]
   have : (0 : ℤ × ℤ) ∈ {t : ℤ × ℤ | t ≠ 0} := (hP 0).mpr ⟨z, h0⟩
   exact this rfl

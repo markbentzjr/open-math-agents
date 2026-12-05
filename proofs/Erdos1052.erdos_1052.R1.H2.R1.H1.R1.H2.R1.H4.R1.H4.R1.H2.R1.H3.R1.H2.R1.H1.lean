@@ -14,10 +14,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 
 namespace Erdos1052W257No19
 
-set_option maxHeartbeats 2500000 in
-section
-set_option maxRecDepth 5000 in
-
 def B (q : ℕ) : ℚ := ((q : ℚ) + 1) / ((q : ℚ) - 1)
 def T (q : ℕ) : ℚ := ((q : ℚ) + 1) / ((q : ℚ) - 3)
 
@@ -578,6 +574,8 @@ private theorem Cert.sound {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     · exact ihY (fork_yes h hq hX) hy
     · exact ihN (fork_no h hq) hn
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_0 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [8191, 4111, 1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 8221) : False := by
   refine Cert.sound C []
@@ -633,6 +631,8 @@ private theorem replay257No19_0 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   intro X Y N hm hh
   exact List.not_mem_nil hm
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_1 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [8191, 4111, 1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 8192) : False := by
   refine Cert.sound C [([8191, 4111, 1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 8221)]
@@ -642,6 +642,8 @@ private theorem replay257No19_1 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_0 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_2 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [4111, 1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 8191) : False := by
   refine Cert.sound C [([8191, 4111, 1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 8192)]
@@ -671,6 +673,8 @@ private theorem replay257No19_2 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_1 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_3 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [4111, 1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 4112) : False := by
   refine Cert.sound C [([4111, 1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 8191)]
@@ -680,6 +684,8 @@ private theorem replay257No19_3 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_2 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_4 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 4111) : False := by
   refine Cert.sound C [([4111, 1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 4112)]
@@ -708,6 +714,8 @@ private theorem replay257No19_4 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_3 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_5 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 3327) : False := by
   refine Cert.sound C [([1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 4111)]
@@ -717,6 +725,8 @@ private theorem replay257No19_5 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_4 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_6 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [1663, 631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 1664) : False := by
   refine Cert.sound C [([1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 3327)]
@@ -726,6 +736,8 @@ private theorem replay257No19_6 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_5 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_7 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [4111, 631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 8191) : False := by
   refine Cert.sound C []
@@ -763,6 +775,8 @@ private theorem replay257No19_7 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   intro X Y N hm hh
   exact List.not_mem_nil hm
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_8 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [4111, 631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 4112) : False := by
   refine Cert.sound C [([4111, 631, 79, 13, 7, 3, 5], [1663, 157, 127, 103, 31, 19, 257], 8191)]
@@ -772,6 +786,8 @@ private theorem replay257No19_8 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_7 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_9 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 4111) : False := by
   refine Cert.sound C [([4111, 631, 79, 13, 7, 3, 5], [1663, 157, 127, 103, 31, 19, 257], 4112)]
@@ -785,6 +801,8 @@ private theorem replay257No19_9 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_8 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_10 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 3327) : False := by
   refine Cert.sound C [([631, 79, 13, 7, 3, 5], [1663, 157, 127, 103, 31, 19, 257], 4111)]
@@ -794,6 +812,8 @@ private theorem replay257No19_10 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_9 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_11 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [631, 79, 13, 7, 3, 5] [1663, 157, 127, 103, 31, 19, 257] 1664) : False := by
   refine Cert.sound C [([631, 79, 13, 7, 3, 5], [1663, 157, 127, 103, 31, 19, 257], 3327)]
@@ -803,6 +823,8 @@ private theorem replay257No19_11 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_10 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_12 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 1663) : False := by
   refine Cert.sound C [([1663, 631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 1664), ([631, 79, 13, 7, 3, 5], [1663, 157, 127, 103, 31, 19, 257], 1664)]
@@ -815,6 +837,8 @@ private theorem replay257No19_12 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   · cases hm
     exact replay257No19_11 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_13 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 1263) : False := by
   refine Cert.sound C [([631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 1663)]
@@ -824,6 +848,8 @@ private theorem replay257No19_13 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_12 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_14 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [631, 79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 632) : False := by
   refine Cert.sound C [([631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 1263)]
@@ -833,6 +859,8 @@ private theorem replay257No19_14 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_13 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_15 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [631, 157, 127, 103, 31, 19, 257] 1663) : False := by
   refine Cert.sound C []
@@ -872,6 +900,8 @@ private theorem replay257No19_15 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   intro X Y N hm hh
   exact List.not_mem_nil hm
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_16 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [631, 157, 127, 103, 31, 19, 257] 1263) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [631, 157, 127, 103, 31, 19, 257], 1663)]
@@ -881,6 +911,8 @@ private theorem replay257No19_16 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_15 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_17 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [631, 157, 127, 103, 31, 19, 257] 632) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [631, 157, 127, 103, 31, 19, 257], 1263)]
@@ -890,6 +922,8 @@ private theorem replay257No19_17 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_16 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_18 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 631) : False := by
   refine Cert.sound C [([631, 79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 632), ([79, 13, 7, 3, 5], [631, 157, 127, 103, 31, 19, 257], 632)]
@@ -902,6 +936,8 @@ private theorem replay257No19_18 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   · cases hm
     exact replay257No19_17 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_19 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 629) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 631)]
@@ -911,6 +947,8 @@ private theorem replay257No19_19 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_18 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_20 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 315) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 629)]
@@ -920,6 +958,8 @@ private theorem replay257No19_20 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_19 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_21 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [157, 127, 103, 31, 19, 257] 158) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 315)]
@@ -929,6 +969,8 @@ private theorem replay257No19_21 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_20 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_22 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [127, 103, 31, 19, 257] 157) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [157, 127, 103, 31, 19, 257], 158)]
@@ -938,6 +980,8 @@ private theorem replay257No19_22 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_21 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_23 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [127, 103, 31, 19, 257] 128) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [127, 103, 31, 19, 257], 157)]
@@ -947,6 +991,8 @@ private theorem replay257No19_23 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_22 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_24 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [103, 31, 19, 257] 127) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [127, 103, 31, 19, 257], 128)]
@@ -956,6 +1002,8 @@ private theorem replay257No19_24 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_23 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_25 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [103, 31, 19, 257] 104) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [103, 31, 19, 257], 127)]
@@ -965,6 +1013,8 @@ private theorem replay257No19_25 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_24 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_26 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [31, 19, 257] 103) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [103, 31, 19, 257], 104)]
@@ -974,6 +1024,8 @@ private theorem replay257No19_26 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_25 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_27 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 13, 7, 3, 5] [31, 19, 257] 80) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [31, 19, 257], 103)]
@@ -983,6 +1035,8 @@ private theorem replay257No19_27 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_26 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_28 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [103, 13, 7, 3, 5] [79, 31, 19, 257] 104) : False := by
   refine Cert.sound C []
@@ -1020,6 +1074,8 @@ private theorem replay257No19_28 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   intro X Y N hm hh
   exact List.not_mem_nil hm
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_29 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [13, 7, 3, 5] [79, 31, 19, 257] 103) : False := by
   refine Cert.sound C [([103, 13, 7, 3, 5], [79, 31, 19, 257], 104)]
@@ -1060,6 +1116,8 @@ private theorem replay257No19_29 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_28 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_30 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [13, 7, 3, 5] [79, 31, 19, 257] 80) : False := by
   refine Cert.sound C [([13, 7, 3, 5], [79, 31, 19, 257], 103)]
@@ -1069,6 +1127,8 @@ private theorem replay257No19_30 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_29 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_31 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [13, 7, 3, 5] [31, 19, 257] 79) : False := by
   refine Cert.sound C [([79, 13, 7, 3, 5], [31, 19, 257], 80), ([13, 7, 3, 5], [79, 31, 19, 257], 80)]
@@ -1081,6 +1141,8 @@ private theorem replay257No19_31 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   · cases hm
     exact replay257No19_30 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_32 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [13, 7, 3, 5] [31, 19, 257] 63) : False := by
   refine Cert.sound C [([13, 7, 3, 5], [31, 19, 257], 79)]
@@ -1090,6 +1152,8 @@ private theorem replay257No19_32 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_31 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_33 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [13, 7, 3, 5] [31, 19, 257] 32) : False := by
   refine Cert.sound C [([13, 7, 3, 5], [31, 19, 257], 63)]
@@ -1099,6 +1163,8 @@ private theorem replay257No19_33 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_32 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_34 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [13, 7, 3, 5] [19, 257] 31) : False := by
   refine Cert.sound C [([13, 7, 3, 5], [31, 19, 257], 32)]
@@ -1108,6 +1174,8 @@ private theorem replay257No19_34 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_33 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_35 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [13, 7, 3, 5] [19, 257] 27) : False := by
   refine Cert.sound C [([13, 7, 3, 5], [19, 257], 31)]
@@ -1117,6 +1185,8 @@ private theorem replay257No19_35 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_34 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_36 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [13, 7, 3, 5] [19, 257] 14) : False := by
   refine Cert.sound C [([13, 7, 3, 5], [19, 257], 27)]
@@ -1126,6 +1196,8 @@ private theorem replay257No19_36 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_35 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_37 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [313, 223, 157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 487) : False := by
   refine Cert.sound C []
@@ -1176,6 +1248,8 @@ private theorem replay257No19_37 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   intro X Y N hm hh
   exact List.not_mem_nil hm
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_38 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [313, 223, 157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 314) : False := by
   refine Cert.sound C [([313, 223, 157, 127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 487)]
@@ -1185,6 +1259,8 @@ private theorem replay257No19_38 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_37 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_39 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [223, 157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 313) : False := by
   refine Cert.sound C [([313, 223, 157, 127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 314)]
@@ -1209,6 +1285,8 @@ private theorem replay257No19_39 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_38 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_40 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [223, 157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 224) : False := by
   refine Cert.sound C [([223, 157, 127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 313)]
@@ -1218,6 +1296,8 @@ private theorem replay257No19_40 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_39 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_41 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 223) : False := by
   refine Cert.sound C [([223, 157, 127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 224)]
@@ -1250,6 +1330,8 @@ private theorem replay257No19_41 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_40 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_42 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [157, 127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 158) : False := by
   refine Cert.sound C [([157, 127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 223)]
@@ -1259,6 +1341,8 @@ private theorem replay257No19_42 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_41 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_43 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [127, 79, 61, 31, 7, 3, 5] [157, 13, 19, 257] 223) : False := by
   refine Cert.sound C []
@@ -1297,6 +1381,8 @@ private theorem replay257No19_43 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   intro X Y N hm hh
   exact List.not_mem_nil hm
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_44 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [127, 79, 61, 31, 7, 3, 5] [157, 13, 19, 257] 158) : False := by
   refine Cert.sound C [([127, 79, 61, 31, 7, 3, 5], [157, 13, 19, 257], 223)]
@@ -1306,6 +1392,8 @@ private theorem replay257No19_44 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_43 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_45 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 157) : False := by
   refine Cert.sound C [([157, 127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 158), ([127, 79, 61, 31, 7, 3, 5], [157, 13, 19, 257], 158)]
@@ -1318,6 +1406,8 @@ private theorem replay257No19_45 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   · cases hm
     exact replay257No19_44 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_46 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [127, 79, 61, 31, 7, 3, 5] [13, 19, 257] 128) : False := by
   refine Cert.sound C [([127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 157)]
@@ -1327,6 +1417,8 @@ private theorem replay257No19_46 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_45 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_47 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 61, 31, 7, 3, 5] [127, 13, 19, 257] 157) : False := by
   refine Cert.sound C []
@@ -1385,6 +1477,8 @@ private theorem replay257No19_47 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   intro X Y N hm hh
   exact List.not_mem_nil hm
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_48 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 61, 31, 7, 3, 5] [127, 13, 19, 257] 128) : False := by
   refine Cert.sound C [([79, 61, 31, 7, 3, 5], [127, 13, 19, 257], 157)]
@@ -1394,6 +1488,8 @@ private theorem replay257No19_48 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_47 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_49 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 61, 31, 7, 3, 5] [13, 19, 257] 127) : False := by
   refine Cert.sound C [([127, 79, 61, 31, 7, 3, 5], [13, 19, 257], 128), ([79, 61, 31, 7, 3, 5], [127, 13, 19, 257], 128)]
@@ -1406,6 +1502,8 @@ private theorem replay257No19_49 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   · cases hm
     exact replay257No19_48 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_50 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 61, 31, 7, 3, 5] [13, 19, 257] 80) : False := by
   refine Cert.sound C [([79, 61, 31, 7, 3, 5], [13, 19, 257], 127)]
@@ -1415,6 +1513,8 @@ private theorem replay257No19_50 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_49 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_51 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [61, 31, 7, 3, 5] [79, 13, 19, 257] 127) : False := by
   refine Cert.sound C []
@@ -1460,6 +1560,8 @@ private theorem replay257No19_51 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   intro X Y N hm hh
   exact List.not_mem_nil hm
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_52 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [61, 31, 7, 3, 5] [79, 13, 19, 257] 80) : False := by
   refine Cert.sound C [([61, 31, 7, 3, 5], [79, 13, 19, 257], 127)]
@@ -1469,6 +1571,8 @@ private theorem replay257No19_52 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_51 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_53 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [61, 31, 7, 3, 5] [13, 19, 257] 79) : False := by
   refine Cert.sound C [([79, 61, 31, 7, 3, 5], [13, 19, 257], 80), ([61, 31, 7, 3, 5], [79, 13, 19, 257], 80)]
@@ -1481,6 +1585,8 @@ private theorem replay257No19_53 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   · cases hm
     exact replay257No19_52 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_54 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [61, 31, 7, 3, 5] [13, 19, 257] 62) : False := by
   refine Cert.sound C [([61, 31, 7, 3, 5], [13, 19, 257], 79)]
@@ -1490,6 +1596,8 @@ private theorem replay257No19_54 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_53 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_55 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 31, 7, 3, 5] [61, 13, 19, 257] 127) : False := by
   refine Cert.sound C []
@@ -1547,6 +1655,8 @@ private theorem replay257No19_55 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   intro X Y N hm hh
   exact List.not_mem_nil hm
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_56 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [79, 31, 7, 3, 5] [61, 13, 19, 257] 80) : False := by
   refine Cert.sound C [([79, 31, 7, 3, 5], [61, 13, 19, 257], 127)]
@@ -1556,6 +1666,8 @@ private theorem replay257No19_56 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_55 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_57 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [31, 7, 3, 5] [61, 13, 19, 257] 79) : False := by
   refine Cert.sound C [([79, 31, 7, 3, 5], [61, 13, 19, 257], 80)]
@@ -1587,6 +1699,8 @@ private theorem replay257No19_57 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_56 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_58 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [31, 7, 3, 5] [61, 13, 19, 257] 62) : False := by
   refine Cert.sound C [([31, 7, 3, 5], [61, 13, 19, 257], 79)]
@@ -1596,6 +1710,8 @@ private theorem replay257No19_58 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_57 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_59 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [31, 7, 3, 5] [13, 19, 257] 61) : False := by
   refine Cert.sound C [([61, 31, 7, 3, 5], [13, 19, 257], 62), ([31, 7, 3, 5], [61, 13, 19, 257], 62)]
@@ -1608,6 +1724,8 @@ private theorem replay257No19_59 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   · cases hm
     exact replay257No19_58 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_60 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [31, 7, 3, 5] [13, 19, 257] 32) : False := by
   refine Cert.sound C [([31, 7, 3, 5], [13, 19, 257], 61)]
@@ -1617,6 +1735,8 @@ private theorem replay257No19_60 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_59 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_61 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [7, 3, 5] [31, 13, 19, 257] 79) : False := by
   refine Cert.sound C []
@@ -1653,6 +1773,8 @@ private theorem replay257No19_61 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   intro X Y N hm hh
   exact List.not_mem_nil hm
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_62 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [7, 3, 5] [31, 13, 19, 257] 63) : False := by
   refine Cert.sound C [([7, 3, 5], [31, 13, 19, 257], 79)]
@@ -1662,6 +1784,8 @@ private theorem replay257No19_62 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_61 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_63 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [7, 3, 5] [31, 13, 19, 257] 32) : False := by
   refine Cert.sound C [([7, 3, 5], [31, 13, 19, 257], 63)]
@@ -1671,6 +1795,8 @@ private theorem replay257No19_63 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_62 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_64 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [7, 3, 5] [13, 19, 257] 31) : False := by
   refine Cert.sound C [([31, 7, 3, 5], [13, 19, 257], 32), ([7, 3, 5], [31, 13, 19, 257], 32)]
@@ -1683,6 +1809,8 @@ private theorem replay257No19_64 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   · cases hm
     exact replay257No19_63 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_65 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [7, 3, 5] [13, 19, 257] 27) : False := by
   refine Cert.sound C [([7, 3, 5], [13, 19, 257], 31)]
@@ -1692,6 +1820,8 @@ private theorem replay257No19_65 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_64 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_66 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [7, 3, 5] [13, 19, 257] 14) : False := by
   refine Cert.sound C [([7, 3, 5], [13, 19, 257], 27)]
@@ -1701,6 +1831,8 @@ private theorem replay257No19_66 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_65 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_67 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [7, 3, 5] [19, 257] 13) : False := by
   refine Cert.sound C [([13, 7, 3, 5], [19, 257], 14), ([7, 3, 5], [13, 19, 257], 14)]
@@ -1713,6 +1845,8 @@ private theorem replay257No19_67 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   · cases hm
     exact replay257No19_66 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_68 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [7, 3, 5] [19, 257] 8) : False := by
   refine Cert.sound C [([7, 3, 5], [19, 257], 13)]
@@ -1722,6 +1856,8 @@ private theorem replay257No19_68 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_67 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_69 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [3, 5] [19, 257] 7) : False := by
   refine Cert.sound C [([7, 3, 5], [19, 257], 8)]
@@ -1747,6 +1883,8 @@ private theorem replay257No19_69 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_68 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_70 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [3, 5] [19, 257] 5) : False := by
   refine Cert.sound C [([3, 5], [19, 257], 7)]
@@ -1756,6 +1894,8 @@ private theorem replay257No19_70 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
   cases hm
   exact replay257No19_69 C hh
 
+set_option maxHeartbeats 2500000 in
+set_option maxRecDepth 5000 in
 private theorem replay257No19_71 {P : Finset ℕ} {m e : ℕ} (C : Ctx P m e)
     (h : St P [3, 5] [19, 257] 3) : False := by
   refine Cert.sound C [([3, 5], [19, 257], 5)]
@@ -1809,7 +1949,6 @@ theorem no19OfUnitaryPerfect {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   have C : Ctx P (n.factorization 2) (n.factorization 257) := ⟨hp, hmF, he32, hEq⟩
   exact no19 C h5P h19P (by simp [P])
 
-end
 end Erdos1052W257No19
 
 

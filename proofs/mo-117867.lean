@@ -1,9 +1,12 @@
 import OMAStatements.S_mo_117867
+import Mathlib
 
 open OMA.S_mo_117867
 
+namespace Proof_mo_117867
 
-theorem OMA.solution : type_of% @OMA.S_mo_117867.main := by
+theorem main : ∀ m : ℕ, ∃ Q R : Fin (m+2) → M,
+    fits Q ∧ fits R ∧ Q 0 * R 1 ≠ R 1 * Q 0 := by
   intro m
   let A : M := !![-1,0;0,1]
   let B : M := !![0,-1;-1,0]
@@ -43,3 +46,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_117867.main := by
   · intro eq
     have h := congrArg (fun T : M => T 0 1) eq
     norm_num [Q,R,A,B,Matrix.mul_apply,Fin.sum_univ_two,Fin.val_one] at h
+
+end Proof_mo_117867
+
+theorem OMA.solution : type_of% @OMA.S_mo_117867.main := Proof_mo_117867.main

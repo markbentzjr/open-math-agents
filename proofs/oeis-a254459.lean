@@ -3,22 +3,21 @@ import OMAStatements.S_oeis_a254459
 namespace A254459
 
 open Real
-open Finset Filter intervalIntegral Continuous Set OMA.S_oeis_a254459
 
 /-- The normalized characteristic function of a zebra step. -/
 noncomputable def g (s t : ℝ) : ℝ := (cos (2 * s) * cos (3 * t) + cos (3 * s) * cos (2 * t)) / 2
 
 theorem sum_moves {M : Type} [AddCommMonoid M] (F : ℤ × ℤ → M) :
-    ∑ v ∈ moves, F v
+    ∑ v ∈ OMA.S_oeis_a254459.moves, F v
       = F (2, 3) + (F (3, 2) + (F (-2, 3) + (F (-3, 2) + (F (2, -3) + (F (3, -2)
           + (F (-2, -3) + F (-3, -2))))))) := by
-  unfold moves
-  rw [sum_insert (by decide), sum_insert (by decide), sum_insert (by decide),
-    sum_insert (by decide), sum_insert (by decide), sum_insert (by decide),
-    sum_insert (by decide), sum_singleton]
+  unfold OMA.S_oeis_a254459.moves
+  rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+    Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+    Finset.sum_insert (by decide), Finset.sum_singleton]
 
 theorem cos_sum (s t : ℝ) :
-    ∑ v ∈ moves, cos (((v.1 : ℤ) : ℝ) * s + ((v.2 : ℤ) : ℝ) * t)
+    ∑ v ∈ OMA.S_oeis_a254459.moves, cos (((v.1 : ℤ) : ℝ) * s + ((v.2 : ℤ) : ℝ) * t)
       = 8 * g s t := by
   rw [sum_moves]
   unfold g
@@ -27,47 +26,47 @@ theorem cos_sum (s t : ℝ) :
   ring
 
 theorem sin_sum (s t : ℝ) :
-    ∑ v ∈ moves, sin (((v.1 : ℤ) : ℝ) * s + ((v.2 : ℤ) : ℝ) * t) = 0 := by
+    ∑ v ∈ OMA.S_oeis_a254459.moves, sin (((v.1 : ℤ) : ℝ) * s + ((v.2 : ℤ) : ℝ) * t) = 0 := by
   rw [sum_moves]
   push_cast
   simp only [neg_mul, sin_add, cos_neg, sin_neg]
   ring
 
 theorem char_sum (s t : ℝ) :
-    ∑ v ∈ moves,
+    ∑ v ∈ OMA.S_oeis_a254459.moves,
         Complex.exp ((((((v.1 : ℤ) : ℝ) * s + ((v.2 : ℤ) : ℝ) * t : ℝ)) : ℂ) * Complex.I)
       = ((8 * g s t : ℝ) : ℂ) := by
   have h1 := cos_sum s t
   have h2 := sin_sum s t
   simp only [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
-  rw [sum_add_distrib, ← sum_mul, ← Complex.ofReal_sum, ← Complex.ofReal_sum,
+  rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Complex.ofReal_sum, ← Complex.ofReal_sum,
     h1, h2]
   simp
 
 theorem walk_sum (m : ℕ) (s t : ℝ) :
-    ∑ w ∈ Fintype.piFinset (fun _ : Fin m => moves),
+    ∑ w ∈ Fintype.piFinset (fun _ : Fin m => OMA.S_oeis_a254459.moves),
         cos ((((∑ i, w i).1 : ℤ) : ℝ) * s + (((∑ i, w i).2 : ℤ) : ℝ) * t)
       = (8 * g s t) ^ m := by
-  have hC : ∑ w ∈ Fintype.piFinset (fun _ : Fin m => moves),
+  have hC : ∑ w ∈ Fintype.piFinset (fun _ : Fin m => OMA.S_oeis_a254459.moves),
       Complex.exp ((((((∑ i, w i).1 : ℤ) : ℝ) * s + (((∑ i, w i).2 : ℤ) : ℝ) * t : ℝ) : ℂ)
         * Complex.I)
       = (((8 * g s t) ^ m : ℝ) : ℂ) := by
-    have hprod := prod_univ_sum (fun _ : Fin m => moves)
+    have hprod := Finset.prod_univ_sum (fun _ : Fin m => OMA.S_oeis_a254459.moves)
       (fun (_ : Fin m) (v : ℤ × ℤ) =>
         Complex.exp ((((((v.1 : ℤ) : ℝ) * s + ((v.2 : ℤ) : ℝ) * t : ℝ)) : ℂ) * Complex.I))
-    rw [prod_const, card_univ, Fintype.card_fin, char_sum] at hprod
+    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, char_sum] at hprod
     rw [Complex.ofReal_pow, hprod]
-    apply sum_congr rfl
+    apply Finset.sum_congr rfl
     intro w _
-    rw [← Complex.exp_sum, ← sum_mul]
+    rw [← Complex.exp_sum, ← Finset.sum_mul]
     congr 2
     rw [Prod.fst_sum, Prod.snd_sum]
     push_cast
-    rw [sum_add_distrib, sum_mul, sum_mul]
+    rw [Finset.sum_add_distrib, Finset.sum_mul, Finset.sum_mul]
   have hre := congrArg Complex.re hC
   rw [Complex.re_sum, Complex.ofReal_re] at hre
   rw [← hre]
-  apply sum_congr rfl
+  apply Finset.sum_congr rfl
   intro w _
   rw [Complex.exp_ofReal_mul_I_re]
 
@@ -79,11 +78,11 @@ theorem int_cos1 (U : ℤ) (c : ℝ) :
       intro x
       simp
     simp only [e]
-    rw [integral_const, smul_eq_mul]
+    rw [intervalIntegral.integral_const, smul_eq_mul]
     ring
   · rw [if_neg hU]
     have hU' : (U : ℝ) ≠ 0 := by exact_mod_cast hU
-    rw [integral_comp_mul_add (fun x => cos x) hU' c, integral_cos]
+    rw [intervalIntegral.integral_comp_mul_add (fun x => cos x) hU' c, integral_cos]
     have e1 : (U : ℝ) * π + c = c + (U : ℝ) * π := by ring
     have e2 : (U : ℝ) * (-π) + c = c + ((-U : ℤ) : ℝ) * π := by push_cast; ring
     rw [e1, e2, sin_add_int_mul_pi, sin_add_int_mul_pi]
@@ -106,7 +105,7 @@ theorem int_cos_outer (U V : ℤ) :
       = if U = 0 ∧ V = 0 then 4 * π ^ 2 else 0 := by
   by_cases hV : V = 0
   · simp only [hV, if_true, and_true]
-    rw [integral_const_mul]
+    rw [intervalIntegral.integral_const_mul]
     have h := int_cos1 U 0
     simp only [add_zero, cos_zero, mul_one] at h
     rw [h]
@@ -117,10 +116,10 @@ theorem int_cos_outer (U V : ℤ) :
   · simp [hV]
 
 theorem a_integral (n : ℕ) :
-    (a n : ℝ) * (4 * π ^ 2)
+    (OMA.S_oeis_a254459.a n : ℝ) * (4 * π ^ 2)
       = 64 ^ n * ∫ s in (-π)..π, ∫ t in (-π)..π, (g s t) ^ (2 * n) := by
   have h1 : ∀ s t : ℝ, (64:ℝ) ^ n * (g s t) ^ (2 * n)
-      = ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => moves),
+      = ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => OMA.S_oeis_a254459.moves),
           cos ((((∑ i, w i).1 : ℤ) : ℝ) * s + (((∑ i, w i).2 : ℤ) : ℝ) * t) := by
     intro s t
     rw [walk_sum (2 * n) s t, mul_pow]
@@ -128,55 +127,55 @@ theorem a_integral (n : ℕ) :
     rw [pow_mul]
     norm_num
   have hinner : ∀ s : ℝ, ∫ t in (-π)..π,
-      ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => moves),
+      ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => OMA.S_oeis_a254459.moves),
           cos ((((∑ i, w i).1 : ℤ) : ℝ) * s + (((∑ i, w i).2 : ℤ) : ℝ) * t)
-      = ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => moves),
+      = ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => OMA.S_oeis_a254459.moves),
           (if (∑ i, w i).2 = 0 then 2 * π * cos ((((∑ i, w i).1 : ℤ) : ℝ) * s) else 0) := by
     intro s
-    rw [integral_finsetSum]
-    · apply sum_congr rfl
+    rw [intervalIntegral.integral_finsetSum]
+    · apply Finset.sum_congr rfl
       intro w _
       exact int_cos_inner _ _ s
     · intro w _
-      apply intervalIntegrable
+      apply Continuous.intervalIntegrable
       fun_prop
   have houter : ∫ s in (-π)..π,
-      ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => moves),
+      ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => OMA.S_oeis_a254459.moves),
           (if (∑ i, w i).2 = 0 then 2 * π * cos ((((∑ i, w i).1 : ℤ) : ℝ) * s) else 0)
-      = ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => moves),
+      = ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => OMA.S_oeis_a254459.moves),
           (if (∑ i, w i).1 = 0 ∧ (∑ i, w i).2 = 0 then 4 * π ^ 2 else 0) := by
-    rw [integral_finsetSum]
-    · apply sum_congr rfl
+    rw [intervalIntegral.integral_finsetSum]
+    · apply Finset.sum_congr rfl
       intro w _
       exact int_cos_outer _ _
     · intro w _
-      apply intervalIntegrable
+      apply Continuous.intervalIntegrable
       by_cases h : (∑ i, w i).2 = 0
       · simp only [h, if_true]
         fun_prop
       · simp only [h, if_false]
         fun_prop
-  have hcount : ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => moves),
+  have hcount : ∑ w ∈ Fintype.piFinset (fun _ : Fin (2 * n) => OMA.S_oeis_a254459.moves),
       (if (∑ i, w i).1 = 0 ∧ (∑ i, w i).2 = 0 then 4 * π ^ 2 else 0)
-      = (a n : ℝ) * (4 * π ^ 2) := by
-    unfold a
-    rw [← sum_filter, sum_const, nsmul_eq_mul]
-    have hf : (Fintype.piFinset (fun _ : Fin (2 * n) => moves)).filter
+      = (OMA.S_oeis_a254459.a n : ℝ) * (4 * π ^ 2) := by
+    unfold OMA.S_oeis_a254459.a
+    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+    have hf : (Fintype.piFinset (fun _ : Fin (2 * n) => OMA.S_oeis_a254459.moves)).filter
         (fun w => (∑ i, w i).1 = 0 ∧ (∑ i, w i).2 = 0)
-        = (Fintype.piFinset (fun _ : Fin (2 * n) => moves)).filter
+        = (Fintype.piFinset (fun _ : Fin (2 * n) => OMA.S_oeis_a254459.moves)).filter
           (fun w => ∑ i, w i = 0) := by
-      apply filter_congr
+      apply Finset.filter_congr
       intro w _
       rw [Prod.ext_iff]
       simp
     rw [hf]
   rw [← hcount, ← houter]
   simp only [← hinner, ← h1]
-  rw [← integral_const_mul]
-  apply integral_congr
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
   intro s _
   simp only []
-  rw [← integral_const_mul]
+  rw [← intervalIntegral.integral_const_mul]
 
 /-! ### Symmetry of the integrand -/
 
@@ -220,7 +219,7 @@ theorem K_cont (n : ℕ) : Continuous (K n) := by
 
 theorem K_nonneg (n : ℕ) (s : ℝ) : 0 ≤ K n s := by
   unfold K
-  apply integral_nonneg (by linarith [pi_pos])
+  apply intervalIntegral.integral_nonneg (by linarith [pi_pos])
   intro t _
   rw [pow_mul]
   positivity
@@ -230,7 +229,7 @@ theorem K_periodic (n : ℕ) : Function.Periodic (K n) π := by
   unfold K
   have h1 : ∫ t in (-π)..π, (g (s + π) t) ^ (2 * n)
       = ∫ t in (-2 * π)..0, (g (s + π) (t + π)) ^ (2 * n) := by
-    rw [integral_comp_add_right (fun t => (g (s + π) t) ^ (2 * n)) π]
+    rw [intervalIntegral.integral_comp_add_right (fun t => (g (s + π) t) ^ (2 * n)) π]
     congr 1 <;> ring
   rw [h1]
   have h2 : ∀ t : ℝ, (g (s + π) (t + π)) ^ (2 * n) = (g s t) ^ (2 * n) := by
@@ -248,7 +247,7 @@ theorem K_periodic (n : ℕ) : Function.Periodic (K n) π := by
 theorem I_eq (n : ℕ) : ∫ s in (-π)..π, K n s = 2 * ∫ s in (-(π / 2))..(π / 2), K n s := by
   have hint : ∀ a b : ℝ, IntervalIntegrable (K n) MeasureTheory.volume a b :=
     fun a b => (K_cont n).intervalIntegrable a b
-  have hsplit := integral_add_adjacent_intervals (hint (-π) 0) (hint 0 π)
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals (hint (-π) 0) (hint 0 π)
   have hp := K_periodic n
   have h1 := hp.intervalIntegral_add_eq (-π) (-(π / 2))
   have h2 := hp.intervalIntegral_add_eq 0 (-(π / 2))
@@ -261,51 +260,51 @@ theorem I_eq (n : ℕ) : ∫ s in (-π)..π, K n s = 2 * ∫ s in (-(π / 2))..(
 
 theorem gauss_le (b : ℝ) (hb : 0 < b) (c d : ℝ) (hcd : c ≤ d) :
     ∫ x in c..d, exp (-b * x ^ 2) ≤ sqrt (π / b) := by
-  rw [integral_of_le hcd, ← integral_gaussian b]
+  rw [intervalIntegral.integral_of_le hcd, ← integral_gaussian b]
   exact MeasureTheory.setIntegral_le_integral (integrable_exp_neg_mul_sq hb)
-    (Eventually.of_forall (fun x => (exp_pos _).le))
+    (Filter.Eventually.of_forall (fun x => (exp_pos _).le))
 
 theorem gauss_limit (c ρ : ℝ) (hc : 0 < c) (hρ : 0 < ρ) :
-    Tendsto
+    Filter.Tendsto
       (fun n : ℕ => (n : ℝ) * (∫ x in (-ρ)..ρ, exp (-(2 * (n : ℝ) * c) * x ^ 2)) ^ 2)
-      atTop (nhds (π / (2 * c))) := by
-  have hH : Tendsto (fun r : ℝ => ∫ x in (-r)..r, exp (-1 * x ^ 2)) atTop
+      Filter.atTop (nhds (π / (2 * c))) := by
+  have hH : Filter.Tendsto (fun r : ℝ => ∫ x in (-r)..r, exp (-1 * x ^ 2)) Filter.atTop
       (nhds (sqrt (π / 1))) := by
     have h := MeasureTheory.intervalIntegral_tendsto_integral
-      (integrable_exp_neg_mul_sq one_pos) tendsto_neg_atTop_atBot tendsto_id
+      (integrable_exp_neg_mul_sq one_pos) Filter.tendsto_neg_atTop_atBot Filter.tendsto_id
     rw [integral_gaussian 1] at h
     exact h
-  have hr : Tendsto (fun n : ℕ => ρ * sqrt (2 * (n : ℝ) * c)) atTop
-      atTop := by
-    apply Tendsto.const_mul_atTop hρ
-    apply tendsto_sqrt_atTop.comp
-    apply Tendsto.atTop_mul_const hc
-    exact Tendsto.const_mul_atTop two_pos tendsto_natCast_atTop_atTop
+  have hr : Filter.Tendsto (fun n : ℕ => ρ * sqrt (2 * (n : ℝ) * c)) Filter.atTop
+      Filter.atTop := by
+    apply Filter.Tendsto.const_mul_atTop hρ
+    apply Real.tendsto_sqrt_atTop.comp
+    apply Filter.Tendsto.atTop_mul_const hc
+    exact Filter.Tendsto.const_mul_atTop two_pos tendsto_natCast_atTop_atTop
   have hcomp := hH.comp hr
-  have hlim : Tendsto
+  have hlim : Filter.Tendsto
       (fun n : ℕ => (∫ x in (-(ρ * sqrt (2 * (n : ℝ) * c)))..(ρ * sqrt (2 * (n : ℝ) * c)),
-        exp (-1 * x ^ 2)) ^ 2 / (2 * c)) atTop (nhds (π / (2 * c))) := by
+        exp (-1 * x ^ 2)) ^ 2 / (2 * c)) Filter.atTop (nhds (π / (2 * c))) := by
     have h2 := (hcomp.pow 2).div_const (2 * c)
     have e : sqrt (π / 1) ^ 2 = π := by
-      rw [div_one, sq_sqrt pi_pos.le]
+      rw [div_one, Real.sq_sqrt pi_pos.le]
     rw [e] at h2
     exact h2
   refine hlim.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
+  filter_upwards [Filter.eventually_ge_atTop 1] with n hn
   have hn' : (1:ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hb : 0 < 2 * (n : ℝ) * c := by positivity
-  have hβ : 0 < sqrt (2 * (n : ℝ) * c) := sqrt_pos.mpr hb
-  have hβ2 : sqrt (2 * (n : ℝ) * c) ^ 2 = 2 * (n : ℝ) * c := sq_sqrt hb.le
+  have hβ : 0 < sqrt (2 * (n : ℝ) * c) := Real.sqrt_pos.mpr hb
+  have hβ2 : sqrt (2 * (n : ℝ) * c) ^ 2 = 2 * (n : ℝ) * c := Real.sq_sqrt hb.le
   have hsub : ∫ x in (-ρ)..ρ, exp (-(2 * (n : ℝ) * c) * x ^ 2)
       = (sqrt (2 * (n : ℝ) * c))⁻¹ * ∫ x in (-(ρ * sqrt (2 * (n : ℝ) * c)))..(ρ * sqrt (2 * (n : ℝ) * c)),
           exp (-1 * x ^ 2) := by
-    have h := integral_comp_mul_left (a := -ρ) (b := ρ)
+    have h := intervalIntegral.integral_comp_mul_left (a := -ρ) (b := ρ)
       (fun y : ℝ => exp (-1 * y ^ 2)) hβ.ne'
     rw [smul_eq_mul] at h
     rw [show sqrt (2 * (n : ℝ) * c) * -ρ = -(ρ * sqrt (2 * (n : ℝ) * c)) by ring,
       show sqrt (2 * (n : ℝ) * c) * ρ = ρ * sqrt (2 * (n : ℝ) * c) by ring] at h
     rw [← h]
-    apply integral_congr
+    apply intervalIntegral.integral_congr
     intro x _
     simp only []
     rw [mul_pow, hβ2]
@@ -316,7 +315,7 @@ theorem gauss_limit (c ρ : ℝ) (hc : 0 < c) (hρ : 0 < ρ) :
 /-! ### Local bounds near the peak -/
 
 theorem cos_upper (x : ℝ) (hx : |x| ≤ 1) : cos x ≤ 1 - x ^ 2 / 2 + x ^ 4 / 16 := by
-  have h := cos_bound hx
+  have h := Real.cos_bound hx
   have h1 := (abs_le.mp h).2
   have h2 : |x| ^ 4 = x ^ 4 := by
     rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, pow_mul, sq_abs]
@@ -327,8 +326,8 @@ theorem cos_upper (x : ℝ) (hx : |x| ≤ 1) : cos x ≤ 1 - x ^ 2 / 2 + x ^ 4 /
 theorem cos_mul_bounds (A B : ℝ) (hA : |A| ≤ 1) (hB : |B| ≤ 1) :
     1 - (A ^ 2 + B ^ 2) / 2 ≤ cos A * cos B ∧
       cos A * cos B ≤ 1 - (A ^ 2 + B ^ 2) / 2 + (3 / 32) * (A ^ 2 + B ^ 2) ^ 2 := by
-  have la := one_sub_sq_div_two_le_cos (x := A)
-  have lb := one_sub_sq_div_two_le_cos (x := B)
+  have la := Real.one_sub_sq_div_two_le_cos (x := A)
+  have lb := Real.one_sub_sq_div_two_le_cos (x := B)
   have ua := cos_upper A hA
   have ub := cos_upper B hB
   have hA2 : A ^ 2 ≤ 1 := by
@@ -416,7 +415,7 @@ theorem g_local (η s t : ℝ) (hη0 : 0 < η) (hη1 : η ≤ 1) (hs : s ^ 2 ≤
     obtain ⟨y, hy⟩ : ∃ y : ℝ, y = (13 / 4) * r := ⟨_, rfl⟩
     have hy0 : 0 ≤ y := by rw [hy]; positivity
     have hy1 : y ≤ 1 / 2 := by rw [hy]; nlinarith
-    have hexp := add_one_le_exp (y + 2 * y ^ 2)
+    have hexp := Real.add_one_le_exp (y + 2 * y ^ 2)
     have hprod : 1 ≤ (1 - y) * exp (y + 2 * y ^ 2) := by
       have h1 : (1 - y) * (y + 2 * y ^ 2 + 1) ≤ (1 - y) * exp (y + 2 * y ^ 2) :=
         mul_le_mul_of_nonneg_left hexp (by linarith)
@@ -424,10 +423,10 @@ theorem g_local (η s t : ℝ) (hη0 : 0 < η) (hη1 : η ≤ 1) (hs : s ^ 2 ≤
       have h3 : 0 ≤ y ^ 2 * (1 - 2 * y) := mul_nonneg (by positivity) (by linarith)
       linarith
     have hinv : exp (-(y + 2 * y ^ 2)) ≤ 1 - y := by
-      rw [exp_neg]
+      rw [Real.exp_neg]
       exact (inv_le_iff_one_le_mul₀ (exp_pos _)).mpr hprod
     have hmono : exp (-(13 / 4 + η) * r) ≤ exp (-(y + 2 * y ^ 2)) := by
-      apply exp_le_exp.mpr
+      apply Real.exp_le_exp.mpr
       rw [hy]
       have k1 : r * r ≤ η / 50 * r := mul_le_mul_of_nonneg_right hr1 hr0
       have k2 : 0 ≤ η * r := mul_nonneg hη0.le hr0
@@ -438,7 +437,7 @@ theorem g_local (η s t : ℝ) (hη0 : 0 < η) (hη1 : η ≤ 1) (hs : s ^ 2 ≤
     linarith
   · -- upper bound
     have h1 : g s t ≤ 1 - (13 / 4 - η) * r := by nlinarith
-    have h2 := add_one_le_exp (-(13 / 4 - η) * r)
+    have h2 := Real.add_one_le_exp (-(13 / 4 - η) * r)
     linarith
 
 /-! ### The peak is isolated -/
@@ -542,8 +541,8 @@ theorem g_peak (s t : ℝ) (hs : |s| ≤ π / 2) (ht : |t| ≤ π) (h : |g s t| 
     have : sin t = sin (3 * t - 2 * t) := by ring_nf
     rw [this, sin_sub, t2, t3]
     ring
-  obtain ⟨k, hk⟩ := sin_eq_zero_iff.mp ss
-  obtain ⟨j, hj⟩ := sin_eq_zero_iff.mp st
+  obtain ⟨k, hk⟩ := Real.sin_eq_zero_iff.mp ss
+  obtain ⟨j, hj⟩ := Real.sin_eq_zero_iff.mp st
   have hs' := abs_le.mp hs
   have ht' := abs_le.mp ht
   have hk0 : k = 0 := by
@@ -603,7 +602,7 @@ theorem g_away (ρ : ℝ) (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) :
     have c4 : IsClosed {p : ℝ × ℝ | ρ ≤ |p.2|} :=
       isClosed_le continuous_const (by fun_prop)
     exact c1.inter (c2.inter (c3.union c4))
-  have hsub : S ⊆ Icc (-(π / 2)) (π / 2) ×ˢ Icc (-π) π := by
+  have hsub : S ⊆ Set.Icc (-(π / 2)) (π / 2) ×ˢ Set.Icc (-π) π := by
     rw [hS]
     intro p hp
     exact ⟨abs_le.mp hp.1, abs_le.mp hp.2.1⟩
@@ -620,7 +619,7 @@ theorem g_away (ρ : ℝ) (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) :
     · simp only [abs_of_pos hρ0]
       exact le_refl ρ
   have hcont : ContinuousOn (fun p : ℝ × ℝ => |g p.1 p.2|) S := by
-    apply continuousOn
+    apply Continuous.continuousOn
     unfold g
     fun_prop
   obtain ⟨p0, hp0, hmax⟩ := hcomp.exists_isMaxOn hne hcont
@@ -644,11 +643,11 @@ theorem g_away (ρ : ℝ) (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) :
 
 theorem rho_facts (η : ℝ) (hη0 : 0 < η) (hη1 : η ≤ 1) :
     0 < sqrt η / 10 ∧ sqrt η / 10 ≤ 1 ∧ (sqrt η / 10) ^ 2 = η / 100 := by
-  have h1 : 0 < sqrt η := sqrt_pos.mpr hη0
+  have h1 : 0 < sqrt η := Real.sqrt_pos.mpr hη0
   have h2 : sqrt η ≤ 1 := by
     rw [show (1:ℝ) = sqrt 1 by simp]
-    exact sqrt_le_sqrt hη1
-  have h3 : sqrt η ^ 2 = η := sq_sqrt hη0.le
+    exact Real.sqrt_le_sqrt hη1
+  have h3 : sqrt η ^ 2 = η := Real.sq_sqrt hη0.le
   refine ⟨by positivity, by linarith, ?_⟩
   rw [div_pow, h3]
   norm_num
@@ -661,7 +660,7 @@ theorem sq_le_of_abs_le (x ρ : ℝ) (h : |x| ≤ ρ) : x ^ 2 ≤ ρ ^ 2 := by
 
 theorem exp_pow_eq (c r : ℝ) (n : ℕ) :
     exp (-c * r) ^ (2 * n) = exp (-(2 * (n : ℝ) * c) * r) := by
-  rw [← exp_nat_mul]
+  rw [← Real.exp_nat_mul]
   congr 1
   push_cast
   ring
@@ -716,39 +715,39 @@ theorem J_upper (η : ℝ) (hη0 : 0 < η) (hη1 : η ≤ 1) :
     have : (0:ℝ) < 13 / 4 - η := by linarith
     positivity
   have hqn : 0 ≤ q ^ (2 * n) := pow_nonneg hq0 _
-  have hsq0 : 0 ≤ sqrt (π / b) := sqrt_nonneg _
+  have hsq0 : 0 ≤ sqrt (π / b) := Real.sqrt_nonneg _
   -- bound of the inner integral
-  have hK : ∀ s ∈ Icc (-(π / 2)) (π / 2),
+  have hK : ∀ s ∈ Set.Icc (-(π / 2)) (π / 2),
       K n s ≤ exp (-b * s ^ 2) * sqrt (π / b) + 2 * π * q ^ (2 * n) := by
     intro s hs
     have hs' : |s| ≤ π / 2 := abs_le.mpr hs
     unfold K
     have h1 : ∫ t in (-π)..π, (g s t) ^ (2 * n)
         ≤ ∫ t in (-π)..π, (exp (-b * s ^ 2) * exp (-b * t ^ 2) + q ^ (2 * n)) := by
-      apply integral_mono_on (by linarith)
-      · apply intervalIntegrable
+      apply intervalIntegral.integral_mono_on (by linarith)
+      · apply Continuous.intervalIntegrable
         unfold g
         fun_prop
-      · apply intervalIntegrable
+      · apply Continuous.intervalIntegrable
         fun_prop
       · intro t ht
         have ht' : |t| ≤ π := abs_le.mpr ht
         have h := pointwise_upper η q hη0 hη1 hq0 hq n s t hs' ht'
         rw [← hb] at h
         have e : exp (-b * (s ^ 2 + t ^ 2)) = exp (-b * s ^ 2) * exp (-b * t ^ 2) := by
-          rw [← exp_add]
+          rw [← Real.exp_add]
           congr 1
           ring
         rw [e] at h
         exact h
     have h2 : ∫ t in (-π)..π, (exp (-b * s ^ 2) * exp (-b * t ^ 2) + q ^ (2 * n))
         = exp (-b * s ^ 2) * (∫ t in (-π)..π, exp (-b * t ^ 2)) + 2 * π * q ^ (2 * n) := by
-      rw [integral_add, integral_const_mul,
-        integral_const, smul_eq_mul]
+      rw [intervalIntegral.integral_add, intervalIntegral.integral_const_mul,
+        intervalIntegral.integral_const, smul_eq_mul]
       · ring
-      · apply intervalIntegrable
+      · apply Continuous.intervalIntegrable
         fun_prop
-      · apply intervalIntegrable
+      · apply Continuous.intervalIntegrable
         fun_prop
     have h3 := gauss_le b hb0 (-π) π (by linarith)
     have h4 : exp (-b * s ^ 2) * (∫ t in (-π)..π, exp (-b * t ^ 2))
@@ -756,25 +755,25 @@ theorem J_upper (η : ℝ) (hη0 : 0 < η) (hη1 : η ≤ 1) :
     linarith
   have h5 : ∫ s in (-(π / 2))..(π / 2), K n s
       ≤ ∫ s in (-(π / 2))..(π / 2), (exp (-b * s ^ 2) * sqrt (π / b) + 2 * π * q ^ (2 * n)) := by
-    apply integral_mono_on (by linarith)
+    apply intervalIntegral.integral_mono_on (by linarith)
     · exact (K_cont n).intervalIntegrable _ _
-    · apply intervalIntegrable
+    · apply Continuous.intervalIntegrable
       fun_prop
     · exact hK
   have h6 : ∫ s in (-(π / 2))..(π / 2), (exp (-b * s ^ 2) * sqrt (π / b) + 2 * π * q ^ (2 * n))
       = (∫ s in (-(π / 2))..(π / 2), exp (-b * s ^ 2)) * sqrt (π / b)
         + π * (2 * π * q ^ (2 * n)) := by
-    rw [integral_add, integral_mul_const,
-      integral_const, smul_eq_mul]
+    rw [intervalIntegral.integral_add, intervalIntegral.integral_mul_const,
+      intervalIntegral.integral_const, smul_eq_mul]
     · ring
-    · apply intervalIntegrable
+    · apply Continuous.intervalIntegrable
       fun_prop
-    · apply intervalIntegrable
+    · apply Continuous.intervalIntegrable
       fun_prop
   have h7 := gauss_le b hb0 (-(π / 2)) (π / 2) (by linarith)
   have h8 : (∫ s in (-(π / 2))..(π / 2), exp (-b * s ^ 2)) * sqrt (π / b)
       ≤ sqrt (π / b) * sqrt (π / b) := mul_le_mul_of_nonneg_right h7 hsq0
-  have h9 : sqrt (π / b) * sqrt (π / b) = π / b := mul_self_sqrt (by positivity)
+  have h9 : sqrt (π / b) * sqrt (π / b) = π / b := Real.mul_self_sqrt (by positivity)
   rw [← hb]
   have h10 : π * (2 * π * q ^ (2 * n)) = 2 * π ^ 2 * q ^ (2 * n) := by ring
   linarith
@@ -791,33 +790,33 @@ theorem J_lower (η : ℝ) (hη0 : 0 < η) (hη1 : η ≤ 1) (n : ℕ) :
   obtain ⟨G, hG⟩ : ∃ G : ℝ, G = ∫ t in (-ρ)..ρ, exp (-b * t ^ 2) := ⟨_, rfl⟩
   have hG0 : 0 ≤ G := by
     rw [hG]
-    apply integral_nonneg (by linarith)
+    apply intervalIntegral.integral_nonneg (by linarith)
     intro t _
     exact (exp_pos _).le
   rw [← hG]
   -- inner integral
-  have hK : ∀ s ∈ Icc (-ρ) ρ, exp (-b * s ^ 2) * G ≤ K n s := by
+  have hK : ∀ s ∈ Set.Icc (-ρ) ρ, exp (-b * s ^ 2) * G ≤ K n s := by
     intro s hs
     have hs2 : s ^ 2 ≤ η / 100 := by
       rw [← hρ2]
       exact sq_le_of_abs_le s ρ (abs_le.mpr hs)
     unfold K
     have h1 : ∫ t in (-ρ)..ρ, (g s t) ^ (2 * n) ≤ ∫ t in (-π)..π, (g s t) ^ (2 * n) := by
-      apply integral_mono_interval (by linarith) (by linarith) (by linarith)
-      · apply Eventually.of_forall
+      apply intervalIntegral.integral_mono_interval (by linarith) (by linarith) (by linarith)
+      · apply Filter.Eventually.of_forall
         intro t
         simp only [Pi.zero_apply]
         rw [pow_mul]
         positivity
-      · apply intervalIntegrable
+      · apply Continuous.intervalIntegrable
         unfold g
         fun_prop
     have h2 : ∫ t in (-ρ)..ρ, exp (-b * s ^ 2) * exp (-b * t ^ 2)
         ≤ ∫ t in (-ρ)..ρ, (g s t) ^ (2 * n) := by
-      apply integral_mono_on (by linarith)
-      · apply intervalIntegrable
+      apply intervalIntegral.integral_mono_on (by linarith)
+      · apply Continuous.intervalIntegrable
         fun_prop
-      · apply intervalIntegrable
+      · apply Continuous.intervalIntegrable
         unfold g
         fun_prop
       · intro t ht
@@ -828,35 +827,35 @@ theorem J_lower (η : ℝ) (hη0 : 0 < η) (hη1 : η ≤ 1) (n : ℕ) :
         have hpow := pow_le_pow_left₀ (exp_pos _).le hl (2 * n)
         rw [exp_pow_eq, ← hb] at hpow
         have e : exp (-b * (s ^ 2 + t ^ 2)) = exp (-b * s ^ 2) * exp (-b * t ^ 2) := by
-          rw [← exp_add]
+          rw [← Real.exp_add]
           congr 1
           ring
         rw [e] at hpow
         exact hpow
     have h3 : ∫ t in (-ρ)..ρ, exp (-b * s ^ 2) * exp (-b * t ^ 2) = exp (-b * s ^ 2) * G := by
-      rw [integral_const_mul, hG]
+      rw [intervalIntegral.integral_const_mul, hG]
     linarith
   have h4 : ∫ s in (-ρ)..ρ, K n s ≤ ∫ s in (-(π / 2))..(π / 2), K n s := by
-    apply integral_mono_interval (by linarith) (by linarith) (by linarith)
-    · apply Eventually.of_forall
+    apply intervalIntegral.integral_mono_interval (by linarith) (by linarith) (by linarith)
+    · apply Filter.Eventually.of_forall
       intro s
       exact K_nonneg n s
     · exact (K_cont n).intervalIntegrable _ _
   have h5 : ∫ s in (-ρ)..ρ, exp (-b * s ^ 2) * G ≤ ∫ s in (-ρ)..ρ, K n s := by
-    apply integral_mono_on (by linarith)
-    · apply intervalIntegrable
+    apply intervalIntegral.integral_mono_on (by linarith)
+    · apply Continuous.intervalIntegrable
       fun_prop
     · exact (K_cont n).intervalIntegrable _ _
     · exact hK
   have h6 : ∫ s in (-ρ)..ρ, exp (-b * s ^ 2) * G = G ^ 2 := by
-    rw [integral_mul_const, ← hG]
+    rw [intervalIntegral.integral_mul_const, ← hG]
     ring
   linarith
 
 /-! ### The limit -/
 
 theorem J_tendsto :
-    Tendsto (fun n : ℕ => (n : ℝ) * ∫ s in (-(π / 2))..(π / 2), K n s) atTop
+    Filter.Tendsto (fun n : ℕ => (n : ℝ) * ∫ s in (-(π / 2))..(π / 2), K n s) Filter.atTop
       (nhds (2 * π / 13)) := by
   have hpi := pi_pos
   rw [tendsto_order]
@@ -920,13 +919,13 @@ theorem J_tendsto :
       rw [abs_of_nonneg (by positivity)]
       nlinarith
     have hgeo := tendsto_self_mul_const_pow_of_abs_lt_one hq2
-    have hU : Tendsto
+    have hU : Filter.Tendsto
         (fun n : ℕ => π / (2 * (13 / 4 - η)) + 2 * π ^ 2 * ((n : ℝ) * (q ^ 2) ^ n))
-        atTop (nhds (π / (2 * (13 / 4 - η)) + 2 * π ^ 2 * 0)) :=
+        Filter.atTop (nhds (π / (2 * (13 / 4 - η)) + 2 * π ^ 2 * 0)) :=
       (hgeo.const_mul (2 * π ^ 2)).const_add _
     rw [mul_zero, add_zero] at hU
     have hev := hU.eventually (gt_mem_nhds hlimval)
-    filter_upwards [hev, eventually_ge_atTop 1] with n hn hn1
+    filter_upwards [hev, Filter.eventually_ge_atTop 1] with n hn hn1
     have hJ := hq n hn1
     have hn' : (1:ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
     have hn0 : (0:ℝ) < (n : ℝ) := by linarith

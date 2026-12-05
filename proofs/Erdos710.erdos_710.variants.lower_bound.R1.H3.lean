@@ -10,9 +10,10 @@ open Finset Filter Real Erdos710
 
 namespace OMA.P2b710H3
 
-theorem f_mem (n : ℕ) : Erdos711.HasDivisibleDistinctTuple n n (f n) :=
-  Nat.sInf_mem (s := Erdos711.HasDivisibleDistinctTuple n n)
+theorem f_mem (n : ℕ) : Erdos711.HasDivisibleDistinctTuple n n (f n) := by
+  have h : {L : ℕ | Erdos711.HasDivisibleDistinctTuple n n L}.Nonempty :=
     ⟨n ^ 2 + 1, hasDivisibleDistinctTuple_sq n⟩
+  exact Nat.sInf_mem h
 
 theorem solH3 : OMA.R_Erdos710_erdos_710_variants_lower_bound_R1.H3 := by
   unfold OMA.R_Erdos710_erdos_710_variants_lower_bound_R1.H3
@@ -62,7 +63,10 @@ theorem solH3 : OMA.R_Erdos710_erdos_710_variants_lower_bound_R1.H3 := by
       by_contra hle
       have : k * (m + L) ≤ k * b j := Nat.mul_le_mul_left k (not_lt.mp hle)
       nlinarith
-    · exact Nat.dvd_div_of_mul_dvd (hdvd j)
+    · obtain ⟨t, ht⟩ := hdvd j
+      refine ⟨t, ?_⟩
+      have : k * b j = k * ((j.val + 1) * t) := by rw [hkb j, ht]; ring
+      exact Nat.eq_of_mul_eq_mul_left hk this
   have hfm : f m ≤ L := f_le htuple
   calc k * f m ≤ k * L := Nat.mul_le_mul_left k hfm
     _ ≤ f n + 2 * n := Nat.mul_div_le (f n + 2 * n) k

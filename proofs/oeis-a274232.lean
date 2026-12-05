@@ -5,11 +5,15 @@ namespace OMA.S_oeis_a274232
 
 def f (N : ℕ) : ℕ := ∑ c ∈ Finset.range (N / 3 + 1), ((N - c) / 2 + 1 - c)
 
+lemma a_eq (n : ℕ) : a n = f (2 ^ n) := by simp [a, f]
+
 lemma f_step (N : ℕ) : f (N + 6) = f N + N + 6 := by
   unfold f
+  have h2 : ∑ c ∈ Finset.range (N / 3 + 1), ((N + 6 - c) / 2 + 1 - c)
+      = ∑ c ∈ Finset.range (N / 3 + 1), (((N - c) / 2 + 1 - c) + 3) :=
+    Finset.sum_congr rfl fun c hc => by simp at hc; omega
   rw [show (N + 6) / 3 + 1 = N / 3 + 1 + 2 by omega, Finset.sum_range_succ, Finset.sum_range_succ,
-    Finset.sum_congr rfl fun c hc => show (N + 6 - c) / 2 + 1 - c = (N - c) / 2 + 1 - c + 3 by
-      simp at hc; omega, Finset.sum_add_distrib]
+    h2, Finset.sum_add_distrib]
   simp
   omega
 
@@ -26,12 +30,12 @@ lemma pow_mod6 (n : ℕ) (hn : 0 < n) : 2 ^ n % 6 = 2 ∨ 2 ^ n % 6 = 4 := by
   induction n with
   | zero => omega
   | succ k ih =>
-    rcases k with _ | k
-    · decide
-    rcases ih (by omega) with h | h <;> omega
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · left; decide
+    · rcases ih hk with h | h <;> [right; left] <;> omega
 
 lemma closed (n : ℕ) (hn : 0 < n) : 12 * a n = 8 + 3 * 2 ^ (n + 1) + 4 ^ n := by
-  rw [show a n = f (2 ^ n) by simp [a, f], f_closed _ (pow_mod6 n hn), ← pow_right_comm]
+  rw [a_eq, f_closed _ (pow_mod6 n hn), ← pow_right_comm]
   ring
 
 end OMA.S_oeis_a274232

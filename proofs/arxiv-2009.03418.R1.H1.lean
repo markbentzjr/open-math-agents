@@ -16,6 +16,8 @@ open scoped BigOperators
 noncomputable section
 namespace Paper170
 
+
+
 /-- The two contiguous residue blocks used by the explicit drawing. -/
 def residueColor (n r : ℕ) : Bool := decide (r % n < n / 2)
 
@@ -48,6 +50,10 @@ def sameColorResiduesParity (n k p : ℕ) : Finset ℕ :=
 def firstGapParity (k b p : ℕ) : Finset ℕ :=
   (Finset.Icc 1 (k - 1)).filter (fun g => (g + b) % 2 = p)
 
+/-- The polynomial whose finite difference evaluates the crossing sum. -/
+def crossingAntiderivative (n k : ℤ) : ℤ :=
+  k * (k - 1) * (n - k - 1) * (n - k - 2)
+
 end Paper170
 
 end
@@ -58,6 +64,63 @@ section
 noncomputable section
 open scoped BigOperators
 namespace Paper170
+
+theorem crossingAntiderivative_sub (n k : ℤ) :
+    crossingAntiderivative n k - crossingAntiderivative n (k - 1) =
+      2 * (k - 1) * (n - k - 1) * (n - 2 * k) := by
+  unfold crossingAntiderivative
+  ring
+
+theorem hill_numerator_dvd (n : ℕ) :
+    4 ∣ n / 2 * ((n - 1) / 2) * ((n - 2) / 2) * ((n - 3) / 2) := by
+  have h₂ : (n - 2) / 2 = n / 2 - 1 := by omega
+  have h₃ : (n - 3) / 2 = (n - 1) / 2 - 1 := by omega
+  rw [h₂, h₃]
+  convert Nat.mul_dvd_mul (Nat.two_dvd_mul_sub_one (n / 2))
+    (Nat.two_dvd_mul_sub_one ((n - 1) / 2)) using 1
+  ring
+
+theorem hill_even (s : ℕ) : hill (2 * s) = s * (s - 1) ^ 2 * (s - 2) / 4 := by
+  have h₁ : (2 * s - 1) / 2 = s - 1 := by omega
+  have h₂ : (2 * s - 2) / 2 = s - 1 := by omega
+  have h₃ : (2 * s - 3) / 2 = s - 2 := by omega
+  simp only [hill, Nat.mul_div_right s (by decide : 0 < 2), h₁, h₂, h₃]
+  congr 1
+  ring
+
+theorem hill_odd (s : ℕ) : hill (2 * s + 1) = (s.choose 2) ^ 2 := by
+  have h₀ : (2 * s + 1) / 2 = s := by omega
+  have h₁ : (2 * s + 1 - 1) / 2 = s := by omega
+  have h₂ : (2 * s + 1 - 2) / 2 = s - 1 := by omega
+  have h₃ : (2 * s + 1 - 3) / 2 = s - 1 := by omega
+  have hdiv := Nat.two_dvd_mul_sub_one s
+  obtain ⟨a, ha⟩ := hdiv
+  rw [hill, h₀, h₁, h₂, h₃, Nat.choose_two_right]
+  have hp : s * s * (s - 1) * (s - 1) = 4 * a ^ 2 := by nlinarith [ha]
+  rw [hp, ha]
+  simp
+
+theorem hill_eq_floor_product {n : ℕ} (hn : 1 ≤ n) :
+    (hill n : ℝ) = (1 / 4 : ℝ) * (⌊(n : ℝ) / 2⌋ : ℝ) *
+      (⌊((n : ℝ) - 1) / 2⌋ : ℝ) * (⌊((n : ℝ) - 2) / 2⌋ : ℝ) *
+      (⌊((n : ℝ) - 3) / 2⌋ : ℝ) := by
+  by_cases hsmall : n < 3
+  · interval_cases n <;> norm_num [hill]
+  have hf (j : ℕ) (hj : j ≤ n) :
+      (⌊((n : ℝ) - j) / 2⌋ : ℝ) = ((n - j) / 2 : ℕ) := by
+    rw [← Nat.cast_sub hj, show (2 : ℝ) = ((2 : ℕ) : ℝ) by rfl,
+      Int.floor_div_natCast, Int.floor_natCast]
+    norm_cast
+  rw [hill, Nat.cast_div (hill_numerator_dvd n) (by norm_num : (4 : ℝ) ≠ 0)]
+  have hf₀ := hf 0 (by omega)
+  have hf₁ := hf 1 (by omega)
+  have hf₂ := hf 2 (by omega)
+  have hf₃ := hf 3 (by omega)
+  simp only [Nat.cast_zero, sub_zero, Nat.sub_zero] at hf₀
+  norm_num only [Nat.cast_one, Nat.cast_ofNat] at hf₁ hf₂ hf₃
+  rw [hf₀, hf₁, hf₂, hf₃]
+  push_cast
+  ring
 
 theorem crossing_sum_partial {n m : ℕ} (hn : 3 ≤ n) (hm : 2 * m ≤ n) :
     2 * ∑ k ∈ Finset.Icc 1 m, (k - 1) * (n - k - 1) * (n - 2 * k) =
@@ -154,6 +217,50 @@ end
 section
 
 noncomputable section
+namespace Paper170
+
+lemma four_mul_hill (n : ℕ) :
+    4 * hill n = n / 2 * ((n - 1) / 2) * ((n - 2) / 2) * ((n - 3) / 2) := by
+  exact Nat.mul_div_cancel' (hill_numerator_dvd n)
+
+lemma four_mul_hill_even (s : ℕ) :
+    4 * hill (2 * s) = s * (s - 1) ^ 2 * (s - 2) := by
+  rw [four_mul_hill]
+  have h0 : 2 * s / 2 = s := by omega
+  have h1 : (2 * s - 1) / 2 = s - 1 := by omega
+  have h2 : (2 * s - 2) / 2 = s - 1 := by omega
+  have h3 : (2 * s - 3) / 2 = s - 2 := by omega
+  rw [h0, h1, h2, h3]
+  ring
+
+lemma four_mul_hill_preceding (s : ℕ) :
+    4 * hill (2 * s - 1) = (s - 1) ^ 2 * (s - 2) ^ 2 := by
+  rw [four_mul_hill]
+  have h0 : (2 * s - 1) / 2 = s - 1 := by omega
+  have h1 : (2 * s - 1 - 1) / 2 = s - 1 := by omega
+  have h2 : (2 * s - 1 - 2) / 2 = s - 2 := by omega
+  have h3 : (2 * s - 1 - 3) / 2 = s - 2 := by omega
+  rw [h0, h1, h2, h3]
+  ring
+
+lemma hill_deletion_relation (s : ℕ) :
+    (2 * s - 4) * hill (2 * s) = 2 * s * hill (2 * s - 1) := by
+  have hs : 2 * s - 4 = 2 * (s - 2) := by omega
+  apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 4)
+  calc
+    4 * ((2 * s - 4) * hill (2 * s)) =
+        (2 * s - 4) * (4 * hill (2 * s)) := by ring
+    _ = (2 * s - 4) * (s * (s - 1) ^ 2 * (s - 2)) := by rw [four_mul_hill_even]
+    _ = 2 * s * ((s - 1) ^ 2 * (s - 2) ^ 2) := by rw [hs]; ring
+    _ = 4 * (2 * s * hill (2 * s - 1)) := by rw [← four_mul_hill_preceding]; ring
+
+lemma even_lower_bound_of_deletion (s c : ℕ) (hs : 3 ≤ s)
+    (h : 2 * s * hill (2 * s - 1) ≤ (2 * s - 4) * c) : hill (2 * s) ≤ c := by
+  rw [← hill_deletion_relation] at h
+  have hp : 0 < 2 * s - 4 := by omega
+  nlinarith
+
+end Paper170
 
 end
 end
@@ -833,6 +940,8 @@ end
 
 end OAI
 
+
+
 -- OAI.Combinatorics.Crossing.DrawingDefinition
 namespace OAI
 
@@ -853,6 +962,7 @@ end Zarankiewicz
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.CompleteCrossing.Drawing
 namespace OAI
@@ -935,6 +1045,7 @@ end
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.PlanarSegments
 namespace OAI
 
@@ -1000,6 +1111,7 @@ end
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.SegmentSymmetries
 namespace OAI
 
@@ -1033,6 +1145,7 @@ end Zarankiewicz
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.SegmentParameters
 namespace OAI
@@ -1082,6 +1195,7 @@ end Zarankiewicz
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.SegmentSides
 namespace OAI
@@ -1146,6 +1260,7 @@ end
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.SegmentContinuity
 namespace OAI
 
@@ -1166,6 +1281,7 @@ end
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.IntervalSegments
 namespace OAI
 
@@ -1184,52 +1300,255 @@ end Zarankiewicz
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.PathSubarc
 namespace OAI
 
 noncomputable section
 
+namespace Zarankiewicz
+
+theorem intervalSegment_surjective_interval (a b : unitInterval) (hab : a < b)
+    (t : unitInterval) (ht : a ≤ t ∧ t ≤ b) : ∃ u : unitInterval, intervalSegment a b u=t := by
+  have hd : 0 < b.val-a.val := sub_pos.mpr hab
+  have ht0 : 0 ≤ (t.val-a.val)/(b.val-a.val) := div_nonneg (sub_nonneg.mpr ht.1) hd.le
+  have ht1 : (t.val-a.val)/(b.val-a.val) ≤ 1 :=
+    (div_le_one hd).mpr (sub_le_sub_right (show t.val ≤ b.val from ht.2) a.val)
+  refine ⟨⟨(t.val-a.val)/(b.val-a.val),ht0,ht1⟩,?_⟩
+  apply Subtype.ext
+  change (1-(t.val-a.val)/(b.val-a.val))*a.val+((t.val-a.val)/(b.val-a.val))*b.val=t.val
+  field_simp
+  ring
+
+end Zarankiewicz
+
 end
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.IntervalSegmentStrict
+namespace OAI
+
+namespace Zarankiewicz
+
+theorem intervalSegment_strict_between (a b t : unitInterval) (hab : a < b)
+    (ht : t ∈ Set.Ioo (0 : unitInterval) 1) :
+    a < intervalSegment a b t ∧ intervalSegment a b t < b := by
+  have hab' : a.val < b.val := hab
+  have ht0 : 0 < t.val := ht.1
+  have ht1 : t.val < 1 := ht.2
+  have h₀ := mul_pos ht0 (sub_pos.mpr hab')
+  have h₁ := mul_pos (sub_pos.mpr ht1) (sub_pos.mpr hab')
+  change a.val < (1-t.val)*a.val+t.val*b.val ∧ (1-t.val)*a.val+t.val*b.val < b.val
+  constructor <;> nlinarith
+
+end Zarankiewicz
+
+end OAI
+
 
 -- OAI.Combinatorics.Crossing.AffinePathHalves
 namespace OAI
 
 noncomputable section
 
+namespace Zarankiewicz
+
+def intervalLeft (t : unitInterval) : unitInterval := ⟨t.val/2,by constructor <;> linarith [t.property.1,t.property.2]⟩
+
+def intervalRight (t : unitInterval) : unitInterval := ⟨(1+t.val)/2,by constructor <;> linarith [t.property.1,t.property.2]⟩
+
+theorem intervalLeft_strictMono : StrictMono intervalLeft := by
+  intro s t hst
+  change s.val/2 < t.val/2
+  exact div_lt_div_of_pos_right hst (by norm_num)
+
+theorem intervalRight_strictMono : StrictMono intervalRight := by
+  intro s t hst
+  change (1+s.val)/2 < (1+t.val)/2
+  have hh : s.val < t.val := hst
+  linarith
+
+theorem intervalSegment_left (a b t : unitInterval) :
+    intervalSegment (intervalLeft a) (intervalLeft b) t=intervalLeft (intervalSegment a b t) := by
+  apply Subtype.ext
+  change (1-t.val)*(a.val/2)+t.val*(b.val/2)=((1-t.val)*a.val+t.val*b.val)/2
+  ring
+
+theorem intervalSegment_right (a b t : unitInterval) :
+    intervalSegment (intervalRight a) (intervalRight b) t=intervalRight (intervalSegment a b t) := by
+  apply Subtype.ext
+  change (1-t.val)*((1+a.val)/2)+t.val*((1+b.val)/2)=(1+((1-t.val)*a.val+t.val*b.val))/2
+  ring
+
+theorem path_trans_intervalLeft {a b c : Plane} (γ : Path a b) (η : Path b c) (t : unitInterval) :
+    (γ.trans η) (intervalLeft t)=γ t := by
+  rw [← (γ.trans η).extend_extends' (intervalLeft t)]
+  rw [Path.extend_trans_of_le_half γ η (show (intervalLeft t).val ≤ 1/2 by
+    change t.val/2 ≤ 1/2
+    linarith [t.property.2])]
+  have he : 2*(intervalLeft t).val=t.val := by change 2*(t.val/2)=t.val; ring
+  rw [he,γ.extend_extends']
+
+theorem path_trans_intervalRight {a b c : Plane} (γ : Path a b) (η : Path b c) (t : unitInterval) :
+    (γ.trans η) (intervalRight t)=η t := by
+  rw [← (γ.trans η).extend_extends' (intervalRight t)]
+  rw [Path.extend_trans_of_half_le γ η (show 1/2 ≤ (intervalRight t).val by
+    change 1/2 ≤ (1+t.val)/2
+    linarith [t.property.1])]
+  have he : 2*(intervalRight t).val-1=t.val := by change 2*((1+t.val)/2)-1=t.val; ring
+  rw [he,η.extend_extends']
+
+end Zarankiewicz
+
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.FiniteAffineCover
 namespace OAI
 
 noncomputable section
 
+namespace Zarankiewicz
+
+def HasFiniteAffineCover {a b : Plane} (γ : Path a b) : Prop :=
+  ∃ S : Finset (unitInterval × unitInterval),
+    (∀ ab ∈ S, ab.1 < ab.2) ∧
+    (∀ t : unitInterval, ∃ ab ∈ S, ab.1 ≤ t ∧ t ≤ ab.2) ∧
+    (∀ ab ∈ S, ∀ t : unitInterval,
+      γ (intervalSegment ab.1 ab.2 t)=segmentPoint (γ ab.1) (γ ab.2) t.val)
+
+theorem HasFiniteAffineCover.trans {a b c : Plane} {γ : Path a b} {η : Path b c}
+    (hγ : HasFiniteAffineCover γ) (hη : HasFiniteAffineCover η) : HasFiniteAffineCover (γ.trans η) := by
+  classical
+  obtain ⟨S,hSlt,hScov,hSaff⟩ := hγ
+  obtain ⟨T,hTlt,hTcov,hTaff⟩ := hη
+  let L : unitInterval × unitInterval → unitInterval × unitInterval := fun ab => (intervalLeft ab.1,intervalLeft ab.2)
+  let R : unitInterval × unitInterval → unitInterval × unitInterval := fun ab => (intervalRight ab.1,intervalRight ab.2)
+  refine ⟨S.image L ∪ T.image R,?_,?_,?_⟩
+  · intro ab hab
+    rcases Finset.mem_union.mp hab with hab | hab
+    · obtain ⟨cd,hcd,rfl⟩ := Finset.mem_image.mp hab
+      exact intervalLeft_strictMono (hSlt cd hcd)
+    · obtain ⟨cd,hcd,rfl⟩ := Finset.mem_image.mp hab
+      exact intervalRight_strictMono (hTlt cd hcd)
+  · intro t
+    by_cases ht : t.val ≤ 1/2
+    · let u : unitInterval := ⟨2*t.val,by constructor <;> linarith [t.property.1]⟩
+      obtain ⟨ab,hab,ha,hb⟩ := hScov u
+      have hu : intervalLeft u=t := by apply Subtype.ext; change (2*t.val)/2=t.val; ring
+      refine ⟨L ab,Finset.mem_union_left _ (Finset.mem_image.mpr ⟨ab,hab,rfl⟩),?_,?_⟩
+      · change intervalLeft ab.1 ≤ t
+        rw [← hu]
+        exact intervalLeft_strictMono.monotone ha
+      · change t ≤ intervalLeft ab.2
+        rw [← hu]
+        exact intervalLeft_strictMono.monotone hb
+    · let u : unitInterval := ⟨2*t.val-1,by constructor <;> linarith [t.property.2]⟩
+      obtain ⟨ab,hab,ha,hb⟩ := hTcov u
+      have hu : intervalRight u=t := by apply Subtype.ext; change (1+(2*t.val-1))/2=t.val; ring
+      refine ⟨R ab,Finset.mem_union_right _ (Finset.mem_image.mpr ⟨ab,hab,rfl⟩),?_,?_⟩
+      · change intervalRight ab.1 ≤ t
+        rw [← hu]
+        exact intervalRight_strictMono.monotone ha
+      · change t ≤ intervalRight ab.2
+        rw [← hu]
+        exact intervalRight_strictMono.monotone hb
+  · intro ab hab t
+    rcases Finset.mem_union.mp hab with hab | hab
+    · obtain ⟨cd,hcd,rfl⟩ := Finset.mem_image.mp hab
+      change (γ.trans η) (intervalSegment (intervalLeft cd.1) (intervalLeft cd.2) t)=_
+      rw [intervalSegment_left,path_trans_intervalLeft]
+      exact (hSaff cd hcd t).trans (by simp only [L,path_trans_intervalLeft])
+    · obtain ⟨cd,hcd,rfl⟩ := Finset.mem_image.mp hab
+      change (γ.trans η) (intervalSegment (intervalRight cd.1) (intervalRight cd.2) t)=_
+      rw [intervalSegment_right,path_trans_intervalRight]
+      exact (hTaff cd hcd t).trans (by simp only [R,path_trans_intervalRight])
+
+end Zarankiewicz
+
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.AffineIntervalRestriction
 namespace OAI
 
 noncomputable section
 
+namespace Zarankiewicz
+
+theorem intervalSegment_interpolate (a b u v t : unitInterval) :
+    intervalSegment (intervalSegment a b u) (intervalSegment a b v) t=
+      intervalSegment a b (intervalSegment u v t) := by
+  apply Subtype.ext
+  dsimp [intervalSegment]
+  ring
+
+theorem segmentPoint_interpolate (a b : Plane) (u v t : ℝ) :
+    segmentPoint (segmentPoint a b u) (segmentPoint a b v) t=
+      segmentPoint a b ((1-t)*u+t*v) := by
+  ext <;> dsimp [segmentPoint] <;> ring
+
+theorem path_affine_restrict {a b : Plane} (γ : Path a b) (l r : unitInterval) (hlr : l < r)
+    (haff : ∀ t : unitInterval, γ (intervalSegment l r t)=segmentPoint (γ l) (γ r) t.val)
+    (u v : unitInterval) (hu : l ≤ u ∧ u ≤ r) (hv : l ≤ v ∧ v ≤ r) (t : unitInterval) :
+    γ (intervalSegment u v t)=segmentPoint (γ u) (γ v) t.val := by
+  obtain ⟨u',rfl⟩ := intervalSegment_surjective_interval l r hlr u hu
+  obtain ⟨v',rfl⟩ := intervalSegment_surjective_interval l r hlr v hv
+  rw [intervalSegment_interpolate,haff,haff,haff,segmentPoint_interpolate]
+  rfl
+
+end Zarankiewicz
+
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.SortedMarkedParameters
 namespace OAI
 
 noncomputable section
 
+namespace Zarankiewicz
+
+theorem exists_sorted_unitInterval_finset (S : Finset unitInterval)
+    (h0 : (0 : unitInterval) ∈ S) (h1 : (1 : unitInterval) ∈ S) :
+    ∃ k : ℕ, 0 < k ∧ ∃ t : Fin (k+1) → unitInterval,
+      StrictMono t ∧ t 0=0 ∧ t (Fin.last k)=1 ∧ Set.range t=(S : Set unitInterval) := by
+  have hc : 1 < S.card := Finset.one_lt_card.mpr ⟨0,h0,1,h1,zero_ne_one⟩
+  let k := S.card-1
+  have hk : 0 < k := by dsimp [k]; omega
+  have hcard : S.card=k+1 := by dsimp [k]; omega
+  let e := S.orderEmbOfFin hcard
+  have hrange : Set.range e=(S : Set unitInterval) := Finset.range_orderEmbOfFin S hcard
+  obtain ⟨i,hi⟩ : ∃ i, e i=0 := by
+    have hm : (0 : unitInterval) ∈ Set.range e := hrange.symm ▸ h0
+    exact hm
+  obtain ⟨j,hj⟩ : ∃ j, e j=1 := by
+    have hm : (1 : unitInterval) ∈ Set.range e := hrange.symm ▸ h1
+    exact hm
+  have he0 : e 0=0 := by
+    apply le_antisymm
+    · exact (e.monotone (Fin.zero_le i)).trans_eq hi
+    · exact (e 0).property.1
+  have he1 : e (Fin.last k)=1 := by
+    apply le_antisymm
+    · exact (e (Fin.last k)).property.2
+    · exact hj.symm.trans_le (e.monotone (Fin.le_last j))
+  exact ⟨k,hk,e,e.strictMono,he0,he1,hrange⟩
+
+end Zarankiewicz
+
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.OffsetVectors
 namespace OAI
@@ -1257,6 +1576,7 @@ end Zarankiewicz
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.ParallelDirection
 namespace OAI
@@ -1289,6 +1609,7 @@ end
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.PolygonalParametrization
 namespace OAI
 
@@ -1312,14 +1633,34 @@ end
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.OrderedAffineSubdivision
 namespace OAI
 
 noncomputable section
 
+namespace Zarankiewicz
+
+theorem strictMono_no_between_successors {k : ℕ} (t : Fin (k+1) → unitInterval)
+    (ht : StrictMono t) (i : Fin k) (j : Fin (k+1)) :
+    ¬ (t i.castSucc < t j ∧ t j < t i.succ) := by
+  intro h
+  have hlo : i.castSucc < j := by
+    by_contra hn
+    exact h.1.not_ge (ht.monotone (le_of_not_gt hn))
+  have hhi : j < i.succ := by
+    by_contra hn
+    exact h.2.not_ge (ht.monotone (le_of_not_gt hn))
+  change i.val < j.val at hlo
+  change j.val < i.val+1 at hhi
+  omega
+
+end Zarankiewicz
+
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.CompleteCrossing.Plane
 namespace OAI
@@ -1370,6 +1711,7 @@ end
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.CircleChords
 namespace OAI
@@ -1434,6 +1776,7 @@ end
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.ProperCrossingLocality
 namespace OAI
 
@@ -1460,6 +1803,7 @@ end Zarankiewicz
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.CrossingCoordinates
 namespace OAI
@@ -1530,6 +1874,7 @@ end
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.SegmentCrossingCoordinates
 namespace OAI
 
@@ -1562,6 +1907,7 @@ theorem crossingCoordinates_second_segment (a b c d o : Plane) (t s : ℝ)
 end Zarankiewicz
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.ProperSegmentCrossing
 namespace OAI
@@ -1632,6 +1978,7 @@ end
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.RadialExterior
 namespace OAI
 
@@ -1649,6 +1996,7 @@ end Zarankiewicz
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.ChordTransversality
 namespace OAI
@@ -1698,6 +2046,7 @@ end Zarankiewicz
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.RoundCircleChords
 namespace OAI
@@ -1767,6 +2116,7 @@ end Zarankiewicz
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.CompleteCrossing.CircleArcs
 namespace OAI
@@ -2433,14 +2783,63 @@ end
 
 end OAI
 
+
 -- OAI.Combinatorics.Crossing.AffineSubdivisionRefinement
 namespace OAI
 
 noncomputable section
 
+namespace Zarankiewicz
+
+theorem HasFiniteAffineCover.refine {a b : Plane} {γ : Path a b}
+    (hγ : HasFiniteAffineCover γ) (R : Finset unitInterval) :
+    ∃ P : PolygonalParametrization γ, (R : Set unitInterval) ⊆ Set.range P.knot := by
+  classical
+  obtain ⟨S,hSlt,hScov,hSaff⟩ := hγ
+  let T : Finset unitInterval := insert 0 (insert 1 ((S.image Prod.fst ∪ S.image Prod.snd) ∪ R))
+  obtain ⟨k,hk,t,ht,h0,h1,hR⟩ := exists_sorted_unitInterval_finset T (by simp [T]) (by simp [T])
+  have hleft (ab : unitInterval × unitInterval) (hab : ab ∈ S) : ab.1 ∈ Set.range t := by
+    rw [hR]
+    exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+      (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_image.mpr ⟨ab,hab,rfl⟩))))
+  have hright (ab : unitInterval × unitInterval) (hab : ab ∈ S) : ab.2 ∈ Set.range t := by
+    rw [hR]
+    exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+      (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨ab,hab,rfl⟩))))
+  have haff : ∀ i : Fin k, ∀ u : unitInterval,
+      γ (intervalSegment (t i.castSucc) (t i.succ) u)=segmentPoint (γ (t i.castSucc)) (γ (t i.succ)) u.val := by
+    intro i u
+    let mid : unitInterval := ⟨1/2,by norm_num⟩
+    let z := intervalSegment (t i.castSucc) (t i.succ) mid
+    have hz : t i.castSucc < z ∧ z < t i.succ :=
+      intervalSegment_strict_between _ _ mid (ht (by change i.val < i.val+1; omega)) (by
+        constructor <;> change (_ : ℝ) < _ <;> norm_num [mid])
+    obtain ⟨ab,hab,ha,hb⟩ := hScov z
+    have hlo : ab.1 ≤ t i.castSucc := by
+      by_contra hn
+      obtain ⟨j,hj⟩ := hleft ab hab
+      exact strictMono_no_between_successors t ht i j
+        ⟨by rw [hj]; exact lt_of_not_ge hn,by rw [hj]; exact ha.trans_lt hz.2⟩
+    have hhi : t i.succ ≤ ab.2 := by
+      by_contra hn
+      obtain ⟨j,hj⟩ := hright ab hab
+      exact strictMono_no_between_successors t ht i j
+        ⟨by rw [hj]; exact hz.1.trans_le hb,by rw [hj]; exact lt_of_not_ge hn⟩
+    have hle : t i.castSucc ≤ t i.succ := ht.monotone (by change i.val ≤ i.val+1; omega)
+    exact path_affine_restrict γ ab.1 ab.2 (hSlt ab hab) (hSaff ab hab)
+      (t i.castSucc) (t i.succ) ⟨hlo,hle.trans hhi⟩ ⟨hlo.trans hle,hhi⟩ u
+  refine ⟨{pieces:=k,knot:=t,increasing:=ht,first:=h0,last:=h1,affine:=haff},?_⟩
+  intro u hu
+  change u ∈ Set.range t
+  rw [hR]
+  exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_union_right _ hu))
+
+end Zarankiewicz
+
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.Crossing.GenericPolynomialBox
 namespace OAI
@@ -2476,6 +2875,7 @@ end Zarankiewicz
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.CompleteCrossing.CirclePlacement
 namespace OAI
@@ -2608,6 +3008,7 @@ end
 end
 
 end OAI
+
 
 -- OAI.Combinatorics.CompleteCrossing.TwoPage
 namespace OAI
@@ -2863,6 +3264,7 @@ end
 end
 
 end OAI
+
 
 open OAI.Paper170
 theorem OMA.solution : OMA.R_arxiv_2009_03418_R1.H1 := by

@@ -1,4 +1,5 @@
 import OMAReductions.R_arxiv_1906_08518_R1
+import Mathlib
 
 theorem OMA.solution : OMA.R_arxiv_1906_08518_R1.H1 := by
   classical
@@ -23,5 +24,7 @@ theorem OMA.solution : OMA.R_arxiv_1906_08518_R1.H1 := by
     change (p i 0).re = (p j 0).re at hr
     rw [re, re] at hr
     exact Fin.ext (by exact_mod_cast hr)
-  by_contra hn
-  exact none p ⟨inj, by simpa [p] using hn⟩
+  have ev : MvPolynomial.eval x G = 0 := by
+    by_contra hn
+    exact none p ⟨inj, by simpa [p] using hn⟩
+  simpa using ev

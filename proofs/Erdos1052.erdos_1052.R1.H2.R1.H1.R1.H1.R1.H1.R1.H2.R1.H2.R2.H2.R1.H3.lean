@@ -888,30 +888,34 @@ theorem chunk_sound {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') (holes 
     (h : searchAt holes X Y N = true) : St P X Y N → False :=
   sound C holes hh 20000 X Y N _ _ _ _ rfl rfl rfl hN (fun _ hv _ => hv) (fun _ hv => hv) h
 
-/-- A chunk search with no holes: the emptiness of the hole list discharges `chunk_sound`. -/
-private theorem csNil {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') {X Y : List ℕ} {N : ℕ}
-    (h : searchAt [] X Y N = true) (hN : 1 ≤ N) : St P X Y N → False :=
-  chunk_sound C [] (by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
-    rintro X Y N ⟨⟩
-  ) _ _ _ hN h
-
 -- Section 7. The evaluations.
 
 set_option maxHeartbeats 0 in
 theorem c0 : searchAt [] [499711, 2143, 1783, 223, 127, 67, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [228223, 158581, 131941, 131071, 72223, 37591, 31231, 15493, 9397, 8191, 4513, 1951, 487, 73, 3, 13] 499711 = true := by decide +kernel
 
-def d0 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c0 (by norm_num)
+theorem d0 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [499711, 2143, 1783, 223, 127, 67, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [228223, 158581, 131941, 131071, 72223, 37591, 31231, 15493, 9397, 8191, 4513, 1951, 487, 73, 3, 13] 499711 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c0
 
 set_option maxHeartbeats 0 in
 theorem c1 : searchAt [] [8191, 1783, 223, 127, 67, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [4957, 4513, 2143, 1951, 487, 73, 3, 13] 8191 = true := by decide +kernel
 
-def d1 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c1 (by norm_num)
+theorem d1 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [8191, 1783, 223, 127, 67, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [4957, 4513, 2143, 1951, 487, 73, 3, 13] 8191 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c1
 
 set_option maxHeartbeats 0 in
 theorem c2 : searchAt [] [2143, 1951, 223, 127, 67, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [1783, 487, 73, 3, 13] 2143 = true := by decide +kernel
 
-def d2 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c2 (by norm_num)
+theorem d2 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [2143, 1951, 223, 127, 67, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [1783, 487, 73, 3, 13] 2143 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c2
 
 set_option maxHeartbeats 0 in
 theorem c3 : searchAt [([499711, 2143, 1783, 223, 127, 67, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [228223, 158581, 131941, 131071, 72223, 37591, 31231, 15493, 9397, 8191, 4513, 1951, 487, 73, 3, 13], 499711), ([8191, 1783, 223, 127, 67, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [4957, 4513, 2143, 1951, 487, 73, 3, 13], 8191)] [1783, 223, 127, 67, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [487, 73, 3, 13] 1783 = true := by decide +kernel
@@ -926,7 +930,11 @@ theorem d3 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [1783, 22
 set_option maxHeartbeats 0 in
 theorem c4 : searchAt [] [1994623, 1048447, 524287, 15583, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [1925827, 1114111, 1048573, 556987, 552703, 262111, 149503, 131071, 79423, 74167, 34543, 18541, 16381, 9343, 1783, 1087, 271, 67, 3, 13] 1994623 = true := by decide +kernel
 
-def d4 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c4 (by norm_num)
+theorem d4 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [1994623, 1048447, 524287, 15583, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [1925827, 1114111, 1048573, 556987, 552703, 262111, 149503, 131071, 79423, 74167, 34543, 18541, 16381, 9343, 1783, 1087, 271, 67, 3, 13] 1994623 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c4
 
 set_option maxHeartbeats 0 in
 theorem c5 : searchAt [([1994623, 1048447, 524287, 15583, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [1925827, 1114111, 1048573, 556987, 552703, 262111, 149503, 131071, 79423, 74167, 34543, 18541, 16381, 9343, 1783, 1087, 271, 67, 3, 13], 1994623)] [1048447, 524287, 15583, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [556987, 552703, 262111, 149503, 131071, 79423, 74167, 34543, 18541, 16381, 9343, 1783, 1087, 271, 67, 3, 13] 1048447 = true := by decide +kernel
@@ -949,32 +957,56 @@ theorem d6 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [524287, 
 set_option maxHeartbeats 0 in
 theorem c7 : searchAt [] [284407, 16381, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [217201, 149503, 131071, 79423, 74167, 34543, 18541, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 284407 = true := by decide +kernel
 
-def d7 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c7 (by norm_num)
+theorem d7 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [284407, 16381, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [217201, 149503, 131071, 79423, 74167, 34543, 18541, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 284407 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c7
 
 set_option maxHeartbeats 0 in
 theorem c8 : searchAt [] [16777183, 524287, 217201, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [9492991, 6950431, 4194271, 2373247, 1114111, 1048573, 1048447, 556987, 262111, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 16777183 = true := by decide +kernel
 
-def d8 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c8 (by norm_num)
+theorem d8 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [16777183, 524287, 217201, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [9492991, 6950431, 4194271, 2373247, 1114111, 1048573, 1048447, 556987, 262111, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 16777183 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c8
 
 set_option maxHeartbeats 0 in
 theorem c9 : searchAt [] [1048447, 217201, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [556987, 524287, 262111, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 1048447 = true := by decide +kernel
 
-def d9 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c9 (by norm_num)
+theorem d9 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [1048447, 217201, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [556987, 524287, 262111, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 1048447 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c9
 
 set_option maxHeartbeats 0 in
 theorem c10 : searchAt [] [2373247, 524287, 262111, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [1114111, 1048573, 524221, 217201, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 2373247 = true := by decide +kernel
 
-def d10 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c10 (by norm_num)
+theorem d10 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [2373247, 524287, 262111, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [1114111, 1048573, 524221, 217201, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 2373247 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c10
 
 set_option maxHeartbeats 0 in
 theorem c11 : searchAt [] [524221, 262111, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [217201, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 524221 = true := by decide +kernel
 
-def d11 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c11 (by norm_num)
+theorem d11 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [524221, 262111, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [217201, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 524221 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c11
 
 set_option maxHeartbeats 0 in
 theorem c12 : searchAt [] [1048447, 524287, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [556987, 262111, 217201, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 1048447 = true := by decide +kernel
 
-def d12 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c12 (by norm_num)
+theorem d12 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [1048447, 524287, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [556987, 262111, 217201, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 1048447 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c12
 
 set_option maxHeartbeats 0 in
 theorem c13 : searchAt [([16777183, 524287, 217201, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [9492991, 6950431, 4194271, 2373247, 1114111, 1048573, 1048447, 556987, 262111, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13], 16777183), ([1048447, 217201, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [556987, 524287, 262111, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13], 1048447)] [217201, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 217201 = true := by decide +kernel
@@ -999,7 +1031,11 @@ theorem d14 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [262111,
 set_option maxHeartbeats 0 in
 theorem c15 : searchAt [] [217201, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [131071, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 217201 = true := by decide +kernel
 
-def d15 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c15 (by norm_num)
+theorem d15 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [217201, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [131071, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 217201 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c15
 
 set_option maxHeartbeats 0 in
 theorem c16 : searchAt [([1048447, 524287, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [556987, 262111, 217201, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13], 1048447), ([217201, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13], 217201), ([262111, 131071, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [217201, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13], 262111), ([217201, 18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [131071, 16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13], 217201)] [18541, 8191, 487, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [16381, 15583, 9343, 1783, 1087, 271, 67, 3, 13] 18541 = true := by decide +kernel
@@ -1045,22 +1081,38 @@ theorem d19 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [8191, 4
 set_option maxHeartbeats 0 in
 theorem c20 : searchAt [] [524221, 262111, 228223, 131071, 9343, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [249727, 16381, 15607, 487, 271, 67, 3, 13] 524221 = true := by decide +kernel
 
-def d20 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c20 (by norm_num)
+theorem d20 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [524221, 262111, 228223, 131071, 9343, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [249727, 16381, 15607, 487, 271, 67, 3, 13] 524221 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c20
 
 set_option maxHeartbeats 0 in
 theorem c21 : searchAt [] [249727, 228223, 131071, 9343, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [16381, 15607, 487, 271, 67, 3, 13] 249727 = true := by decide +kernel
 
-def d21 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c21 (by norm_num)
+theorem d21 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [249727, 228223, 131071, 9343, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [16381, 15607, 487, 271, 67, 3, 13] 249727 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c21
 
 set_option maxHeartbeats 0 in
 theorem c22 : searchAt [] [249727, 131071, 9343, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [228223, 16381, 15607, 487, 271, 67, 3, 13] 249727 = true := by decide +kernel
 
-def d22 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c22 (by norm_num)
+theorem d22 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [249727, 131071, 9343, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [228223, 16381, 15607, 487, 271, 67, 3, 13] 249727 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c22
 
 set_option maxHeartbeats 0 in
 theorem c23 : searchAt [] [228223, 18541, 15607, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [131071, 16381, 9343, 487, 271, 67, 3, 13] 228223 = true := by decide +kernel
 
-def d23 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c23 (by norm_num)
+theorem d23 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [228223, 18541, 15607, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [131071, 16381, 9343, 487, 271, 67, 3, 13] 228223 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c23
 
 set_option maxHeartbeats 0 in
 theorem c24 : searchAt [([228223, 18541, 15607, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [131071, 16381, 9343, 487, 271, 67, 3, 13], 228223)] [18541, 15607, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [16381, 9343, 487, 271, 67, 3, 13] 18541 = true := by decide +kernel
@@ -1085,7 +1137,11 @@ theorem d25 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [9343, 8
 set_option maxHeartbeats 0 in
 theorem c26 : searchAt [] [16381, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [15607, 9343, 487, 271, 67, 3, 13] 16381 = true := by decide +kernel
 
-def d26 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c26 (by norm_num)
+theorem d26 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [16381, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [15607, 9343, 487, 271, 67, 3, 13] 16381 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c26
 
 set_option maxHeartbeats 0 in
 theorem c27 : searchAt [([18541, 15607, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [16381, 9343, 487, 271, 67, 3, 13], 18541), ([9343, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [487, 271, 67, 3, 13], 9343), ([16381, 8191, 1951, 1783, 1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [15607, 9343, 487, 271, 67, 3, 13], 16381)] [1087, 223, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [487, 271, 67, 3, 13] 1087 = true := by decide +kernel
@@ -1101,12 +1157,20 @@ theorem d27 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [1087, 2
 set_option maxHeartbeats 0 in
 theorem c28 : searchAt [] [130687, 15493, 8191, 1021, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [69247, 16381, 8167, 4327, 1951, 853, 487, 223, 67, 3, 13] 130687 = true := by decide +kernel
 
-def d28 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c28 (by norm_num)
+theorem d28 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [130687, 15493, 8191, 1021, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [69247, 16381, 8167, 4327, 1951, 853, 487, 223, 67, 3, 13] 130687 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c28
 
 set_option maxHeartbeats 0 in
 theorem c29 : searchAt [] [138493, 69247, 16381, 8191, 1021, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [131071, 130687, 124561, 31231, 15493, 8167, 4327, 1951, 853, 487, 223, 67, 3, 13] 138493 = true := by decide +kernel
 
-def d29 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c29 (by norm_num)
+theorem d29 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [138493, 69247, 16381, 8191, 1021, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [131071, 130687, 124561, 31231, 15493, 8167, 4327, 1951, 853, 487, 223, 67, 3, 13] 138493 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c29
 
 set_option maxHeartbeats 0 in
 theorem c30 : searchAt [([138493, 69247, 16381, 8191, 1021, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [131071, 130687, 124561, 31231, 15493, 8167, 4327, 1951, 853, 487, 223, 67, 3, 13], 138493)] [16381, 8191, 1021, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [15493, 8167, 4327, 1951, 853, 487, 223, 67, 3, 13] 16381 = true := by decide +kernel
@@ -1129,12 +1193,20 @@ theorem d31 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [15493, 
 set_option maxHeartbeats 0 in
 theorem c32 : searchAt [] [8167, 1021, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [4327, 1951, 853, 487, 223, 67, 3, 13] 8167 = true := by decide +kernel
 
-def d32 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c32 (by norm_num)
+theorem d32 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [8167, 1021, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [4327, 1951, 853, 487, 223, 67, 3, 13] 8167 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c32
 
 set_option maxHeartbeats 0 in
 theorem c33 : searchAt [] [524287, 262111, 28663, 8191, 4327, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [524221, 249727, 149503, 131071, 74167, 18541, 16381, 15607, 9343, 1777, 1021, 853, 487, 223, 67, 3, 13] 524287 = true := by decide +kernel
 
-def d33 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c33 (by norm_num)
+theorem d33 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [524287, 262111, 28663, 8191, 4327, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [524221, 249727, 149503, 131071, 74167, 18541, 16381, 15607, 9343, 1777, 1021, 853, 487, 223, 67, 3, 13] 524287 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c33
 
 set_option maxHeartbeats 0 in
 theorem c34 : searchAt [([524287, 262111, 28663, 8191, 4327, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [524221, 249727, 149503, 131071, 74167, 18541, 16381, 15607, 9343, 1777, 1021, 853, 487, 223, 67, 3, 13], 524287)] [262111, 28663, 8191, 4327, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [249727, 149503, 131071, 74167, 18541, 16381, 15607, 9343, 1777, 1021, 853, 487, 223, 67, 3, 13] 262111 = true := by decide +kernel
@@ -1148,7 +1220,11 @@ theorem d34 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [262111,
 set_option maxHeartbeats 0 in
 theorem c35 : searchAt [] [249727, 28663, 8191, 4327, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [149503, 131071, 74167, 18541, 16381, 15607, 9343, 1777, 1021, 853, 487, 223, 67, 3, 13] 249727 = true := by decide +kernel
 
-def d35 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c35 (by norm_num)
+theorem d35 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [249727, 28663, 8191, 4327, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [149503, 131071, 74167, 18541, 16381, 15607, 9343, 1777, 1021, 853, 487, 223, 67, 3, 13] 249727 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c35
 
 set_option maxHeartbeats 0 in
 theorem c36 : searchAt [([262111, 28663, 8191, 4327, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [249727, 149503, 131071, 74167, 18541, 16381, 15607, 9343, 1777, 1021, 853, 487, 223, 67, 3, 13], 262111), ([249727, 28663, 8191, 4327, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [149503, 131071, 74167, 18541, 16381, 15607, 9343, 1777, 1021, 853, 487, 223, 67, 3, 13], 249727)] [8191, 4327, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [1777, 1021, 853, 487, 223, 67, 3, 13] 8191 = true := by decide +kernel
@@ -1163,7 +1239,11 @@ theorem d36 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [8191, 4
 set_option maxHeartbeats 0 in
 theorem c37 : searchAt [] [9343, 8191, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [4327, 1777, 1021, 853, 487, 223, 67, 3, 13] 9343 = true := by decide +kernel
 
-def d37 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c37 (by norm_num)
+theorem d37 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [9343, 8191, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [4327, 1777, 1021, 853, 487, 223, 67, 3, 13] 9343 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c37
 
 set_option maxHeartbeats 0 in
 theorem c38 : searchAt [([8191, 4327, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [1777, 1021, 853, 487, 223, 67, 3, 13], 8191)] [4327, 3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [1777, 1021, 853, 487, 223, 67, 3, 13] 4327 = true := by decide +kernel
@@ -1198,7 +1278,11 @@ theorem d40 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [1021, 5
 set_option maxHeartbeats 0 in
 theorem c41 : searchAt [] [1777, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [1021, 853, 487, 223, 67, 3, 13] 1777 = true := by decide +kernel
 
-def d41 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c41 (by norm_num)
+theorem d41 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [1777, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [1021, 853, 487, 223, 67, 3, 13] 1777 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c41
 
 set_option maxHeartbeats 0 in
 theorem c42 : searchAt [([3583, 1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547], [1777, 1021, 853, 487, 223, 67, 3, 13], 3583)] [1951, 541, 271, 127, 73, 61, 37, 31, 19, 17, 5, 7, 11, 23, 43, 137, 257, 547] [1777, 1021, 853, 487, 223, 67, 3, 13] 1951 = true := by decide +kernel
@@ -1254,7 +1338,11 @@ theorem d46 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [61, 37,
 set_option maxHeartbeats 0 in
 theorem c47 : searchAt [] [47, 37, 31, 19, 5, 7, 11, 23, 43, 137, 257, 547] [41, 17, 3, 13] 47 = true := by decide +kernel
 
-def d47 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') := csNil C c47 (by norm_num)
+theorem d47 {m K K' : ℕ} {P : Finset ℕ} (C : Ctx 3 P m K K') : St P [47, 37, 31, 19, 5, 7, 11, 23, 43, 137, 257, 547] [41, 17, 3, 13] 47 → False :=
+  chunk_sound C [] (by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, false_or, Prod.mk.injEq]
+    rintro X Y N ⟨⟩
+) _ _ _ (by norm_num) c47
 
 set_option maxHeartbeats 0 in
 theorem c48 : searchAt [([47, 37, 31, 19, 5, 7, 11, 23, 43, 137, 257, 547], [41, 17, 3, 13], 47)] [37, 31, 19, 5, 7, 11, 23, 43, 137, 257, 547] [17, 3, 13] 37 = true := by decide +kernel

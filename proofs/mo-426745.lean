@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_426745
+import Mathlib
 
 open OMA.S_mo_426745
 
@@ -25,14 +26,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_426745.main := by
       exact hrest j i hij
     simpa using Fintype.card_le_of_injective k inj
   · intro hnm
-    let e := Fin.castLEEmb hnm
+    let e : Fin n → Fin m := Fin.castLE hnm
+    have he : Function.Injective e := fun _ _ h => Fin.ext (congrArg (fun j : Fin m => j.val) h)
     refine ⟨fun i k => decide (e i = k), ?_⟩
     intro S
     refine ⟨e '' Sᶜ, fun _ => false, ?_⟩
     intro i
     constructor
     · rintro hi k ⟨j,hj,rfl⟩
-      have ne : e i ≠ e j := fun eq => hj (e.injective eq ▸ hi)
+      have ne : e i ≠ e j := fun eq => hj (he eq ▸ hi)
       simp [ne]
     · intro h
       by_contra hi

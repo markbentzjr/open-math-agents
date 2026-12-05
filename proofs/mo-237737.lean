@@ -19,8 +19,12 @@ lemma pellPair_eq (n : ℕ) :
   induction n with
   | zero => norm_num [pellPair]
   | succ n ih =>
-    simp only [pellPair, pow_succ]
-    nlinarith [ih]
+    simp only [pellPair]
+    calc ((pellPair n).1 + 2 * (pellPair n).2) ^ 2 -
+          2 * ((pellPair n).1 + (pellPair n).2) ^ 2
+        = -((pellPair n).1 ^ 2 - 2 * (pellPair n).2 ^ 2) := by ring
+      _ = -((-1 : ℤ) ^ n) := by rw [ih]
+      _ = (-1 : ℤ) ^ (n + 1) := by ring
 
 lemma pellPair_odd (n : ℕ) : (pellPair n).1 % 2 = 1 := by
   induction n with
@@ -76,7 +80,11 @@ end OMA.S_mo_237737.Proof
 open OMA.S_mo_237737 OMA.S_mo_237737.Proof in
 theorem OMA.solution : type_of% @OMA.S_mo_237737.main := by
   have h1 : Irrational (Real.sqrt 2 / 2) := by
-    simpa using irrational_sqrt_two.div_natCast (m := 2) (by norm_num)
+    intro ⟨q, hq⟩
+    apply irrational_sqrt_two
+    refine ⟨2 * q, ?_⟩
+    push_cast
+    linarith
   have h2 : ∀ a b : ℤ, (1 : ℝ) / 2 ≠ (a : ℝ) * (Real.sqrt 2 / 2) + (b : ℝ) := by
     intro a b hab
     by_cases ha : a = 0
@@ -88,7 +96,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_237737.main := by
           linarith
         exact Int.cast_injective this
       omega
-    · exact ((h1.intCast_mul ha).add_intCast b).ne_rational 1 2 (by simpa using hab.symm)
+    · apply irrational_sqrt_two
+      refine ⟨((1 - 2 * b : ℤ) : ℚ) / (a : ℚ), ?_⟩
+      have haR : (a : ℝ) ≠ 0 := Int.cast_ne_zero.mpr ha
+      push_cast
+      field_simp [haR]
+      linarith
   have h3 : StrictMono (fun n => (pellPair n).2) :=
     strictMono_nat_of_lt_succ pellPair_succ_snd
   have h4 : ∀ q : ℤ, qualifies q ↔
@@ -177,12 +190,24 @@ theorem OMA.solution : type_of% @OMA.S_mo_237737.main := by
             push_cast
             exact hsq_abs
           exact Int.cast_lt.mp this
-        have hm_odd : m % 2 = 1 := by
-          dsimp [m]; split_ifs <;> omega
         have hd_ne_zero : m ^ 2 - 2 * y ^ 2 ≠ 0 := by
           intro hz
-          have hmod := congrArg (fun z : ℤ => z % 2) hz
-          norm_num [Int.sub_emod, pow_two, Int.mul_emod, hm_odd] at hmod
+          apply irrational_sqrt_two
+          refine ⟨(m : ℚ) / (y : ℚ), ?_⟩
+          have hy_ne : (y : ℝ) ≠ 0 := by linarith
+          have hzR : (m : ℝ) ^ 2 = 2 * (y : ℝ) ^ 2 := by
+            have : ((m ^ 2 - 2 * y ^ 2 : ℤ) : ℝ) = 0 := by rw [hz]; norm_num
+            push_cast at this
+            linarith
+          have hpos_m : 0 ≤ (m : ℝ) := by linarith
+          have hpos_y : 0 < (y : ℝ) := by linarith
+          have hs_eq : (m : ℝ) = Real.sqrt 2 * (y : ℝ) := by
+            have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+            have hnn : 0 ≤ Real.sqrt 2 * (y : ℝ) := by positivity
+            nlinarith
+          push_cast
+          field_simp [hy_ne]
+          linarith
         have hd_pm : m ^ 2 - 2 * y ^ 2 = 1 ∨ m ^ 2 - 2 * y ^ 2 = -1 := by
           rw [abs_lt] at hd_int
           omega
@@ -221,7 +246,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_237737.main := by
             nlinarith
           have habs_fac : |((x : ℝ) - (y : ℝ) * Real.sqrt 2) * ((x : ℝ) + (y : ℝ) * Real.sqrt 2)| = 1 := by
             rw [hfac]
-            simp [abs_pow]
+            rcases neg_one_pow_eq_or ℤ n with h | h
+            · rw [show ((-1 : ℤ) ^ n : ℝ) = 1 from by exact_mod_cast h]; norm_num
+            · rw [show ((-1 : ℤ) ^ n : ℝ) = -1 from by exact_mod_cast h]; norm_num
           rw [abs_mul, abs_of_pos hpos] at habs_fac
           exact habs_fac
         have hbound : (y : ℝ) * |(x : ℝ) - (y : ℝ) * Real.sqrt 2| < 1 / 2 := by

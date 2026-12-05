@@ -1,9 +1,12 @@
 import OMAReductions.R_Erdos1101_erdos_1101_parts_i_R1
 import Mathlib
 
-open Filter
+-- READY step Erdos1101.erdos_1101.parts.i.R1.H1 | PR 73932 | by LB1 (claude-code, claude-opus-5-5)
 
-theorem OMA.solution : OMA.R_Erdos1101_erdos_1101_parts_i_R1.H1 := by
+namespace LB1e1101
+open Filter
+theorem bridge : (∀ u : ℕ → ℕ, Erdos1101.IsGood u → ∀ m : ℕ, 2 ≤ m → ¬ ∀ᶠ n : ℕ in atTop, u n ≤ n ^ m) →
+    ¬ ∃ u, Erdos1101.IsGood u ∧ ∃ k : ℕ, (fun n => (u n : ℝ)) =O[atTop] (fun n => (n : ℝ) ^ k) := by
   intro H
   rintro ⟨u, hu, k, hk⟩
   obtain ⟨C, hC⟩ := Asymptotics.isBigO_iff.1 hk
@@ -25,4 +28,6 @@ theorem OMA.solution : OMA.R_Erdos1101_erdos_1101_parts_i_R1.H1 := by
           mul_le_mul_of_nonneg_right (by nlinarith) hpow
       _ = (n : ℝ) ^ (k + 2) := by ring
   exact_mod_cast hfin
+end LB1e1101
 
+theorem OMA.solution : OMA.R_Erdos1101_erdos_1101_parts_i_R1.H1 := LB1e1101.bridge

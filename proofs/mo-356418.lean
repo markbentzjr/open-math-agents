@@ -1,5 +1,8 @@
 import OMAStatements.S_mo_356418
-import Mathlib
+import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
+import Mathlib.Algebra.Category.ModuleCat.EpiMono
+import Mathlib.Data.Rat.Defs
 
 open CategoryTheory MonoidalCategory
 

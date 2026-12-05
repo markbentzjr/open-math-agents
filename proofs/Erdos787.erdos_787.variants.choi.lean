@@ -13,7 +13,7 @@ open Filter Finset
 
 namespace OMA
 
-theorem initial_segment {α : Type*} [DecidableEq α] (s : Finset α)
+private theorem initial_segment {α : Type*} [DecidableEq α] (s : Finset α)
     (score : α → ℕ) (n : ℕ) (hn : n ≤ s.card) :
     ∃ t ⊆ s, t.card = n ∧ ∀ {x y}, x ∈ t → y ∈ s → score y < score x → y ∈ t := by
   suffices h : ∀ m, ∀ s : Finset α, s.card = m → n ≤ m →
@@ -24,10 +24,10 @@ theorem initial_segment {α : Type*} [DecidableEq α] (s : Finset α)
   | h m ih =>
     intro s hm hn
     rcases eq_or_lt_of_le hn with rfl | hlt
-    · grind
+    · exact ⟨s, Subset.rfl, hm, fun _ hy _ => hy⟩
     have hne : s.Nonempty := card_pos.mp (hm ▸ (by omega : 0 < m))
     obtain ⟨w, hw, hmax⟩ := exists_max_image s score hne
-    have hc : (s.erase w).card = m - 1 := by grind
+    have hc : (s.erase w).card = m - 1 := by rw [card_erase_of_mem hw, hm]
     obtain ⟨t, ht, hcard, hdown⟩ := ih (m - 1) (by omega) _ hc (by omega)
     refine ⟨t, ht.trans (erase_subset _ _), hcard, ?_⟩
     intro x y hx hy hxy
@@ -35,10 +35,10 @@ theorem initial_segment {α : Type*} [DecidableEq α] (s : Finset α)
     rintro rfl
     exact (not_lt_of_ge (hmax _ ((erase_subset _ _) (ht hx)))) hxy
 
-def digitsValue {d : ℕ} (b : ℕ) (x : Fin d → ℕ) : ℕ :=
+private def digitsValue {d : ℕ} (b : ℕ) (x : Fin d → ℕ) : ℕ :=
   ∑ j, x j * b ^ j.val
 
-theorem digitsValue_succ {d b : ℕ} (x : Fin (d + 1) → ℕ) :
+private theorem digitsValue_succ {d b : ℕ} (x : Fin (d + 1) → ℕ) :
     digitsValue b x = x 0 + b * digitsValue b (fun j => x j.succ) := by
   unfold digitsValue
   rw [Fin.sum_univ_succ, mul_sum]
@@ -48,7 +48,7 @@ theorem digitsValue_succ {d b : ℕ} (x : Fin (d + 1) → ℕ) :
   intro j hj
   ring
 
-theorem digitsValue_inj {d b : ℕ} (hb : 1 < b) {x y : Fin d → ℕ}
+private theorem digitsValue_inj {d b : ℕ} (hb : 1 < b) {x y : Fin d → ℕ}
     (hx : ∀ j, x j < b) (hy : ∀ j, y j < b)
     (h : digitsValue b x = digitsValue b y) : x = y := by
   induction d with
@@ -64,20 +64,20 @@ theorem digitsValue_inj {d b : ℕ} (hb : 1 < b) {x y : Fin d → ℕ}
     funext j
     exact Fin.cases hhead (congrFun ht) j
 
-abbrev Layer (d M R : ℕ) := Fin R × (Fin d → Fin M)
+private abbrev Layer (d M R : ℕ) := Fin R × (Fin d → Fin M)
 
-def weight {d M R : ℕ} (p : Layer d M R) : ℕ :=
+private def weight {d M R : ℕ} (p : Layer d M R) : ℕ :=
   p.1.val + 2 * ∑ j : Fin d, (p.2 j).val ^ 2
 
-def row {d M R : ℕ} (p : Layer d M R) : Fin (d + 1) → ℕ :=
+private def row {d M R : ℕ} (p : Layer d M R) : Fin (d + 1) → ℕ :=
   Fin.cons (2 ^ p.1.val) (fun j => 2 ^ p.1.val * (p.2 j).val)
 
-def base (M R : ℕ) : ℕ := 2 ^ R * (M + 1) + 1
+private def base (M R : ℕ) : ℕ := 2 ^ R * (M + 1) + 1
 
-def code {d M R : ℕ} (p : Layer d M R) : ℤ :=
+private def code {d M R : ℕ} (p : Layer d M R) : ℤ :=
   digitsValue (base M R) (row p)
 
-theorem row_bound {d M R : ℕ} (p : Layer d M R) (j : Fin (d+1)) :
+private theorem row_bound {d M R : ℕ} (p : Layer d M R) (j : Fin (d+1)) :
     row p j < base M R := by
   have hp : 2 ^ p.1.val ≤ 2 ^ R := Nat.pow_le_pow_right (by decide) p.1.isLt.le
   refine Fin.cases ?_ (fun j => ?_) j
@@ -89,12 +89,12 @@ theorem row_bound {d M R : ℕ} (p : Layer d M R) (j : Fin (d+1)) :
   · change 2 ^ p.1.val * (p.2 j).val < 2 ^ R * (M + 1) + 1
     exact Nat.lt_succ_of_le (Nat.mul_le_mul hp (by have := (p.2 j).isLt; omega))
 
-theorem code_inj {d M R : ℕ} : Function.Injective (@code d M R) := by
+private theorem code_inj {d M R : ℕ} : Function.Injective (@code d M R) := by
   intro p q h
   have hb : 1 < base M R := by
     have hp : 0 < 2 ^ R * (M + 1) := by positivity
     unfold base
-    simp
+    omega
   unfold code at h
   have hrs := digitsValue_inj hb (row_bound p) (row_bound q) (Int.ofNat.inj h)
   have hfirst : (2 : ℕ) ^ p.1.val = 2 ^ q.1.val := congrFun hrs 0
@@ -108,10 +108,10 @@ theorem code_inj {d M R : ℕ} : Function.Injective (@code d M R) := by
   rw [← hfirst] at hs
   exact Nat.eq_of_mul_eq_mul_left (by positivity) hs
 
-def classOf {d M R : ℕ} (p : Layer d M R) : Fin R × (Fin d → Fin 2) :=
+private def classOf {d M R : ℕ} (p : Layer d M R) : Fin R × (Fin d → Fin 2) :=
   (p.1, fun j => ⟨(p.2 j).val % 2, Nat.mod_lt _ (by decide)⟩)
 
-theorem weight_base_le {d M R : ℕ} (p : Layer d M R) (hp : p.1.val = 0) :
+private theorem weight_base_le {d M R : ℕ} (p : Layer d M R) (hp : p.1.val = 0) :
     weight p ≤ 2 * d * M^2 := by
   unfold weight
   rw [hp, zero_add, mul_assoc]
@@ -122,7 +122,7 @@ theorem weight_base_le {d M R : ℕ} (p : Layer d M R) (hp : p.1.val = 0) :
       exact fun j hj => Nat.pow_le_pow_left (p.2 j).isLt.le 2
     _ = d * M ^ 2 := by simp
 
-theorem same_class_sum {d M R : ℕ} {p q : Layer d M R} (hpq : p ≠ q)
+private theorem same_class_sum {d M R : ℕ} {p q : Layer d M R} (hpq : p ≠ q)
     (hc : classOf p = classOf q) (hcap : max (weight p) (weight q) < R) :
     ∃ r : Layer d M R, weight r < max (weight p) (weight q) ∧
       code r = code p + code q := by
@@ -133,17 +133,28 @@ theorem same_class_sum {d M R : ℕ} {p q : Layer d M R} (hpq : p ≠ q)
   let z := fun j : Fin d => (x j + y j) / 2
   have hpar (j : Fin d) : x j % 2 = y j % 2 := by
     exact congrArg (fun c : Fin R × (Fin d → Fin 2) => (c.2 j).val) hc
-  have hz (j : Fin d) : 2 * z j = x j + y j := by grind
-  have hzm (j : Fin d) : z j < M := by grind
+  have hz (j : Fin d) : 2 * z j = x j + y j := by
+    have := hpar j
+    dsimp [z]
+    omega
+  have hzm (j : Fin d) : z j < M := by
+    have hx : x j < M := (p.2 j).isLt
+    have hy : y j < M := (q.2 j).isLt
+    have := hz j
+    omega
   have hdiff : ∃ j, x j ≠ y j := by
     by_contra! hall
     exact hpq (Prod.ext hi (funext (fun j => Fin.ext (hall j))))
   obtain ⟨j, hj⟩ := hdiff
   have hd : 4 ≤ ((x j : ℤ) - (y j : ℤ)) ^ 2 := by
-    have hdif : 2 + x j ≤ y j ∨ 2 + y j ≤ x j := by grind
+    have hdif : 2 + x j ≤ y j ∨ 2 + y j ≤ x j := by
+      have := hpar j
+      omega
     rcases hdif with h | h
-    · nlinarith
-    · nlinarith
+    · have h' : 2 + (x j : ℤ) ≤ y j := by exact_mod_cast h
+      nlinarith [sq_nonneg ((x j : ℤ) - y j + 2)]
+    · have h' : 2 + (y j : ℤ) ≤ x j := by exact_mod_cast h
+      nlinarith [sq_nonneg ((x j : ℤ) - y j - 2)]
   have hsq : 4 ≤ ∑ l : Fin d, ((x l : ℤ) - (y l : ℤ)) ^ 2 :=
     hd.trans (single_le_sum (fun l _ => sq_nonneg ((x l : ℤ) - (y l : ℤ)))
       (mem_univ j))
@@ -154,7 +165,8 @@ theorem same_class_sum {d M R : ℕ} {p q : Layer d M R} (hpq : p ≠ q)
     simp only [mul_sum, ← sum_add_distrib]
     apply sum_congr rfl
     intro l hl
-    have hcast : 2 * (z l : ℤ) = (x l : ℤ) + (y l : ℤ) := by grind
+    have hcast : 2 * (z l : ℤ) = (x l : ℤ) + (y l : ℤ) := by
+      exact_mod_cast hz l
     calc
       4 * (z l : ℤ) ^ 2 + ((x l : ℤ) - (y l : ℤ)) ^ 2 =
           (2 * (z l : ℤ)) ^ 2 + ((x l : ℤ) - (y l : ℤ)) ^ 2 := by ring
@@ -168,7 +180,8 @@ theorem same_class_sum {d M R : ℕ} {p q : Layer d M R} (hpq : p ≠ q)
       exact_mod_cast hs'
     omega
   have hp : weight p = i + 2 * ∑ l : Fin d, (x l)^2 := rfl
-  have hq : weight q = i + 2 * ∑ l : Fin d, (y l)^2 := by aesop
+  have hq : weight q = i + 2 * ∑ l : Fin d, (y l)^2 := by
+    rw [weight, ← hi]
   have hiR : i + 1 < R := by omega
   let r : Layer d M R := (⟨i+1, hiR⟩, fun l => ⟨z l, hzm l⟩)
   refine ⟨r, ?_, ?_⟩
@@ -186,10 +199,10 @@ theorem same_class_sum {d M R : ℕ} {p q : Layer d M R} (hpq : p ≠ q)
     norm_cast
     simp only [hrow, add_mul, sum_add_distrib]
 
-def maxAvoiding (A : Finset ℤ) : ℕ :=
+private def maxAvoiding (A : Finset ℤ) : ℕ :=
   (A.powerset.filter fun S => Disjoint S.restrictedSumset A).sup Finset.card
 
-theorem ruzsa_finite {n d M : ℕ} (hn : n ≤ M^d) :
+private theorem ruzsa_finite {n d M : ℕ} (hn : n ≤ M^d) :
     ∃ A : Finset ℤ, A.card = n ∧
       maxAvoiding A ≤ (2*d*M^2+1)*2^d := by
   classical
@@ -214,8 +227,17 @@ theorem ruzsa_finite {n d M : ℕ} (hn : n ≤ M^d) :
   apply Finset.sup_le
   intro B hB
   obtain ⟨hBA, hdis⟩ := mem_filter.mp hB
+  have hBA := mem_powerset.mp hBA
   let C := t.filter (fun p => code p ∈ B)
-  have hC : C.image code = B := by grind
+  have hC : C.image code = B := by
+    ext b
+    constructor
+    · intro hb
+      obtain ⟨p, hp, rfl⟩ := mem_image.mp hb
+      exact (mem_filter.mp hp).2
+    · intro hb
+      obtain ⟨p, hp, rfl⟩ := mem_image.mp (hBA hb)
+      exact mem_image.mpr ⟨p, mem_filter.mpr ⟨hp, hb⟩, rfl⟩
   have hclass : Set.InjOn classOf (C : Set (Layer d M R)) := by
     intro p hp q hq heq
     by_contra hne
@@ -225,7 +247,10 @@ theorem ruzsa_finite {n d M : ℕ} (hn : n ≤ M^d) :
     have hqc : weight q < R := (mem_filter.mp (ht hqt)).2
     obtain ⟨r, hw, hrs⟩ := same_class_sum hne heq (max_lt hpc hqc)
     have hrs' : r ∈ s := mem_filter.mpr ⟨mem_univ _, hw.trans (max_lt hpc hqc)⟩
-    have hrt : r ∈ t := by grind
+    have hrt : r ∈ t := by
+      rcases le_total (weight p) (weight q) with h | h
+      · exact hdown hqt hrs' (by rwa [max_eq_right h] at hw)
+      · exact hdown hpt hrs' (by rwa [max_eq_left h] at hw)
     have hrA : code r ∈ A := mem_image.mpr ⟨r, hrt, rfl⟩
     have hrB : code r ∈ B.restrictedSumset := by
       rw [hrs]
@@ -239,7 +264,7 @@ theorem ruzsa_finite {n d M : ℕ} (hn : n ≤ M^d) :
 
 open Real
 
-theorem ruzsa_eventual :
+private theorem ruzsa_eventual :
     ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, ∃ A : Finset ℤ, A.card = n ∧
       (maxAvoiding A : ℝ) < exp (C * √(log n)) := by
   refine ⟨10, by norm_num, ?_⟩
@@ -254,6 +279,7 @@ theorem ruzsa_eventual :
   have ht0 : 0 ≤ t := by linarith
   have hd : t ≤ (d : ℝ) := Nat.le_ceil _
   have hd' : (d : ℝ) ≤ t+1 := (Nat.ceil_lt_add_one ht0).le
+  have hd2 : (d : ℝ) ≤ 2*t := by linarith
   have hM : exp t ≤ (M : ℝ) := Nat.le_ceil _
   have hM0 : 0 < (M : ℝ) := (exp_pos _).trans_le hM
   have hM1 : 1 ≤ (M : ℝ) := (one_le_exp ht0).trans hM
@@ -266,7 +292,7 @@ theorem ruzsa_eventual :
     have hreal : (n : ℝ) ≤ (M : ℝ)^d := by
       apply (log_le_log_iff hn0 (pow_pos hM0 _)).mp
       rw [log_pow, ← htsq]
-      nlinarith
+      simpa only [pow_two] using mul_le_mul hd hMlo ht0 (Nat.cast_nonneg d)
     exact_mod_cast hreal
   obtain ⟨A, hA, hbound⟩ := ruzsa_finite hnM
   refine ⟨A, hA, ?_⟩
@@ -290,13 +316,14 @@ theorem ruzsa_eventual :
     have h := (log_le_log_iff (by positivity) (by positivity)).mpr hR
     rw [log_mul (by positivity) (by positivity), log_pow] at h
     have hsmall := log_le_sub_one_of_pos (show 0 < 2*(d:ℝ)+1 by positivity)
-    grind
+    norm_num at h
+    linarith
   apply (log_lt_log_iff (by positivity) (exp_pos _)).mp
   rw [log_mul (by positivity) (by positivity), log_pow, log_exp]
   have hdL := mul_le_mul_of_nonneg_left hlogtwo (Nat.cast_nonneg d)
   linarith
 
-theorem g_le_of_witness {A : Finset ℤ} {n : ℕ} (hA : A.card = n) :
+private theorem g_le_of_witness {A : Finset ℤ} {n : ℕ} (hA : A.card = n) :
     Erdos787.g ℝ n ≤ maxAvoiding A := by
   classical
   unfold Erdos787.g
@@ -308,19 +335,29 @@ theorem g_le_of_witness {A : Finset ℤ} {n : ℕ} (hA : A.card = n) :
   let e : ℤ ↪ ℝ := ⟨fun x => (x : ℝ), Int.cast_injective⟩
   obtain ⟨B, hBsub, hBcard, hBdis⟩ := hm (A.map e) (by simpa using hA)
   let D := A.filter (fun x => e x ∈ B)
-  have hDmap : D.map e = B := by grind
+  have hDmap : D.map e = B := by
+    ext b
+    constructor
+    · rintro hb
+      obtain ⟨x, hx, rfl⟩ := mem_map.mp hb
+      exact (mem_filter.mp hx).2
+    · rintro hb
+      obtain ⟨x, hx, rfl⟩ := mem_map.mp (hBsub hb)
+      exact mem_map.mpr ⟨x, mem_filter.mpr ⟨hx, hb⟩, rfl⟩
   have hDsub : D ⊆ A := filter_subset _ _
   have hDdis : Disjoint D.restrictedSumset A := by
     rw [Erdos787.disjoint_restrictedSumset_iff]
     intro x hx y hy hxy hsum
-    have hsum' : e x + e y ∈ A.map e := by aesop
+    have hsum' : e x + e y ∈ A.map e := by
+      have h : e (x+y) = e x + e y := Int.cast_add _ _
+      exact h ▸ mem_map.mpr ⟨x+y, hsum, rfl⟩
     exact (Erdos787.disjoint_restrictedSumset_iff _ _).mp hBdis
       (e x) (mem_filter.mp hx).2 (e y) (mem_filter.mp hy).2
       (fun he => hxy (e.injective he)) hsum'
-  have hDcard : m ≤ D.card := by grind
+  have hDcard : m ≤ D.card := by simpa [← hDmap] using hBcard
   exact hDcard.trans (le_sup (f := card) (mem_filter.mpr ⟨mem_powerset.mpr hDsub, hDdis⟩))
 
-theorem ruzsa_real :
+private theorem ruzsa_real :
     ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (Erdos787.g ℝ n : ℝ) < exp (C * √(log n)) := by
   obtain ⟨C, hC, hw⟩ := ruzsa_eventual
   refine ⟨C, hC, hw.mono ?_⟩
@@ -329,7 +366,7 @@ theorem ruzsa_real :
     exact_mod_cast g_le_of_witness hA
   exact hle.trans_lt hb
 
-theorem exp_sqrt_le_pow {C a : ℝ} (ha : 0 < a) :
+private theorem exp_sqrt_le_pow {C a : ℝ} (ha : 0 < a) :
     ∀ᶠ n : ℕ in atTop, exp (C * √(log (n : ℝ))) ≤ (n : ℝ)^a := by
   have hT : Tendsto (fun n : ℕ => √(log (n : ℝ))) atTop atTop :=
     tendsto_sqrt_atTop.comp (tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
@@ -339,7 +376,7 @@ theorem exp_sqrt_le_pow {C a : ℝ} (ha : 0 < a) :
   have ht0 : 0 ≤ √(log (n : ℝ)) := sqrt_nonneg _
   have ht' : C ≤ a * √(log (n : ℝ)) := by
     have h := (div_le_iff₀ ha).mp ht
-    grind
+    linarith
   rw [rpow_def_of_pos h0, exp_le_exp]
   calc
     C * √(log (n : ℝ)) ≤ (a * √(log (n : ℝ))) * √(log (n : ℝ)) :=
@@ -354,4 +391,4 @@ theorem OMA.solution : type_of% @Erdos787.erdos_787.variants.choi := by
   obtain ⟨C, -, hw⟩ := OMA.ruzsa_real
   filter_upwards [hw, OMA.exp_sqrt_le_pow (by linarith : 0 < (2 / 5 : ℝ) + ε)]
     with n h₁ h₂
-  linarith
+  exact h₁.le.trans h₂

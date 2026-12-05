@@ -7,16 +7,14 @@ and i+1 at the possible final zero.
 -/
 
 namespace OMA.S_oeis_a368282
-open Nat
-variable (w : ℕ → Bool) (d : ℕ)
 
-theorem offset_next (i : ℕ) :
+private theorem offset_next (w : ℕ → Bool) (d i : ℕ) :
     offset w d (i+1) = offset w d i + (d+(w i).toNat) := by
   unfold offset
-  rw [ones,Nat.mul_succ]
+  rw [ones,Nat.mul_add,Nat.mul_one]
   omega
 
-theorem ones_run (i j : ℕ) (h : Fixed w d) (hj : j≤d) :
+private theorem ones_run (w : ℕ → Bool) (d i j : ℕ) (h : Fixed w d) (hj : j≤d) :
     ones w (offset w d i+j)=ones w (offset w d i)+j := by
   induction j with
   | zero => simp
@@ -25,7 +23,7 @@ theorem ones_run (i j : ℕ) (h : Fixed w d) (hj : j≤d) :
     rw [he,ones,h.1 i j (by omega),ih (by omega)]
     rfl
 
-theorem ones_offset (i : ℕ) (h : Fixed w d) :
+private theorem ones_offset (w : ℕ → Bool) (d i : ℕ) (h : Fixed w d) :
     ones w (offset w d i)=d*i := by
   induction i with
   | zero => simp [offset,ones]
@@ -34,14 +32,14 @@ theorem ones_offset (i : ℕ) (h : Fixed w d) :
     cases hi : w i with
     | false =>
       change ones w (offset w d i+(d+0))=d*(i+1)
-      rw [Nat.add_zero,ones_run w d i d h le_rfl,ih,Nat.mul_succ]
+      rw [Nat.add_zero,ones_run w d i d h le_rfl,ih,Nat.mul_add,Nat.mul_one]
     | true =>
       change ones w (offset w d i+(d+1))=d*(i+1)
       rw [show offset w d i+(d+1)=(offset w d i+d)+1 by omega,
-        ones,h.2 i hi,ones_run w d i d h le_rfl,ih,Nat.mul_succ]
+        ones,h.2 i hi,ones_run w d i d h le_rfl,ih,Nat.mul_add,Nat.mul_one]
       rfl
 
-theorem block_index (k : ℕ) (hd : 0<d) :
+private theorem block_index (w : ℕ → Bool) (d k : ℕ) (hd : 0<d) :
     ∃ i j : ℕ, k=offset w d i+j ∧ j<d+(w i).toNat := by
   induction k with
   | zero =>
@@ -54,14 +52,14 @@ theorem block_index (k : ℕ) (hd : 0<d) :
       rw [offset_next]
       omega
 
-theorem prefix_rec (k : ℕ) (hd : 0<d) (h : Fixed w d) :
+private theorem prefix_rec (w : ℕ → Bool) (d k : ℕ) (hd : 0<d) (h : Fixed w d) :
     ones w (k+1)=(k+1)-ones w (ones w k/d) := by
   obtain ⟨i,j,rfl,hj⟩ := block_index w d k hd
   by_cases ht : j<d
   · have hb := ones_run w d i j h (by omega)
     have hb' := ones_run w d i (j+1) h (by omega)
     rw [ones_offset w d i h] at hb hb'
-    rw [hb,mul_add_div hd,div_eq_of_lt ht,
+    rw [hb,Nat.mul_add_div hd,Nat.div_eq_of_lt ht,
       show offset w d i+j+1=offset w d i+(j+1) by omega,hb']
     simp only [Nat.add_zero]
     unfold offset
@@ -74,7 +72,7 @@ theorem prefix_rec (k : ℕ) (hd : 0<d) (h : Fixed w d) :
     subst j
     have hb := ones_run w d i d h le_rfl
     rw [ones_offset w d i h] at hb
-    rw [ones,h.2 i hw,hb,mul_add_div hd,Nat.div_self (by omega)]
+    rw [ones,h.2 i hw,hb,Nat.mul_add_div hd,Nat.div_self (by omega)]
     have hi : ones w (i+1)=ones w i+1 := by rw [ones,hw]; rfl
     rw [hi]
     simp only [Bool.toNat_false,Nat.add_zero]

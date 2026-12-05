@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a008544
--- Credit: @uchiha-asha
+import Mathlib
+
 /-!
 # A008544: Mathar's recurrence for the triple factorials
 
@@ -9,5 +10,7 @@ factors off the products and compares.
 -/
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a008544.main := by
-  rintro (_|_|_|m) h <;> simp_all [S_oeis_a008544.a, Finset.prod_range_succ]
+  intro n hn
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+  simp [OMA.S_oeis_a008544.a, Finset.prod_range_succ]
   ring

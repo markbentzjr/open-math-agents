@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R99_H1_R2
+import Mathlib
 
 /-!
 # Weighted averaging over shifts
@@ -29,12 +30,22 @@ theorem wavg (N : ℕ) (A : Finset ℕ) (hN : 0 < N) (hA : A ⊆ Finset.Icc 1 N)
     intro b hb
     have hbb := Finset.mem_Icc.mp hb
     apply Finset.card_bij (fun σ _ => b + σ - N)
-    · grind
-    · grind
+    · intro σ hσ
+      obtain ⟨a, ha, e⟩ := (Finset.mem_filter.mp hσ).2
+      rw [show b + σ - N = a by omega]
+      exact ha
+    · intro σ hσ σ' hσ' h
+      obtain ⟨a, ha, e⟩ := (Finset.mem_filter.mp hσ).2
+      obtain ⟨a', ha', e'⟩ := (Finset.mem_filter.mp hσ').2
+      have h' : b + σ - N = b + σ' - N := h
+      omega
     · intro a ha
+      have hab := Finset.mem_Icc.mp (hA ha)
       refine ⟨a + N - b, ?_, ?_⟩
-      · grind
-      · omega
+      · rw [Finset.mem_filter, Finset.mem_range]
+        exact ⟨by omega, a, ha, by omega⟩
+      · show b + (a + N - b) - N = a
+        omega
   have hsum : ∑ σ ∈ Finset.range (2 * N),
       ∑ b ∈ (Finset.Icc 1 N).filter (fun b => ∃ a ∈ A, b + σ = a + N), w b
       = (A.card : ℝ) * ∑ b ∈ Finset.Icc 1 N, w b := by

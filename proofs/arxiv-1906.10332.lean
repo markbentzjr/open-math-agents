@@ -1,8 +1,10 @@
 import OMAStatements.S_arxiv_1906_10332
 
+namespace OMA.P_arxiv_1906_10332
+
 open OMA.S_arxiv_1906_10332
 
-theorem OMA.solution : type_of% @OMA.S_arxiv_1906_10332.main := by
+theorem main_proof : type_of% @OMA.S_arxiv_1906_10332.main := by
   intro V _ _ G _
   classical
   set p := Fintype.card V
@@ -38,3 +40,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1906_10332.main := by
     have : ((σ v : ℕ)) < σ u := h
     omega
 
+end OMA.P_arxiv_1906_10332
+
+theorem OMA.solution : type_of% @OMA.S_arxiv_1906_10332.main :=
+  OMA.P_arxiv_1906_10332.main_proof

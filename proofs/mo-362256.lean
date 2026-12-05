@@ -24,9 +24,11 @@ private theorem sum_labels {G : Type*} [Group G] [Fintype G] (χ : G → ℤ)
         ∑ g, weight χ τ g := by
   rw [← (Fin.consEquiv (fun _ : Fin (n+1) => G)).sum_comp, Fintype.sum_prod_type]
   refine Fin.cases ?_ (fun j => ?_) a
-  · simp [weight, cycleProducts]
+  · simp only [weight, cycleProducts, Equiv.apply_symm_apply, Fin.consEquiv_apply,
+      Fin.cases_zero, Fin.cons_zero, Fin.cons_succ, List.map_cons, List.prod_cons]
     simp_rw [← mul_sum, ← sum_mul]
-  · simp [weight, cycleProducts]
+  · simp only [weight, cycleProducts, Equiv.apply_symm_apply, Fin.consEquiv_apply,
+      Fin.cases_succ, Fin.cons_zero, Fin.cons_succ]
     have hh (x : G) :
         (∑ v : Fin n → G, ((cycleProducts n τ (Function.update v j (x * v j))).map χ).prod) =
           ∑ v : Fin n → G, ((cycleProducts n τ v).map χ).prod :=

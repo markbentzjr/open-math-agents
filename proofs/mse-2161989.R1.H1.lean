@@ -1,4 +1,5 @@
 import OMAReductions.R_mse_2161989_R1
+import Mathlib
 
 /-!
 This proves the denominator descent proposed by @marcusbuffett in reduction
@@ -8,7 +9,7 @@ Pell solution or its square, depending on which divisibility condition holds.
 
 open OMA.S_mse_2161989
 
-lemma oma_pell_minimum {p : ℕ} (hp : p.Prime) :
+private lemma oma_pell_minimum {p : ℕ} (hp : p.Prime) :
     0 < f p ∧ IsSquare (p * (f p)^2 + 1) := by
   have hd : ¬ IsSquare (p : ℤ) := fun h =>
     (Nat.prime_iff_prime_int.mp hp).not_isSquare h
@@ -21,7 +22,7 @@ lemma oma_pell_minimum {p : ℕ} (hp : p.Prime) :
   push_cast
   rw [Int.toNat_of_nonneg hy.le, ←sq, a.prop_x, add_comm]
 
-lemma oma_pell_descent
+private lemma oma_pell_descent
     (minimum : ∀ p : ℕ, p.Prime → 0 < f p ∧ IsSquare (p * (f p)^2 + 1)) :
     OMA.R_mse_2161989_R1.H1 := by
   intro p t hp ht hcase
@@ -32,14 +33,23 @@ lemma oma_pell_descent
       ⟨hc,x,hx⟩)).trans_lt hlt
   rcases hcase with hd | ⟨v,hv,htv,hd⟩
   · obtain ⟨c,heq⟩ := hd
-    have hc : 0 < c := by grind
+    have hc : 0 < c := by by_contra! hz; simp [Nat.eq_zero_of_le_zero hz] at heq; omega
     apply descend c a hc
-    · aesop
-    · grind
+    · rw [heq]
+      exact lt_mul_of_one_lt_left hc ht
+    · rw [← ha, heq]
+      ring
   · obtain ⟨c,heq⟩ := hd
-    have hvpos : 0 < v := by grind
-    have hc : 0 < c := by nlinarith
-    have hlt : c < f p := by nlinarith
+    have hvpos : 0 < v := by by_contra! hz; simp [Nat.eq_zero_of_le_zero hz] at hv
+    have hc : 0 < c := by
+      have hleft : 0 < 2*v*f p := by positivity
+      rw [heq] at hleft
+      exact Nat.pos_of_mul_pos_left hleft
+    have hlt : c < f p := by
+      by_contra! hle
+      have h := Nat.mul_le_mul_left t hle
+      have hstrict := Nat.mul_lt_mul_of_pos_right htv hpos
+      omega
     apply descend c (2*p*(f p)^2+1) hc hlt
     calc
       (p*t^2)*c^2+1 = p*(t*c)^2+1 := by ring

@@ -1,10 +1,15 @@
 import FormalConjectures.ErdosProblems.«554»
 
-/-! The original proof is by @eitanteperman, with shorter proofs by @VestigeClub,
-@katiem08 and @tannerbahora. The sole colour contains every edge of the complete
-graph, and a copy of the pentagon embeds its five vertices into the host. -/
+/-! The original five-cycle proof was submitted by @eitanteperman.
+This argument builds on the shorter proofs by @VestigeClub and @katiem08. -/
 
-theorem OMA.solution : type_of% @Erdos554.multicolourGraphRamsey_one_cycleGraph_five :=
-  IsLeast.csInf_eq
-    ⟨fun _ ↦ ⟨0, .of_le fun _ _ h ↦ by simpa [Fin.eq_zero] using h.ne⟩,
-      fun _ h ↦ Fin.le_of_embedding (h (fun _ ↦ 0)).choose_spec.some.toEmbedding⟩
+open SimpleGraph
+
+theorem OMA.solution : type_of% @Erdos554.multicolourGraphRamsey_one_cycleGraph_five := by
+
+  unfold multicolourGraphRamsey
+  refine IsLeast.csInf_eq ⟨fun C ↦ ⟨0, .of_le fun _ _ h ↦ ?_⟩, ?_⟩
+  · simp [h.ne, Fin.eq_zero]
+  · intro n hn
+    obtain ⟨_, ⟨f⟩⟩ := hn (fun _ ↦ 0)
+    simpa using Fintype.card_le_of_embedding f.toEmbedding

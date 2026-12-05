@@ -93,11 +93,26 @@ private theorem uniqueVal {b c : ℕ} (hb : Odd b) (hc : Odd c) (i j : ℕ) :
     val b i = val c j ↔ i = j ∧ b = c := by
   constructor
   · intro eq
-    have bc := congrArg (fun n : ℕ => ordCompl[2] n) eq
-    simp only [val, Nat.ordCompl_pow_mul_of_not_dvd i Nat.prime_two hb.not_two_dvd_nat,
-      Nat.ordCompl_pow_mul_of_not_dvd j Nat.prime_two hc.not_two_dvd_nat] at bc
-    subst c
-    exact ⟨(Nat.pow_right_inj (by decide : 1 < 2)).mp (mul_right_cancel₀ (show b ≠ 0 by rintro rfl; simp at hb) eq), rfl⟩
+    induction i generalizing j with
+    | zero =>
+      cases j with
+      | zero => exact ⟨rfl,by simpa [val] using eq⟩
+      | succ j =>
+        rw [val,val,pow_zero,one_mul,pow_succ] at eq
+        obtain ⟨u,hu⟩ := hb
+        have : b = 2*(2^j*c) := by rw [eq]; ring
+        omega
+    | succ i ih =>
+      cases j with
+      | zero =>
+        rw [val,val,pow_zero,one_mul,pow_succ] at eq
+        obtain ⟨u,hu⟩ := hc
+        have : c = 2*(2^i*b) := by rw [←eq]; ring
+        omega
+      | succ j =>
+        have e : 2 * val b i = 2 * val c j := by simpa [val,pow_succ,mul_assoc,mul_left_comm,mul_comm] using eq
+        obtain ⟨e1,e2⟩ := ih j (by omega)
+        exact ⟨by omega,e2⟩
   · rintro ⟨rfl,rfl⟩; rfl
 
 -- The used elements of each of the three disjoint doubling families form a prefix.
@@ -110,15 +125,22 @@ private theorem memFamily (b c n t : ℕ) (hb : Odd b) (hc : Odd c) :
   aesop
 
 private theorem mem7 (t i j k : ℕ) : val 7 t ∈ seen i j k ↔ t < i := by
-  simp (disch := decide) [seen, memFamily]
+  norm_num [seen, memFamily 7 7 _ _ (by decide) (by decide), memFamily 7 19 _ _ (by decide) (by decide), memFamily 7 37 _ _ (by decide) (by decide)]
 private theorem mem19 (t i j k : ℕ) : val 19 t ∈ seen i j k ↔ t < j := by
-  simp (disch := decide) [seen, memFamily]
+  norm_num [seen, memFamily 19 7 _ _ (by decide) (by decide), memFamily 19 19 _ _ (by decide) (by decide), memFamily 19 37 _ _ (by decide) (by decide)]
 private theorem mem37 (t i j k : ℕ) : val 37 t ∈ seen i j k ↔ t < k := by
-  simp (disch := decide) [seen, memFamily]
+  norm_num [seen, memFamily 37 7 _ _ (by decide) (by decide), memFamily 37 19 _ _ (by decide) (by decide), memFamily 37 37 _ _ (by decide) (by decide)]
 
 private theorem fam_succ (x b i : ℕ) :
     (∃ t < i+1, x=val b t) ↔ x=val b i ∨ ∃ t < i, x=val b t := by
-  simp [le_iff_lt_or_eq, or_and_right, exists_or, eq_comm, or_comm]
+  constructor
+  · rintro ⟨t,ht,rfl⟩
+    rcases Nat.lt_or_eq_of_le (by omega : t ≤ i) with h|rfl
+    · exact Or.inr ⟨_,h,rfl⟩
+    · exact Or.inl rfl
+  · rintro (rfl|⟨t,h,rfl⟩)
+    · exact ⟨i,by omega,rfl⟩
+    · exact ⟨t,by omega,rfl⟩
 
 private theorem ins7 (i j k : ℕ) : insert (val 7 i) (seen i j k) = seen (i+1) j k := by
   ext x; simp only [Set.mem_insert_iff,seen,Set.mem_ofPred,fam_succ, or_assoc]

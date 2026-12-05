@@ -1,8 +1,15 @@
 import OMAStatements.S_mo_461248
+import Mathlib
 
--- Encode the existing sign-vector witnesses by their positive-coordinate masks and verify all seven sizes.
+open OMA.S_mo_461248
+
 theorem OMA.solution : type_of% @OMA.S_mo_461248.main := by
-  intro n lo hi
-  let signs (mask : ℕ) (i : Fin n) : ℤ := if mask.testBit i.val then 1 else -1
-  refine ⟨signs ([0, 1, 2, 6, 12, 28, 52, 116].getD n 0), signs ([0, 1, 2, 6, 11, 26, 49, 116].getD n 0), signs ([0, 1, 0, 6, 10, 26, 46, 116].getD n 0), ?_⟩
-  interval_cases n <;> decide +kernel
+  intro n h1 h2
+  interval_cases n
+  · exact ⟨![1], ![1], ![1], by decide, by decide, by decide, by decide⟩
+  · exact ⟨![-1, 1], ![-1, 1], ![-1, -1], by decide, by decide, by decide, by decide⟩
+  · exact ⟨![-1, 1, 1], ![-1, 1, 1], ![-1, 1, 1], by decide, by decide, by decide, by decide⟩
+  · exact ⟨![-1, -1, 1, 1], ![1, 1, -1, 1], ![-1, 1, -1, 1], by decide, by decide, by decide, by decide⟩
+  · exact ⟨![-1, -1, 1, 1, 1], ![-1, 1, -1, 1, 1], ![-1, 1, -1, 1, 1], by decide, by decide, by decide, by decide⟩
+  · exact ⟨![-1, -1, 1, -1, 1, 1], ![1, -1, -1, -1, 1, 1], ![-1, 1, 1, 1, -1, 1], by decide, by decide, by decide, by decide⟩
+  · exact ⟨![-1, -1, 1, -1, 1, 1, 1], ![-1, -1, 1, -1, 1, 1, 1], ![-1, -1, 1, -1, 1, 1, 1], by decide, by decide, by decide, by decide⟩

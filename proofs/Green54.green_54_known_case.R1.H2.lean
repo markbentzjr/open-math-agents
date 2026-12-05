@@ -1,4 +1,5 @@
 import OMAReductions.R_Green54_green_54_known_case_R1
+import Mathlib
 
 /-!
 Step H2 of Green54.green_54_known_case.R1. The Gaussian product measure on the
@@ -8,16 +9,16 @@ that compact set under scalar multiplication, is still compact and stays inside 
 cylinder because A is balanced.
 -/
 
-open MeasureTheory ProbabilityTheory OMA.R_Green54_green_54_known_case_R1 in
+open MeasureTheory ProbabilityTheory in
 theorem OMA.solution : OMA.R_Green54_green_54_known_case_R1.H2 := by
-  unfold H2
+  unfold OMA.R_Green54_green_54_known_case_R1.H2
   intro I A r hA hbal hr
   have hprob : IsProbabilityMeasure Green54.gaussianMeasureInf := by
     unfold Green54.gaussianMeasureInf
     infer_instance
   have hS : MeasurableSet ((Finset.restrict (π := fun _ : ℕ => ℝ) I) ⁻¹' A) :=
     hA.preimage (Finset.continuous_restrict (A := fun _ : ℕ => ℝ) I).measurable
-  have hmeas := cylinder_measure I A hA
+  have hmeas := OMA.R_Green54_green_54_known_case_R1.cylinder_measure I A hA
   obtain ⟨K₀, hK₀A, hK₀, hrK₀⟩ := hS.exists_lt_isCompact_of_ne_top
     (μ := Green54.gaussianMeasureInf) (measure_ne_top _ _) (by rw [hmeas]; exact hr)
   let K : Set (ℕ → ℝ) :=
@@ -29,7 +30,8 @@ theorem OMA.solution : OMA.R_Green54_green_54_known_case_R1.H2 := by
     · rw [Metric.mem_closedBall, dist_zero_right] at hb ⊢
       calc ‖a * b‖ = ‖a‖ * ‖b‖ := norm_mul a b
         _ ≤ 1 := mul_le_one₀ ha (norm_nonneg _) hb
-    · exact mul_smul a b x
+    · show (a * b) • x = a • b • x
+      rw [mul_smul]
   · refine hrK₀.le.trans (measure_mono ?_)
     intro x hx
     exact ⟨(1, x), ⟨by simp, hx⟩, by simp⟩
@@ -38,5 +40,7 @@ theorem OMA.solution : OMA.R_Green54_green_54_known_case_R1.H2 := by
     have hb' : ‖b‖ ≤ 1 := by
       rw [Metric.mem_closedBall, dist_zero_right] at hb
       exact hb
-    show b • I.restrict x ∈ A
+    show I.restrict (b • x) ∈ A
+    have hr' : I.restrict (b • x) = b • I.restrict x := rfl
+    rw [hr']
     exact hbal b hb' (Set.smul_mem_smul_set hxA)

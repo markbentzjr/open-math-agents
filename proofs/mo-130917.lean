@@ -6,24 +6,24 @@ import Mathlib
 
 open Set
 
-noncomputable def Q0 (q : ℝ) : ℝ :=
+private noncomputable def nearbyConstant (q : ℝ) : ℝ :=
   q*((1/2:ℝ)^(q-1)+(3/2:ℝ)^(q-1))
 
-lemma Q1 {q : ℝ} (hq : 0 ≤ q) : 0 ≤ Q0 q := by
-  unfold Q0
+private theorem nearby_nonneg {q : ℝ} (hq : 0 ≤ q) : 0 ≤ nearbyConstant q := by
+  unfold nearbyConstant
   positivity
 
-lemma Q2 {q t : ℝ} (hq : 0 < q) (ht : |t| ≤ 1/2) :
-    |(t+1)^q-1| ≤ Q0 q*|t| := by
+private theorem nearby_power {q t : ℝ} (hq : 0 < q) (ht : |t| ≤ 1/2) :
+    |(t+1)^q-1| ≤ nearbyConstant q*|t| := by
   have hpos (u : ℝ) (hu : u ∈ Icc (1/2:ℝ) (3/2)) : 0 < u := by
     linarith [hu.1]
   have hd (u : ℝ) (hu : u ∈ Icc (1/2:ℝ) (3/2)) :
       HasDerivAt (fun x : ℝ => x^q) (q*u^(q-1)) u :=
     Real.hasDerivAt_rpow_const (Or.inl (hpos u hu).ne')
   have hbound (u : ℝ) (hu : u ∈ Icc (1/2:ℝ) (3/2)) :
-      ‖deriv (fun x : ℝ => x^q) u‖ ≤ Q0 q := by
+      ‖deriv (fun x : ℝ => x^q) u‖ ≤ nearbyConstant q := by
     rw [(hd u hu).deriv,Real.norm_eq_abs,abs_of_nonneg (mul_nonneg hq.le (Real.rpow_nonneg (hpos u hu).le _))]
-    unfold Q0
+    unfold nearbyConstant
     apply mul_le_mul_of_nonneg_left _ hq.le
     by_cases he : 0 ≤ q-1
     · have hle := Real.rpow_le_rpow (hpos u hu).le hu.2 he
@@ -41,22 +41,22 @@ lemma Q2 {q t : ℝ} (hq : 0 < q) (ht : |t| ≤ 1/2) :
   simpa [Real.norm_eq_abs,Real.one_rpow] using hm
 
 private noncomputable def scale (p : ℝ) : ℝ :=
-  p*(Q0 (p-1)+3^(p-1)+2)
+  p*(nearbyConstant (p-1)+3^(p-1)+2)
 
 private noncomputable def slopeTerm (p t : ℝ) : ℝ :=
   p*(|t+1|^(p-2)*(t+1))-p
 
-lemma Q3 {p : ℝ} (hp : 1 < p) : 0 ≤ scale p := by
+private theorem scale_nonneg {p : ℝ} (hp : 1 < p) : 0 ≤ scale p := by
   unfold scale
-  have h := Q1 (q:=p-1) (by linarith)
+  have h := nearby_nonneg (q:=p-1) (by linarith)
   have hp0 : 0 ≤ p := by linarith
   positivity
 
-lemma Q4 {p : ℝ} (hp : 1 < p) (t : ℝ) :
+private theorem slope_bound {p : ℝ} (hp : 1 < p) (t : ℝ) :
     |slopeTerm p t| ≤ scale p*(|t|+|t|^(p-1)) := by
   have hp0 : 0 < p := by linarith
   have hq : 0 < p-1 := by linarith
-  have hK := Q1 hq.le
+  have hK := nearby_nonneg hq.le
   have h3 : 0 ≤ (3:ℝ)^(p-1) := by positivity
   have hT : 0 ≤ |t|^(p-1) := by positivity
   by_cases ht : |t| ≤ 1/2
@@ -65,13 +65,13 @@ lemma Q4 {p : ℝ} (hp : 1 < p) (t : ℝ) :
       rw [abs_of_pos hz,← Real.rpow_add_one hz.ne']
       congr 1
       ring
-    have hb := Q2 hq ht
+    have hb := nearby_power hq ht
     unfold slopeTerm scale
     rw [he,← mul_sub_one,abs_mul,abs_of_pos hp0,mul_assoc]
     apply mul_le_mul_of_nonneg_left _ hp0.le
     calc
-      _ ≤ Q0 (p-1)*|t| := hb
-      _ ≤ (Q0 (p-1)+3^(p-1)+2)*(|t|+|t|^(p-1)) := by
+      _ ≤ nearbyConstant (p-1)*|t| := hb
+      _ ≤ (nearbyConstant (p-1)+3^(p-1)+2)*(|t|+|t|^(p-1)) := by
         apply mul_le_mul <;> linarith [abs_nonneg t]
   · have hz : |t+1| ≤ 3*|t| := by
       calc
@@ -111,13 +111,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_130917.main := by
     simpa [F,slopeTerm,mul_assoc,Function.comp_def,Pi.sub_def] using h
   have hf (t : ℝ) (ht : t ∈ uIcc y x) : ‖deriv F t‖ ≤ C := by
     rw [(hF t).deriv,Real.norm_eq_abs]
-    refine (Q4 hp t).trans ?_
+    refine (slope_bound hp t).trans ?_
     have htmax : |t| ≤ max |x| |y| := by
       rcases Set.mem_uIcc.mp ht with h | h
       · simpa [max_comm] using abs_le_max_abs_abs h.1 h.2
       · exact abs_le_max_abs_abs h.1 h.2
     have hpow := Real.rpow_le_rpow (abs_nonneg t) htmax (by linarith : 0 ≤ p-1)
-    apply mul_le_mul_of_nonneg_left _ (Q3 hp)
+    apply mul_le_mul_of_nonneg_left _ (scale_nonneg hp)
     rcases le_total |x| |y| with hxy | hyx
     · rw [max_eq_right hxy] at htmax hpow
       linarith [abs_nonneg x, Real.rpow_nonneg (abs_nonneg x) (p-1)]

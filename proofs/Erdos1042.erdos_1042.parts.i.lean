@@ -21,44 +21,44 @@ namespace E1042P
 
 /-- The product of the mutual distances of an ordered `n`-tuple.  Every
 unordered pair occurs exactly once. -/
-def q0 {n : ℕ} (z : Fin n → ℂ) : ℝ :=
+def mutualDistanceProduct {n : ℕ} (z : Fin n → ℂ) : ℝ :=
   ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, ‖z i - z j‖
 
 /-- The value of an ordered Fekete `n`-tuple, with the normalization used in
 the definition of transfinite diameter.  The exceptional values `n = 0,1`
 are set to zero and therefore do not affect the limit. -/
-def q10 {n : ℕ} (z : Fin n → ℂ) : ℝ :=
+def feketeValue {n : ℕ} (z : Fin n → ℂ) : ℝ :=
   if 2 ≤ n then
-    Real.rpow (q0 z) ((Nat.choose n 2 : ℝ)⁻¹)
+    Real.rpow (mutualDistanceProduct z) ((Nat.choose n 2 : ℝ)⁻¹)
   else 0
 
 /-- The `n`-th Fekete diameter of `K`. -/
-def q7 (K : Set ℂ) (n : ℕ) : ℝ :=
-  sSup {r : ℝ | ∃ z : Fin n → ℂ, (∀ i, z i ∈ K) ∧ r = q10 z}
+def feketeDiameter (K : Set ℂ) (n : ℕ) : ℝ :=
+  sSup {r : ℝ | ∃ z : Fin n → ℂ, (∀ i, z i ∈ K) ∧ r = feketeValue z}
 
 /-- `K` has transfinite diameter `d`, in exactly the sense of the displayed
 limit in Erdős Problem 1042.  Boundedness records that this is a finite real
 transfinite diameter; for an unbounded set the classical diameter is infinite. -/
-def q8 (K : Set ℂ) (d : ℝ) : Prop :=
-  Bornology.IsBounded K ∧ Tendsto (q7 K) atTop (𝓝 d)
+def HasTransfiniteDiameter (K : Set ℂ) (d : ℝ) : Prop :=
+  Bornology.IsBounded K ∧ Tendsto (feketeDiameter K) atTop (𝓝 d)
 
-lemma q11 {n : ℕ} (z : Fin n → ℂ) :
-    0 ≤ q0 z := by
-  unfold q0
+lemma mutualDistanceProduct_nonneg {n : ℕ} (z : Fin n → ℂ) :
+    0 ≤ mutualDistanceProduct z := by
+  unfold mutualDistanceProduct
   positivity
 
-lemma q63 {K : Set ℂ} (hK : Bornology.IsBounded K) (n : ℕ) :
-    BddAbove {r : ℝ | ∃ z : Fin n → ℂ, (∀ i, z i ∈ K) ∧ r = q10 z} := by
+lemma bddAbove_feketeValues {K : Set ℂ} (hK : Bornology.IsBounded K) (n : ℕ) :
+    BddAbove {r : ℝ | ∃ z : Fin n → ℂ, (∀ i, z i ∈ K) ∧ r = feketeValue z} := by
   obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hK
   let B : ℝ := max 1 (2 * C)
   let e : ℝ := (Nat.choose n 2 : ℝ)⁻¹
   refine ⟨Real.rpow (B ^ (n * n)) e, ?_⟩
   rintro r ⟨z, hzK, rfl⟩
   by_cases hn : 2 ≤ n
-  · rw [q10, if_pos hn]
-    apply Real.rpow_le_rpow (q11 z) ?_ (by positivity)
+  · rw [feketeValue, if_pos hn]
+    apply Real.rpow_le_rpow (mutualDistanceProduct_nonneg z) ?_ (by positivity)
     calc
-      q0 z ≤ ∏ _i : Fin n, B ^ n := by
+      mutualDistanceProduct z ≤ ∏ _i : Fin n, B ^ n := by
         apply Finset.prod_le_prod
         · exact fun _ _ ↦ by positivity
         · intro i _
@@ -78,65 +78,65 @@ lemma q63 {K : Set ℂ} (hK : Bornology.IsBounded K) (n : ℕ) :
               apply pow_le_pow_right₀ (le_max_left _ _)
               simpa using Finset.card_le_univ (Finset.Ioi i)
       _ = B ^ (n * n) := by simp [pow_mul]
-  · rw [q10, if_neg hn]
+  · rw [feketeValue, if_neg hn]
     exact Real.rpow_nonneg (by positivity) _
 
-lemma q22 {K : Set ℂ} (hK : Bornology.IsBounded K)
+lemma feketeValue_le_feketeDiameter {K : Set ℂ} (hK : Bornology.IsBounded K)
     {n : ℕ} (z : Fin n → ℂ) (hz : ∀ i, z i ∈ K) :
-    q10 z ≤ q7 K n := by
-  apply le_csSup (q63 hK n)
+    feketeValue z ≤ feketeDiameter K n := by
+  apply le_csSup (bddAbove_feketeValues hK n)
   exact ⟨z, hz, rfl⟩
 
-lemma q92 {K : Set ℂ} {d : ℝ}
-    (hdiam : q8 K d) (hd₀ : 0 < d) (hd₁ : d < 1) :
-    ∃ m : ℕ, 2 ≤ m ∧ ∃ q : ℝ, 0 < q ∧ q < 1 ∧ q7 K m < q := by
+lemma exists_feketeDiameter_lt_one {K : Set ℂ} {d : ℝ}
+    (hdiam : HasTransfiniteDiameter K d) (hd₀ : 0 < d) (hd₁ : d < 1) :
+    ∃ m : ℕ, 2 ≤ m ∧ ∃ q : ℝ, 0 < q ∧ q < 1 ∧ feketeDiameter K m < q := by
   let q : ℝ := (d + 1) / 2
   have hdq : d < q := by dsimp [q]; linarith
   have hq₀ : 0 < q := by dsimp [q]; linarith
   have hq₁ : q < 1 := by dsimp [q]; linarith
-  have hevent : ∀ᶠ m in atTop, q7 K m < q :=
+  have hevent : ∀ᶠ m in atTop, feketeDiameter K m < q :=
     (tendsto_order.1 hdiam.2).2 q hdq
   have hlarge : ∀ᶠ m : ℕ in atTop, 2 ≤ m := eventually_ge_atTop 2
   obtain ⟨m, hm, hmq⟩ := (hlarge.and hevent).exists
   exact ⟨m, hm, q, hq₀, hq₁, hmq⟩
 
-lemma q45
+lemma mutualDistanceProduct_lt_pow_of_feketeDiameter_lt
     {K : Set ℂ} (hK : Bornology.IsBounded K) {m : ℕ} (hm : 2 ≤ m)
-    {q : ℝ} (hq₀ : 0 < q) (hfd : q7 K m < q)
+    {q : ℝ} (hq₀ : 0 < q) (hfd : feketeDiameter K m < q)
     (z : Fin m → ℂ) (hz : ∀ i, z i ∈ K) :
-    q0 z < q ^ Nat.choose m 2 := by
-  have hvalue : q10 z < q :=
-    (q22 hK z hz).trans_lt hfd
-  rw [q10, if_pos hm] at hvalue
+    mutualDistanceProduct z < q ^ Nat.choose m 2 := by
+  have hvalue : feketeValue z < q :=
+    (feketeValue_le_feketeDiameter hK z hz).trans_lt hfd
+  rw [feketeValue, if_pos hm] at hvalue
   have hchoose : 0 < (Nat.choose m 2 : ℝ) := by
     exact_mod_cast Nat.choose_pos hm
   have h := (Real.rpow_inv_lt_iff_of_pos
-    (q11 z) hq₀.le hchoose).mp hvalue
+    (mutualDistanceProduct_nonneg z) hq₀.le hchoose).mp hvalue
   simpa [Real.rpow_natCast] using h
 
 /-- Mutual-distance product with every distance truncated from below by
 `ε`.  At `ε = 0` this is the ordinary Fekete product. -/
-def q3 {K : Set ℂ} {m : ℕ} (ε : ℝ)
+def regularizedDistanceProduct {K : Set ℂ} {m : ℕ} (ε : ℝ)
     (z : Fin m → K) : ℝ :=
   ∏ i : Fin m, ∏ j ∈ Finset.Ioi i, max ‖(z i : ℂ) - z j‖ ε
 
-lemma q84 {K : Set ℂ} {m : ℕ}
+lemma regularizedDistanceProduct_zero {K : Set ℂ} {m : ℕ}
     (z : Fin m → K) :
-    q3 0 z =
-      q0 (fun i ↦ (z i : ℂ)) := by
-  simp [q3, q0]
+    regularizedDistanceProduct 0 z =
+      mutualDistanceProduct (fun i ↦ (z i : ℂ)) := by
+  simp [regularizedDistanceProduct, mutualDistanceProduct]
 
-lemma q23 {K : Set ℂ} {m : ℕ} :
+lemma continuous_regularizedDistanceProduct {K : Set ℂ} {m : ℕ} :
     Continuous (fun p : ℝ × (Fin m → K) ↦
-      q3 p.1 p.2) := by
-  unfold q3
+      regularizedDistanceProduct p.1 p.2) := by
+  unfold regularizedDistanceProduct
   fun_prop
 
-lemma q72
+lemma exists_pos_regularization_of_zero_lt
     {K : Set ℂ} (hK : IsCompact K) {m : ℕ}
-    (hzero : ∀ z : Fin m → K, q3 0 z < 1) :
+    (hzero : ∀ z : Fin m → K, regularizedDistanceProduct 0 z < 1) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ z : Fin m → K,
-      q3 ε z < 1 := by
+      regularizedDistanceProduct ε z < 1 := by
   let hKcompact : CompactSpace K := isCompact_iff_compactSpace.mp hK
   cases isEmpty_or_nonempty (Fin m → K) with
   | inl hempty =>
@@ -145,13 +145,13 @@ lemma q72
   | inr hnonempty =>
     let hnonempty' := hnonempty
     let M : ℝ → ℝ := fun ε ↦
-      sSup ((fun z : Fin m → K ↦ q3 ε z) '' Set.univ)
+      sSup ((fun z : Fin m → K ↦ regularizedDistanceProduct ε z) '' Set.univ)
     have hMcont : Continuous M := by
       apply isCompact_univ.continuous_sSup
-      exact q23
+      exact continuous_regularizedDistanceProduct
     have hMzero : M 0 < 1 := by
       apply (isCompact_univ.sSup_lt_iff_of_continuous Set.univ_nonempty
-        (q23.comp
+        (continuous_regularizedDistanceProduct.comp
           (continuous_const.prodMk continuous_id)).continuousOn 1).2
       exact fun z _ ↦ hzero z
     have hopen : IsOpen {ε : ℝ | M ε < 1} :=
@@ -166,42 +166,42 @@ lemma q72
       rw [htwo]
       exact half_lt_self hδ)
     exact (le_csSup (isCompact_univ.bddAbove_image
-      (q23.comp
+      (continuous_regularizedDistanceProduct.comp
         (continuous_const.prodMk continuous_id)).continuousOn)
         (Set.mem_image_of_mem _ (Set.mem_univ z))).trans_lt hhalf
 
-lemma q93
+lemma exists_regularization_lt_one
     {K : Set ℂ} (hK : IsCompact K) {m : ℕ} (hm : 2 ≤ m)
     {q : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1)
-    (hfd : q7 K m < q) :
+    (hfd : feketeDiameter K m < q) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ z : Fin m → K,
-      q3 ε z < 1 := by
-  apply q72 hK
+      regularizedDistanceProduct ε z < 1 := by
+  apply exists_pos_regularization_of_zero_lt hK
   intro z
-  rw [q84]
-  exact (q45 hK.isBounded hm hq₀ hfd
+  rw [regularizedDistanceProduct_zero]
+  exact (mutualDistanceProduct_lt_pow_of_feketeDiameter_lt hK.isBounded hm hq₀ hfd
     (fun i ↦ (z i : ℂ)) (fun i ↦ (z i).2)).trans
       (pow_lt_one₀ hq₀.le hq₁ (Nat.choose_pos hm).ne')
 
 /-! ### Regularized logarithmic energy -/
 
 /-- The logarithmic kernel with its diagonal singularity truncated at `ε`. -/
-def q2 (ε : ℝ) (z w : ℂ) : ℝ :=
+def regularizedLog (ε : ℝ) (z w : ℂ) : ℝ :=
   Real.log (max ‖z - w‖ ε)
 
-lemma q6 {ε : ℝ} (hε : 0 < ε) :
-    Continuous (fun p : ℂ × ℂ ↦ q2 ε p.1 p.2) := by
+lemma continuous_regularizedLog {ε : ℝ} (hε : 0 < ε) :
+    Continuous (fun p : ℂ × ℂ ↦ regularizedLog ε p.1 p.2) := by
   apply Continuous.log
   · fun_prop
   · intro p
     exact ne_of_gt (hε.trans_le (le_max_right _ _))
 
-lemma q86 {K : Set ℂ} {m : ℕ}
+lemma log_regularizedDistanceProduct {K : Set ℂ} {m : ℕ}
     {ε : ℝ} (hε : 0 < ε) (z : Fin m → K) :
-    Real.log (q3 ε z) =
+    Real.log (regularizedDistanceProduct ε z) =
       ∑ i : Fin m, ∑ j ∈ Finset.Ioi i,
-        q2 ε (z i : ℂ) (z j : ℂ) := by
-  unfold q3
+        regularizedLog ε (z i : ℂ) (z j : ℂ) := by
+  unfold regularizedDistanceProduct
   rw [Real.log_prod]
   · apply Finset.sum_congr rfl
     intro i _
@@ -214,41 +214,41 @@ lemma q86 {K : Set ℂ} {m : ℕ}
       ne_of_gt (hε.trans_le (le_max_right _ _))
 
 /-- The regularized logarithmic energy of a probability measure. -/
-def q30 {K : Set ℂ} (ε : ℝ)
+def regularizedEnergy {K : Set ℂ} (ε : ℝ)
     (μ : MeasureTheory.ProbabilityMeasure K) : ℝ :=
-  ∫ p : K × K, q2 ε (p.1 : ℂ) (p.2 : ℂ)
+  ∫ p : K × K, regularizedLog ε (p.1 : ℂ) (p.2 : ℂ)
     ∂((μ : Measure K).prod (μ : Measure K))
 
-lemma q37 {K : Set ℂ} (hK : IsCompact K)
+lemma integrable_regularizedLog_prod {K : Set ℂ} (hK : IsCompact K)
     {ε : ℝ} (hε : 0 < ε) (μ : MeasureTheory.ProbabilityMeasure K) :
     MeasureTheory.Integrable
-      (fun p : K × K ↦ q2 ε (p.1 : ℂ) (p.2 : ℂ))
+      (fun p : K × K ↦ regularizedLog ε (p.1 : ℂ) (p.2 : ℂ))
       ((μ : Measure K).prod (μ : Measure K)) := by
   let hKcompact : CompactSpace K := isCompact_iff_compactSpace.mp hK
   apply Continuous.integrable_of_hasCompactSupport
-  · exact q6 hε |>.comp
+  · exact continuous_regularizedLog hε |>.comp
       (continuous_subtype_val.comp continuous_fst |>.prodMk
         (continuous_subtype_val.comp continuous_snd))
   · exact HasCompactSupport.of_compactSpace _
 
-lemma q58
+lemma regularizedEnergy_neg_of_products_lt_one
     {K : Set ℂ} (hK : IsCompact K) {m : ℕ} (_hm : 2 ≤ m)
     {ε : ℝ} (hε : 0 < ε)
-    (hprod : ∀ z : Fin m → K, q3 ε z < 1)
+    (hprod : ∀ z : Fin m → K, regularizedDistanceProduct ε z < 1)
     (μ : MeasureTheory.ProbabilityMeasure K) :
-    q30 ε μ < 0 := by
+    regularizedEnergy ε μ < 0 := by
   let hKcompact : CompactSpace K := isCompact_iff_compactSpace.mp hK
   let π : Measure (Fin m → K) := Measure.pi fun _ ↦ (μ : Measure K)
   let e : (Fin m → K) → ℝ := fun z ↦
     ∑ i : Fin m, ∑ j ∈ Finset.Ioi i,
-      q2 ε (z i : ℂ) (z j : ℂ)
+      regularizedLog ε (z i : ℂ) (z j : ℂ)
   have hecont : Continuous e := by
     dsimp [e]
     apply continuous_finsetSum
     intro i _
     apply continuous_finsetSum
     intro j _
-    exact (q6 hε).comp
+    exact (continuous_regularizedLog hε).comp
       ((continuous_subtype_val.comp (continuous_apply i)).prodMk
         (continuous_subtype_val.comp (continuous_apply j)))
   have heint : MeasureTheory.Integrable e π := by
@@ -257,10 +257,10 @@ lemma q58
   have heneg : ∀ z, e z < 0 := by
     intro z
     change (∑ i : Fin m, ∑ j ∈ Finset.Ioi i,
-      q2 ε (z i : ℂ) (z j : ℂ)) < 0
-    rw [← q86 hε z]
+      regularizedLog ε (z i : ℂ) (z j : ℂ)) < 0
+    rw [← log_regularizedDistanceProduct hε z]
     exact Real.log_neg (by
-      unfold q3
+      unfold regularizedDistanceProduct
       positivity) (hprod z)
   have hintneg : (∫ z, e z ∂π) < 0 := by
     have hsupp : Function.support (fun z ↦ -e z) = Set.univ := by
@@ -276,10 +276,10 @@ lemma q58
       simpa only [MeasureTheory.integral_neg] using hpos
     exact neg_pos.mp hpos'
   by_contra henergy
-  have henergy_nonneg : 0 ≤ q30 ε μ := le_of_not_gt henergy
+  have henergy_nonneg : 0 ≤ regularizedEnergy ε μ := le_of_not_gt henergy
   have hpair (i j : Fin m) (hij : i ≠ j) :
-      (∫ z, q2 ε (z i : ℂ) (z j : ℂ) ∂π) =
-        q30 ε μ := by
+      (∫ z, regularizedLog ε (z i : ℂ) (z j : ℂ) ∂π) =
+        regularizedEnergy ε μ := by
     have hind : ProbabilityTheory.IndepFun (fun z : Fin m → K ↦ z i)
         (fun z : Fin m → K ↦ z j) π :=
       (ProbabilityTheory.iIndepFun_pi (X := fun _ ↦ id)
@@ -292,23 +292,23 @@ lemma q58
         (MeasureTheory.measurePreserving_eval (fun _ : Fin m ↦ (μ : Measure K)) i).map_eq,
         (MeasureTheory.measurePreserving_eval (fun _ : Fin m ↦ (μ : Measure K)) j).map_eq]
     have hmeas : AEStronglyMeasurable
-        (fun p : K × K ↦ q2 ε (p.1 : ℂ) (p.2 : ℂ))
+        (fun p : K × K ↦ regularizedLog ε (p.1 : ℂ) (p.2 : ℂ))
         (Measure.map (fun z : Fin m → K ↦ (z i, z j)) π) := by
       rw [hmap]
-      exact (q37 hK hε μ).aestronglyMeasurable
-    rw [q30, ← hmap,
+      exact (integrable_regularizedLog_prod hK hε μ).aestronglyMeasurable
+    rw [regularizedEnergy, ← hmap,
       MeasureTheory.integral_map
         ((measurable_pi_apply i).prodMk (measurable_pi_apply j)).aemeasurable hmeas]
   have hterm (i j : Fin m) : Integrable
-      (fun z : Fin m → K ↦ q2 ε (z i : ℂ) (z j : ℂ)) π := by
+      (fun z : Fin m → K ↦ regularizedLog ε (z i : ℂ) (z j : ℂ)) π := by
     apply Continuous.integrable_of_hasCompactSupport
-    · exact (q6 hε).comp
+    · exact (continuous_regularizedLog hε).comp
         ((continuous_subtype_val.comp (continuous_apply i)).prodMk
           (continuous_subtype_val.comp (continuous_apply j)))
     · exact HasCompactSupport.of_compactSpace _
   have hint_nonneg : 0 ≤ ∫ z, e z ∂π := by
     change 0 ≤ ∫ z, (∑ i : Fin m, ∑ j ∈ Finset.Ioi i,
-      q2 ε (z i : ℂ) (z j : ℂ)) ∂π
+      regularizedLog ε (z i : ℂ) (z j : ℂ)) ∂π
     rw [MeasureTheory.integral_finsetSum Finset.univ fun i _ ↦
       integrable_finsetSum (Finset.Ioi i) fun j _ ↦ hterm i j]
     apply Finset.sum_nonneg
@@ -321,25 +321,25 @@ lemma q58
   exact (not_lt_of_ge hint_nonneg) hintneg
 
 /-- The regularized potential generated by `μ` at a point of its support set. -/
-def q14 {K : Set ℂ} (ε : ℝ)
+def regularizedPotential {K : Set ℂ} (ε : ℝ)
     (μ : ProbabilityMeasure K) (x : K) : ℝ :=
-  ∫ y : K, q2 ε (x : ℂ) (y : ℂ) ∂(μ : Measure K)
+  ∫ y : K, regularizedLog ε (x : ℂ) (y : ℂ) ∂(μ : Measure K)
 
-lemma q55
+lemma exists_mem_support_regularizedPotential_neg
     {K : Set ℂ} (hK : IsCompact K) {m : ℕ} (hm : 2 ≤ m)
     {ε : ℝ} (hε : 0 < ε)
-    (hprod : ∀ z : Fin m → K, q3 ε z < 1)
+    (hprod : ∀ z : Fin m → K, regularizedDistanceProduct ε z < 1)
     (μ : ProbabilityMeasure K) :
     ∃ x : K, x ∈ (μ : Measure K).support ∧
-      q14 ε μ x < 0 := by
+      regularizedPotential ε μ x < 0 := by
   let hKcompact : CompactSpace K := isCompact_iff_compactSpace.mp hK
   let kernel : K × K → ℝ := fun p ↦
-    q2 ε (p.1 : ℂ) (p.2 : ℂ)
+    regularizedLog ε (p.1 : ℂ) (p.2 : ℂ)
   have hkernel : Integrable kernel ((μ : Measure K).prod (μ : Measure K)) := by
-    simpa only [kernel] using q37 hK hε μ
-  have henergy : q30 ε μ < 0 :=
-    q58 hK hm hε hprod μ
-  have hiter : (∫ x : K, q14 ε μ x ∂(μ : Measure K)) < 0 := by
+    simpa only [kernel] using integrable_regularizedLog_prod hK hε μ
+  have henergy : regularizedEnergy ε μ < 0 :=
+    regularizedEnergy_neg_of_products_lt_one hK hm hε hprod μ
+  have hiter : (∫ x : K, regularizedPotential ε μ x ∂(μ : Measure K)) < 0 := by
     change (∫ x : K, ∫ y : K, kernel (x, y) ∂(μ : Measure K)
       ∂(μ : Measure K)) < 0
     rw [← MeasureTheory.integral_prod kernel hkernel]
@@ -349,27 +349,27 @@ lemma q55
   have hsupport : ∀ᵐ x : K ∂(μ : Measure K),
       x ∈ (μ : Measure K).support := Measure.support_mem_ae
   have hae : ∀ᵐ x : K ∂(μ : Measure K),
-      0 ≤ q14 ε μ x :=
+      0 ≤ regularizedPotential ε μ x :=
     hsupport.mono fun x hx ↦ h x hx
   exact (not_lt_of_ge (MeasureTheory.integral_nonneg_of_ae hae)) hiter
 
 /-- Uniform continuity of the truncated kernel in its first variable, uniformly
 over the compact set supporting the second variable. -/
-lemma q79
+lemma exists_ball_regularizedLog_lt_add
     {K : Set ℂ} (hK : IsCompact K) (hKne : K.Nonempty)
     {ε a : ℝ} (hε : 0 < ε) (ha : 0 < a) (x : ℂ) :
     ∃ r : ℝ, 0 < r ∧ ∀ w ∈ ball x r, ∀ y : K,
-      q2 ε w (y : ℂ) < q2 ε x (y : ℂ) + a := by
+      regularizedLog ε w (y : ℂ) < regularizedLog ε x (y : ℂ) + a := by
   let hKcompact : CompactSpace K := isCompact_iff_compactSpace.mp hK
   let D : ℂ → ℝ := fun w ↦
-    sSup ((fun y : K ↦ q2 ε w (y : ℂ) -
-      q2 ε x (y : ℂ)) '' Set.univ)
+    sSup ((fun y : K ↦ regularizedLog ε w (y : ℂ) -
+      regularizedLog ε x (y : ℂ)) '' Set.univ)
   have hDcont : Continuous D := by
     apply isCompact_univ.continuous_sSup
-    exact ((q6 hε).comp
+    exact ((continuous_regularizedLog hε).comp
       (continuous_fst.prodMk
         (continuous_subtype_val.comp continuous_snd))).sub
-      ((q6 hε).comp
+      ((continuous_regularizedLog hε).comp
         (continuous_const.prodMk
           (continuous_subtype_val.comp continuous_snd)))
   have hDx : D x = 0 := by
@@ -380,15 +380,15 @@ lemma q79
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hopen x hxopen
   refine ⟨r, hr, fun w hw y ↦ ?_⟩
   have hDwa : D w < a := hball hw
-  have hyD : q2 ε w (y : ℂ) - q2 ε x (y : ℂ) ≤ D w := by
-    change q2 ε w (y : ℂ) - q2 ε x (y : ℂ) ≤
-      sSup ((fun t : K ↦ q2 ε w (t : ℂ) -
-        q2 ε x (t : ℂ)) '' Set.univ)
+  have hyD : regularizedLog ε w (y : ℂ) - regularizedLog ε x (y : ℂ) ≤ D w := by
+    change regularizedLog ε w (y : ℂ) - regularizedLog ε x (y : ℂ) ≤
+      sSup ((fun t : K ↦ regularizedLog ε w (t : ℂ) -
+        regularizedLog ε x (t : ℂ)) '' Set.univ)
     apply le_csSup (isCompact_univ.bddAbove_image
-      (((q6 hε).comp
+      (((continuous_regularizedLog hε).comp
         ((continuous_const : Continuous (fun _ : K ↦ w)).prodMk
           continuous_subtype_val)).sub
-        ((q6 hε).comp
+        ((continuous_regularizedLog hε).comp
           ((continuous_const : Continuous (fun _ : K ↦ x)).prodMk
             continuous_subtype_val))).continuousOn)
     exact Set.mem_image_of_mem _ (Set.mem_univ y)
@@ -397,16 +397,16 @@ lemma q79
 /-! ### Empirical measures of root families -/
 
 /-- The uniform empirical probability measure of a nonempty indexed family. -/
-noncomputable def q15 {K : Set ℂ} {n : ℕ} (hn : 0 < n)
+noncomputable def empiricalProbability {K : Set ℂ} {n : ℕ} (hn : 0 < n)
     (z : Fin n → K) : ProbabilityMeasure K := by
   let hnnonempty : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   let ν : ProbabilityMeasure (Fin n) :=
     ⟨ProbabilityTheory.uniformOn (Set.univ : Set (Fin n)), inferInstance⟩
   exact ν.map (measurable_of_finite z).aemeasurable
 
-lemma q88 {K : Set ℂ} {n : ℕ} (hn : 0 < n)
+lemma integral_empiricalProbability {K : Set ℂ} {n : ℕ} (hn : 0 < n)
     (z : Fin n → K) {f : K → ℝ} (hf : Continuous f) :
-    (∫ x, f x ∂(q15 hn z : Measure K)) =
+    (∫ x, f x ∂(empiricalProbability hn z : Measure K)) =
       (∑ i, f (z i)) / n := by
   let hnnonempty : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   change (∫ x, f x ∂Measure.map z
@@ -425,9 +425,9 @@ lemma q88 {K : Set ℂ} {n : ℕ} (hn : 0 < n)
   rw [← Finset.mul_sum]
   simp [div_eq_mul_inv, mul_comm]
 
-lemma q97 {K : Set ℂ} {n : ℕ} (hn : 0 < n)
+lemma empiricalProbability_apply {K : Set ℂ} {n : ℕ} (hn : 0 < n)
     (z : Fin n → K) {A : Set K} (hA : MeasurableSet A) :
-    (q15 hn z : Measure K) A =
+    (empiricalProbability hn z : Measure K) A =
       ((z ⁻¹' A).ncard : ℝ≥0∞) / n := by
   let hnnonempty : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   change Measure.map z (ProbabilityTheory.uniformOn (Set.univ : Set (Fin n))) A = _
@@ -438,15 +438,15 @@ lemma q97 {K : Set ℂ} {n : ℕ} (hn : 0 < n)
   simp
 
 /-- The product of root distances truncated from below by `ε`. -/
-def q26 {K : Set ℂ} {n : ℕ} (ε : ℝ)
+def regularizedRootProduct {K : Set ℂ} {n : ℕ} (ε : ℝ)
     (z : Fin n → K) (w : ℂ) : ℝ :=
   ∏ i, max ‖w - (z i : ℂ)‖ ε
 
-lemma q98 {K : Set ℂ} {n : ℕ} {ε : ℝ}
+lemma log_regularizedRootProduct {K : Set ℂ} {n : ℕ} {ε : ℝ}
     (hε : 0 < ε) (z : Fin n → K) (w : ℂ) :
-    Real.log (q26 ε z w) =
-      ∑ i, q2 ε w (z i : ℂ) := by
-  unfold q26
+    Real.log (regularizedRootProduct ε z w) =
+      ∑ i, regularizedLog ε w (z i : ℂ) := by
+  unfold regularizedRootProduct
   rw [Real.log_prod (fun i _ ↦
     ne_of_gt (hε.trans_le (le_max_right ‖w - (z i : ℂ)‖ ε)))]
   rfl
@@ -454,54 +454,54 @@ lemma q98 {K : Set ℂ} {n : ℕ} {ε : ℝ}
 /-! ### Root polynomials and lemniscates -/
 
 /-- The monic polynomial with the indicated ordered list of roots. -/
-def q1 {n : ℕ} (z : Fin n → ℂ) : Polynomial ℂ :=
+def rootPolynomial {n : ℕ} (z : Fin n → ℂ) : Polynomial ℂ :=
   ∏ i, (X - C (z i))
 
 /-- The open unit lemniscate of a complex polynomial. -/
-def q4 (p : Polynomial ℂ) : Set ℂ :=
+def unitLemniscate (p : Polynomial ℂ) : Set ℂ :=
   {w | ‖p.eval w‖ < 1}
 
 /-- The number of connected components of the open unit lemniscate. -/
-def q17 (p : Polynomial ℂ) : ℕ :=
-  Nat.card (ConnectedComponents (q4 p))
+def componentCount (p : Polynomial ℂ) : ℕ :=
+  Nat.card (ConnectedComponents (unitLemniscate p))
 
-lemma q64 (p : Polynomial ℂ) : IsOpen (q4 p) := by
+lemma isOpen_unitLemniscate (p : Polynomial ℂ) : IsOpen (unitLemniscate p) := by
   exact isOpen_lt p.continuous.norm continuous_const
 
-lemma q73 {n : ℕ} (z : Fin n → ℂ) : (q1 z).Monic := by
-  simpa [q1] using monic_prod_X_sub_C z Finset.univ
+lemma rootPolynomial_monic {n : ℕ} (z : Fin n → ℂ) : (rootPolynomial z).Monic := by
+  simpa [rootPolynomial] using monic_prod_X_sub_C z Finset.univ
 
-lemma q104 {n : ℕ} (z : Fin n → ℂ) :
-    (q1 z).natDegree = n := by
-  simp [q1]
+lemma rootPolynomial_natDegree {n : ℕ} (z : Fin n → ℂ) :
+    (rootPolynomial z).natDegree = n := by
+  simp [rootPolynomial]
 
-lemma q28 {n : ℕ} (z : Fin n → ℂ) (w : ℂ) :
-    (q1 z).eval w = ∏ i, (w - z i) := by
-  rw [q1, eval_prod]
+lemma eval_rootPolynomial {n : ℕ} (z : Fin n → ℂ) (w : ℂ) :
+    (rootPolynomial z).eval w = ∏ i, (w - z i) := by
+  rw [rootPolynomial, eval_prod]
   simp
 
-lemma q41
+lemma ball_subset_unitLemniscate_of_regularizedLog_sum_neg
     {K : Set ℂ} {n : ℕ} {ε r : ℝ} (hε : 0 < ε)
     (z : Fin n → K) (x : ℂ)
     (hsum : ∀ w ∈ ball x r,
-      ∑ i, q2 ε w (z i : ℂ) < 0) :
-    ball x r ⊆ q4 (q1 fun i ↦ (z i : ℂ)) := by
+      ∑ i, regularizedLog ε w (z i : ℂ) < 0) :
+    ball x r ⊆ unitLemniscate (rootPolynomial fun i ↦ (z i : ℂ)) := by
   intro w hw
-  have hregpos : 0 < q26 ε z w := by
-    unfold q26
+  have hregpos : 0 < regularizedRootProduct ε z w := by
+    unfold regularizedRootProduct
     exact Finset.prod_pos fun i _ ↦ hε.trans_le (le_max_right _ _)
-  have hreglt : q26 ε z w < 1 :=
+  have hreglt : regularizedRootProduct ε z w < 1 :=
     (Real.log_neg_iff hregpos).mp (by
-      rw [q98 hε]
+      rw [log_regularizedRootProduct hε]
       exact hsum w hw)
-  change ‖(q1 fun i ↦ (z i : ℂ)).eval w‖ < 1
-  rw [q28, norm_prod]
+  change ‖(rootPolynomial fun i ↦ (z i : ℂ)).eval w‖ < 1
+  rw [eval_rootPolynomial, norm_prod]
   exact (Finset.prod_le_prod (fun i _ ↦ norm_nonneg _)
     (fun i _ ↦ le_max_left _ _)).trans_lt hreglt
 
-lemma q25 {n : ℕ} (z : Fin n → ℂ) (i : Fin n) :
-    z i ∈ q4 (q1 z) := by
-  simp [q4, q28, Finset.prod_eq_zero (Finset.mem_univ i)]
+lemma root_mem_unitLemniscate {n : ℕ} (z : Fin n → ℂ) (i : Fin n) :
+    z i ∈ unitLemniscate (rootPolynomial z) := by
+  simp [unitLemniscate, eval_rootPolynomial, Finset.prod_eq_zero (Finset.mem_univ i)]
 
 /-! The following small namespace contains the inverse-root construction from
 the neighboring formalization of Erdős Problem 1048.  Keeping only the lemmas
@@ -514,13 +514,13 @@ def f (n : ℕ) (r : ℝ) (z : ℂ) : ℂ := z ^ n - (r : ℂ) ^ n
 
 def S (n : ℕ) (r : ℝ) : Set ℂ := {z | ‖f n r z‖ ≤ 1}
 
-noncomputable def q65 (n : ℕ) (k : ℕ) (w : ℂ) : ℂ :=
+noncomputable def branch (n : ℕ) (k : ℕ) (w : ℂ) : ℂ :=
   (Real.rpow (norm w) (1 / (n : ℝ)) : ℂ) *
     Complex.exp (Complex.I * ((Complex.arg w + 2 * Real.pi * k) / n : ℝ))
 
-lemma q111 {n : ℕ} (hn : n > 0) (k : ℕ) (w : ℂ) :
-    (q65 n k w) ^ n = w := by
-  unfold q65
+lemma branch_pow {n : ℕ} (hn : n > 0) (k : ℕ) (w : ℂ) :
+    (branch n k w) ^ n = w := by
+  unfold branch
   norm_num [mul_pow, ← Complex.exp_nat_mul, mul_div_cancel₀,
     hn.ne', mul_div_cancel₀, Complex.exp_nat_mul]
   convert Complex.norm_mul_exp_arg_mul_I w using 1
@@ -536,12 +536,12 @@ lemma q111 {n : ℕ} (hn : n > 0) (k : ℕ) (w : ℂ) :
       ⟨k, by simp [hn.ne', mul_assoc, mul_comm, mul_left_comm]⟩)
 
 def component (n : ℕ) (r : ℝ) (k : ℕ) : Set ℂ :=
-  q65 n k '' closedBall (r ^ n : ℂ) 1
+  branch n k '' closedBall (r ^ n : ℂ) 1
 
-/-- On the open disk tangent to the origin, the same polar inverse q65 is
+/-- On the open disk tangent to the origin, the same polar inverse branch is
 continuous.  This is the endpoint version needed for `r = 1`. -/
-lemma q38 {n : ℕ} (hn : n > 0) (k : ℕ) :
-    ContinuousOn (q65 n k) (ball (1 : ℂ) 1) := by
+lemma branch_continuous_on_unit_ball {n : ℕ} (hn : n > 0) (k : ℕ) :
+    ContinuousOn (branch n k) (ball (1 : ℂ) 1) := by
   have h_arg_cont :
       ContinuousOn (fun z : ℂ ↦ Complex.arg z) (ball (1 : ℂ) 1) :=
     Complex.continuousOn_arg.mono Complex.ball_one_subset_slitPlane
@@ -557,9 +557,9 @@ lemma q38 {n : ℕ} (hn : n > 0) (k : ℕ) :
 
 /-- Every nonzero `n`-th root is one of the explicitly indexed polar
 branches. -/
-lemma q99 {n : ℕ} (hn : n > 0) {z w : ℂ}
+lemma exists_branch_eq_of_pow_eq {n : ℕ} (hn : n > 0) {z w : ℂ}
     (h_root : z ^ n = w) (hw_ne_zero : w ≠ 0) :
-    ∃ k ∈ Finset.range n, z = q65 n k w := by
+    ∃ k ∈ Finset.range n, z = branch n k w := by
   obtain ⟨k, hk⟩ :
       ∃ k : ℤ,
         z = (Real.rpow (norm w) (1 / (n : ℝ)) : ℂ) *
@@ -615,21 +615,21 @@ lemma q99 {n : ℕ} (hn : n > 0) {z w : ℂ}
           Int.toNat_of_nonneg
             (Int.emod_nonneg k (by positivity : (n : ℤ) ≠ 0))]⟩
   refine ⟨s, Finset.mem_range.mpr hs.1, hk.trans ?_⟩
-  norm_num [hs.2, q65]
+  norm_num [hs.2, branch]
   ring_nf
   norm_num [hn.ne']
   ring_nf
   exact Or.inl (Complex.exp_eq_exp_iff_exists_int.mpr ⟨q, by ring⟩)
 
-/-- Distinct q65 indices below `n` give distinct roots of the same nonzero
+/-- Distinct branch indices below `n` give distinct roots of the same nonzero
 point. -/
-lemma q70 {n : ℕ} (hn : n > 0) {w : ℂ} (hw : w ≠ 0)
+lemma branch_index_eq {n : ℕ} (hn : n > 0) {w : ℂ} (hw : w ≠ 0)
     {k l : ℕ} (hk : k < n) (hl : l < n)
-    (h : q65 n k w = q65 n l w) : k = l := by
+    (h : branch n k w = branch n l w) : k = l := by
   have h_exp_eq :
       Complex.exp (Complex.I * ((Complex.arg w + 2 * Real.pi * k) / n)) =
         Complex.exp (Complex.I * ((Complex.arg w + 2 * Real.pi * l) / n)) := by
-    unfold q65 at h
+    unfold branch at h
     simp +zetaDelta only [one_div, Real.rpow_eq_pow, Complex.ofReal_div,
       Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_ofNat,
       Complex.ofReal_natCast, mul_eq_mul_left_iff, Complex.ofReal_eq_zero] at h ⊢
@@ -661,124 +661,124 @@ end Model
 /-! ### The open model lemniscate -/
 
 /-- The open lemniscate `|z^n-r^n|<1`.  The closed counterpart is
-`Model.S`; its inverse-q65 construction is reused below. -/
-def q24 (n : ℕ) (r : ℝ) : Set ℂ :=
+`Model.S`; its inverse-branch construction is reused below. -/
+def openModelSet (n : ℕ) (r : ℝ) : Set ℂ :=
   {z | ‖Model.f n r z‖ < 1}
 
 /-- The ordered roots used by the model lemniscate. -/
-def q9 (n : ℕ) (r : ℝ) (k : Fin n) : ℂ :=
-  Model.q65 n k (r ^ n)
+def modelRoots (n : ℕ) (r : ℝ) (k : Fin n) : ℂ :=
+  Model.branch n k (r ^ n)
 
-lemma q118 {n : ℕ} (hn : 0 < n) (r : ℝ) (k : Fin n) :
-    q9 n r k ^ n = (r : ℂ) ^ n := by
-  simpa [q9] using Model.q111 hn (k : ℕ) (r ^ n : ℂ)
+lemma modelRoots_pow {n : ℕ} (hn : 0 < n) (r : ℝ) (k : Fin n) :
+    modelRoots n r k ^ n = (r : ℂ) ^ n := by
+  simpa [modelRoots] using Model.branch_pow hn (k : ℕ) (r ^ n : ℂ)
 
 /-- Polynomial form of the model. -/
-def q20 (n : ℕ) (r : ℝ) : Polynomial ℂ :=
+def modelPolynomial (n : ℕ) (r : ℝ) : Polynomial ℂ :=
   X ^ n - C ((r : ℂ) ^ n)
 
-lemma q39 {n : ℕ} (hn : 0 < n) (r : ℝ) :
-    (q20 n r).Monic := by
+lemma modelPolynomial_monic {n : ℕ} (hn : 0 < n) (r : ℝ) :
+    (modelPolynomial n r).Monic := by
   exact monic_X_pow_sub_C _ hn.ne'
 
-lemma q100 {n : ℕ} (r : ℝ) :
-    (q20 n r).natDegree = n := by
+lemma modelPolynomial_natDegree {n : ℕ} (r : ℝ) :
+    (modelPolynomial n r).natDegree = n := by
   exact natDegree_X_pow_sub_C
 
 /-! ### The tangent-disk endpoint `r = 1` -/
 
 /-- The `k`-th inverse-root sheet over the open tangent disk `B(1,1)`. -/
-def q21 (n k : ℕ) : Set ℂ :=
-  Model.q65 n k '' ball (1 : ℂ) 1
+def unitModelComponent (n k : ℕ) : Set ℂ :=
+  Model.branch n k '' ball (1 : ℂ) 1
 
-lemma q19 {n : ℕ} {z : ℂ}
-    (hz : z ∈ q24 n 1) : z ^ n ∈ ball (1 : ℂ) 1 := by
+lemma openModelSet_one_pow_mem_ball {n : ℕ} {z : ℂ}
+    (hz : z ∈ openModelSet n 1) : z ^ n ∈ ball (1 : ℂ) 1 := by
   rw [Metric.mem_ball, Complex.dist_eq]
-  simpa [q24, Model.f] using hz
+  simpa [openModelSet, Model.f] using hz
 
-lemma q50 {n : ℕ} (hn : 0 < n) (k : ℕ) :
-    q21 n k ⊆ q24 n 1 := by
+lemma unitModelComponent_subset {n : ℕ} (hn : 0 < n) (k : ℕ) :
+    unitModelComponent n k ⊆ openModelSet n 1 := by
   rintro z ⟨w, hw, rfl⟩
-  change ‖Model.q65 n k w ^ n - ((1 : ℝ) : ℂ) ^ n‖ < 1
-  rw [Model.q111 hn]
+  change ‖Model.branch n k w ^ n - ((1 : ℝ) : ℂ) ^ n‖ < 1
+  rw [Model.branch_pow hn]
   simpa [Complex.dist_eq] using hw
 
-lemma q117 {n : ℕ} (hn : 0 < n) :
-    q24 n 1 ⊆ ⋃ k ∈ Finset.range n, q21 n k := by
+lemma unitModel_cover {n : ℕ} (hn : 0 < n) :
+    openModelSet n 1 ⊆ ⋃ k ∈ Finset.range n, unitModelComponent n k := by
   intro z hz
-  have hw : z ^ n ∈ ball (1 : ℂ) 1 := q19 hz
+  have hw : z ^ n ∈ ball (1 : ℂ) 1 := openModelSet_one_pow_mem_ball hz
   have hw0 : z ^ n ≠ 0 :=
     Complex.slitPlane_ne_zero (Complex.ball_one_subset_slitPlane hw)
-  obtain ⟨k, hk, hzk⟩ := Model.q99 hn rfl hw0
+  obtain ⟨k, hk, hzk⟩ := Model.exists_branch_eq_of_pow_eq hn rfl hw0
   exact Set.mem_iUnion₂.mpr ⟨k, hk, ⟨z ^ n, hw, hzk.symm⟩⟩
 
-lemma q94 {n : ℕ} (hn : 0 < n) (k : ℕ) :
-    IsConnected (q21 n k) := by
+lemma unitModelComponent_connected {n : ℕ} (hn : 0 < n) (k : ℕ) :
+    IsConnected (unitModelComponent n k) := by
   have hball : (ball (1 : ℂ) 1).Nonempty :=
     ⟨1, mem_ball_self (by positivity)⟩
   exact ((convex_ball (1 : ℂ) 1).isConnected hball).image
-    (Model.q65 n k) (Model.q38 hn k)
+    (Model.branch n k) (Model.branch_continuous_on_unit_ball hn k)
 
-/-- A tangent-disk q65, as an equalizer inside the open lemniscate.  The
+/-- A tangent-disk branch, as an equalizer inside the open lemniscate.  The
 equalizer presentation makes relative closedness immediate even though the
 disk itself is not compact. -/
-def q5 (n k : ℕ) : Set (q24 n 1) :=
-  {z | z.1 = Model.q65 n k (z.1 ^ n)}
+def unitModelComponentSubtype (n k : ℕ) : Set (openModelSet n 1) :=
+  {z | z.1 = Model.branch n k (z.1 ^ n)}
 
-lemma q29 {n : ℕ} (hn : 0 < n) (k : ℕ)
-    (z : q24 n 1) :
-    z ∈ q5 n k ↔ z.1 ∈ q21 n k := by
+lemma unitModelComponentSubtype_iff {n : ℕ} (hn : 0 < n) (k : ℕ)
+    (z : openModelSet n 1) :
+    z ∈ unitModelComponentSubtype n k ↔ z.1 ∈ unitModelComponent n k := by
   constructor
   · intro hz
-    exact ⟨z.1 ^ n, q19 z.2, hz.symm⟩
+    exact ⟨z.1 ^ n, openModelSet_one_pow_mem_ball z.2, hz.symm⟩
   · rintro ⟨w, hw, hwz⟩
-    change z.1 = Model.q65 n k (z.1 ^ n)
+    change z.1 = Model.branch n k (z.1 ^ n)
     have hpow : z.1 ^ n = w := by
-      rw [← hwz, Model.q111 hn]
+      rw [← hwz, Model.branch_pow hn]
     simpa [hpow] using hwz.symm
 
-lemma q66 {n : ℕ} (hn : 0 < n) (k : ℕ) :
-    Continuous (fun z : q24 n 1 ↦ Model.q65 n k (z.1 ^ n)) := by
-  exact (Model.q38 hn k).comp_continuous
-    (continuous_subtype_val.pow n) fun z ↦ q19 z.2
+lemma continuous_unitModel_branch_on_subtype {n : ℕ} (hn : 0 < n) (k : ℕ) :
+    Continuous (fun z : openModelSet n 1 ↦ Model.branch n k (z.1 ^ n)) := by
+  exact (Model.branch_continuous_on_unit_ball hn k).comp_continuous
+    (continuous_subtype_val.pow n) fun z ↦ openModelSet_one_pow_mem_ball z.2
 
-lemma q34 {n : ℕ} (hn : 0 < n) (k : ℕ) :
-    IsClosed (q5 n k) := by
+lemma unitModelComponentSubtype_isClosed {n : ℕ} (hn : 0 < n) (k : ℕ) :
+    IsClosed (unitModelComponentSubtype n k) := by
   exact isClosed_eq continuous_subtype_val
-    (q66 hn k)
+    (continuous_unitModel_branch_on_subtype hn k)
 
-lemma q67 {n : ℕ} (hn : 0 < n) :
+lemma unitModel_components_pairwise_disjoint {n : ℕ} (hn : 0 < n) :
     Pairwise (Function.onFun Disjoint
-      (fun k : Fin n ↦ q5 n k)) := by
+      (fun k : Fin n ↦ unitModelComponentSubtype n k)) := by
   intro i j hij
-  change Disjoint (q5 n i)
-    (q5 n j)
+  change Disjoint (unitModelComponentSubtype n i)
+    (unitModelComponentSubtype n j)
   rw [Set.disjoint_left]
   intro z hzi hzj
   have hw0 : z.1 ^ n ≠ 0 := Complex.slitPlane_ne_zero
-    (Complex.ball_one_subset_slitPlane (q19 z.2))
-  have hij' : (i : ℕ) = j := Model.q70 hn hw0 i.isLt j.isLt
+    (Complex.ball_one_subset_slitPlane (openModelSet_one_pow_mem_ball z.2))
+  have hij' : (i : ℕ) = j := Model.branch_index_eq hn hw0 i.isLt j.isLt
     (hzi.symm.trans hzj)
   exact hij (Fin.ext hij')
 
-lemma q47 {n : ℕ} (hn : 0 < n) :
-    ⋃ k : Fin n, q5 n k = Set.univ := by
+lemma unitModel_components_cover {n : ℕ} (hn : 0 < n) :
+    ⋃ k : Fin n, unitModelComponentSubtype n k = Set.univ := by
   apply Set.eq_univ_of_forall
   intro z
-  obtain ⟨k, hk, hzk⟩ := Set.mem_iUnion₂.mp (q117 hn z.2)
+  obtain ⟨k, hk, hzk⟩ := Set.mem_iUnion₂.mp (unitModel_cover hn z.2)
   exact Set.mem_iUnion.mpr
-    ⟨⟨k, Finset.mem_range.mp hk⟩, (q29 hn k z).mpr hzk⟩
+    ⟨⟨k, Finset.mem_range.mp hk⟩, (unitModelComponentSubtype_iff hn k z).mpr hzk⟩
 
-lemma q81 {n : ℕ} (hn : 0 < n)
-    (k : ℕ) (hk : k < n) : IsOpen (q5 n k) := by
+lemma unitModelComponentSubtype_isOpen {n : ℕ} (hn : 0 < n)
+    (k : ℕ) (hk : k < n) : IsOpen (unitModelComponentSubtype n k) := by
   have hclosed :
       IsClosed (⋃ l ∈ Finset.erase (Finset.range n) k,
-        q5 n l) := by
-    exact isClosed_biUnion_finset fun l _ ↦ q34 hn l
+        unitModelComponentSubtype n l) := by
+    exact isClosed_biUnion_finset fun l _ ↦ unitModelComponentSubtype_isClosed hn l
   have heq :
       (⋃ l ∈ Finset.erase (Finset.range n) k,
-          q5 n l) =
-        (q5 n k)ᶜ := by
+          unitModelComponentSubtype n l) =
+        (unitModelComponentSubtype n k)ᶜ := by
     ext z
     constructor
     · intro hz
@@ -787,12 +787,12 @@ lemma q81 {n : ℕ} (hn : 0 < n)
       have hlne : l ≠ k := (Finset.mem_erase.mp hl).1
       intro hzk
       have hw0 : z.1 ^ n ≠ 0 := Complex.slitPlane_ne_zero
-        (Complex.ball_one_subset_slitPlane (q19 z.2))
-      exact hlne (Model.q70 hn hw0 hlrange hk
+        (Complex.ball_one_subset_slitPlane (openModelSet_one_pow_mem_ball z.2))
+      exact hlne (Model.branch_index_eq hn hw0 hlrange hk
         (hzl.symm.trans hzk))
     · intro hzk
-      have hzcover : z ∈ ⋃ l : Fin n, q5 n l := by
-        rw [q47 hn]
+      have hzcover : z ∈ ⋃ l : Fin n, unitModelComponentSubtype n l := by
+        rw [unitModel_components_cover hn]
         exact Set.mem_univ z
       obtain ⟨l, hzl⟩ := Set.mem_iUnion.mp hzcover
       have hlne : (l : ℕ) ≠ k := by
@@ -804,87 +804,87 @@ lemma q81 {n : ℕ} (hn : 0 < n)
   rw [← isClosed_compl_iff]
   simpa [← heq] using hclosed
 
-lemma q77 {n : ℕ} (hn : 0 < n) (k : ℕ) :
-    IsConnected (q5 n k) := by
-  let e : q21 n k → q24 n 1 :=
-    fun z ↦ ⟨z.1, q50 hn k z.2⟩
-  have himage : e '' Set.univ = q5 n k := by
+lemma unitModelComponentSubtype_connected {n : ℕ} (hn : 0 < n) (k : ℕ) :
+    IsConnected (unitModelComponentSubtype n k) := by
+  let e : unitModelComponent n k → openModelSet n 1 :=
+    fun z ↦ ⟨z.1, unitModelComponent_subset hn k z.2⟩
+  have himage : e '' Set.univ = unitModelComponentSubtype n k := by
     ext z
     constructor
     · rintro ⟨w, -, rfl⟩
-      exact (q29 hn k _).mpr w.2
+      exact (unitModelComponentSubtype_iff hn k _).mpr w.2
     · intro hz
-      exact ⟨⟨z.1, (q29 hn k z).mp hz⟩,
+      exact ⟨⟨z.1, (unitModelComponentSubtype_iff hn k z).mp hz⟩,
         Set.mem_univ _, rfl⟩
   have he : Continuous e := by
     exact Continuous.subtype_mk continuous_subtype_val
-      (fun z : q21 n k ↦ q50 hn k z.2)
-  let hconnected : ConnectedSpace (q21 n k) :=
-    Subtype.connectedSpace (q94 hn k)
+      (fun z : unitModelComponent n k ↦ unitModelComponent_subset hn k z.2)
+  let hconnected : ConnectedSpace (unitModelComponent n k) :=
+    Subtype.connectedSpace (unitModelComponent_connected hn k)
   rw [← himage]
   exact (isConnected_univ : IsConnected (Set.univ :
-    Set (q21 n k))).image e he.continuousOn
+    Set (unitModelComponent n k))).image e he.continuousOn
 
-lemma q95 {n : ℕ} (hn : 0 < n) :
-    Nat.card (ConnectedComponents (q24 n 1)) = n := by
-  let e : ConnectedComponents (q24 n 1) ≃ Fin n :=
+lemma openModel_componentCount_one {n : ℕ} (hn : 0 < n) :
+    Nat.card (ConnectedComponents (openModelSet n 1)) = n := by
+  let e : ConnectedComponents (openModelSet n 1) ≃ Fin n :=
     ConnectedComponents.equivOfIsClopenOfIsConnected
-      (fun k ↦ ⟨q34 hn k,
-        q81 hn k k.isLt⟩)
-      (q67 hn)
-      (q47 hn)
-      (fun k ↦ q77 hn k)
+      (fun k ↦ ⟨unitModelComponentSubtype_isClosed hn k,
+        unitModelComponentSubtype_isOpen hn k k.isLt⟩)
+      (unitModel_components_pairwise_disjoint hn)
+      (unitModel_components_cover hn)
+      (fun k ↦ unitModelComponentSubtype_connected hn k)
   simpa using Nat.card_congr e
 
-lemma q27 {n : ℕ} (hn : 0 < n) :
-    Function.Injective (q9 n 1) := by
+lemma modelRoots_one_injective {n : ℕ} (hn : 0 < n) :
+    Function.Injective (modelRoots n 1) := by
   intro i j hij
   apply Fin.ext
-  exact Model.q70 hn one_ne_zero i.isLt j.isLt (by
-    simpa [q9] using hij)
+  exact Model.branch_index_eq hn one_ne_zero i.isLt j.isLt (by
+    simpa [modelRoots] using hij)
 
-lemma q31 {n : ℕ} (hn : 0 < n) :
-    (q20 n 1).roots =
-      (Finset.univ.image (q9 n 1)).val := by
+lemma roots_modelPolynomial_one {n : ℕ} (hn : 0 < n) :
+    (modelPolynomial n 1).roots =
+      (Finset.univ.image (modelRoots n 1)).val := by
   apply Polynomial.roots_eq_of_natDegree_le_card_of_ne_zero
   · intro w hw
     obtain ⟨k, -, rfl⟩ := Finset.mem_image.mp hw
-    simp [q20, q118 hn]
-  · rw [q100 (1 : ℝ)]
-    rw [Finset.card_image_of_injective _ (q27 hn)]
+    simp [modelPolynomial, modelRoots_pow hn]
+  · rw [modelPolynomial_natDegree (1 : ℝ)]
+    rw [Finset.card_image_of_injective _ (modelRoots_one_injective hn)]
     simp
-  · exact (q39 hn 1).ne_zero
+  · exact (modelPolynomial_monic hn 1).ne_zero
 
-lemma q89 {n : ℕ} (hn : 0 < n) :
-    q1 (q9 n 1) = q20 n 1 := by
+lemma rootPolynomial_modelRoots_one {n : ℕ} (hn : 0 < n) :
+    rootPolynomial (modelRoots n 1) = modelPolynomial n 1 := by
   apply Polynomial.funext
   intro w
-  rw [q28,
-    (IsAlgClosed.splits (q20 n 1)).eval_eq_prod_roots_of_monic
-      (q39 hn 1), q31 hn]
-  change (∏ i, (w - q9 n 1 i)) =
-    ∏ x ∈ Finset.image (q9 n 1) Finset.univ, (w - x)
-  rw [Finset.prod_image (q27 hn).injOn]
+  rw [eval_rootPolynomial,
+    (IsAlgClosed.splits (modelPolynomial n 1)).eval_eq_prod_roots_of_monic
+      (modelPolynomial_monic hn 1), roots_modelPolynomial_one hn]
+  change (∏ i, (w - modelRoots n 1 i)) =
+    ∏ x ∈ Finset.image (modelRoots n 1) Finset.univ, (w - x)
+  rw [Finset.prod_image (modelRoots_one_injective hn).injOn]
 
-lemma q90 {n : ℕ} (hn : 0 < n) :
-    q4 (q1 (q9 n 1)) = q24 n 1 := by
+lemma unitLemniscate_modelRoots_one {n : ℕ} (hn : 0 < n) :
+    unitLemniscate (rootPolynomial (modelRoots n 1)) = openModelSet n 1 := by
   ext w
-  simp [q4, q24, q89 hn,
-    q20, Model.f]
+  simp [unitLemniscate, openModelSet, rootPolynomial_modelRoots_one hn,
+    modelPolynomial, Model.f]
 
 /-- The roots of `z^n - 1` have exactly `n` open unit-lemniscate
 components, including at the tangent endpoint where the closed sheets meet at
 the origin. -/
-lemma q91 {n : ℕ} (hn : 0 < n) :
-    q17 (q1 (q9 n 1)) = n := by
-  unfold q17
-  rw [q90 hn]
-  exact q95 hn
+lemma componentCount_modelRoots_one {n : ℕ} (hn : 0 < n) :
+    componentCount (rootPolynomial (modelRoots n 1)) = n := by
+  unfold componentCount
+  rw [unitLemniscate_modelRoots_one hn]
+  exact openModel_componentCount_one hn
 
 /-! ### Every component contains a root -/
 
-lemma q105 (p : Polynomial ℂ) (_hp : p.Monic)
-    (hpdeg : 1 ≤ p.natDegree) : Bornology.IsBounded (q4 p) := by
+lemma unitLemniscate_isBounded (p : Polynomial ℂ) (_hp : p.Monic)
+    (hpdeg : 1 ≤ p.natDegree) : Bornology.IsBounded (unitLemniscate p) := by
   have hgrowth : ∃ R : ℝ, ∀ z : ℂ, R < ‖z‖ → 1 < ‖p.eval z‖ := by
     have htendsto :
         Tendsto (fun z : ℂ ↦ ‖p.eval z‖)
@@ -901,7 +901,7 @@ lemma q105 (p : Polynomial ℂ) (_hp : p.Monic)
   exact ⟨R, fun z hz ↦ not_lt.mp fun h ↦
     (not_le_of_gt (hR z h)) (le_of_lt hz)⟩
 
-lemma q48
+lemma frontier_maximal_open_preconnected_subset_compl
     {S : Set ℂ} (hS : IsOpen S) {U : Set ℂ}
     (hU : IsPreconnected U) (hUopen : IsOpen U) (hUS : U ⊆ S)
     (hUmax : ∀ V : Set ℂ, IsPreconnected V → IsOpen V → U ⊆ V → V ⊆ S → V = U) :
@@ -927,24 +927,24 @@ lemma q48
       mem_interior_iff_mem_nhds.mpr (hUopen.mem_nhds hzU)
     exact hzfront.2 hzinterior
 
-lemma q82 {p : Polynomial ℂ} {U : Set ℂ}
-    (hfront : frontier U ⊆ (q4 p)ᶜ) {z : ℂ}
+lemma one_le_norm_eval_of_mem_frontier {p : Polynomial ℂ} {U : Set ℂ}
+    (hfront : frontier U ⊆ (unitLemniscate p)ᶜ) {z : ℂ}
     (hz : z ∈ frontier U) : 1 ≤ ‖p.eval z‖ := by
   have hz' := hfront hz
-  simpa [q4] using hz'
+  simpa [unitLemniscate] using hz'
 
-lemma q78 {p : Polynomial ℂ} {U : Set ℂ}
+lemma eval_ne_zero_on_closure_of_no_root {p : Polynomial ℂ} {U : Set ℂ}
     (hnoRoot : ∀ z ∈ U, ¬p.IsRoot z)
-    (hfront : frontier U ⊆ (q4 p)ᶜ) :
+    (hfront : frontier U ⊆ (unitLemniscate p)ᶜ) :
     ∀ z ∈ closure U, p.eval z ≠ 0 := by
   rw [closure_eq_self_union_frontier]
   intro z hz
   rcases hz with hz | hz
   · exact hnoRoot z hz
   · intro heval
-    exact hfront hz (by simp [q4, heval])
+    exact hfront hz (by simp [unitLemniscate, heval])
 
-lemma q83 {p : Polynomial ℂ} {U : Set ℂ}
+lemma diffContOnCl_inv_eval_of_ne_zero {p : Polynomial ℂ} {U : Set ℂ}
     (hne : ∀ z ∈ closure U, p.eval z ≠ 0) :
     DiffContOnCl ℂ (fun z ↦ (p.eval z)⁻¹) U := by
   refine ⟨p.differentiable.differentiableOn.inv ?_, ?_⟩
@@ -953,27 +953,27 @@ lemma q83 {p : Polynomial ℂ} {U : Set ℂ}
 
 /-- Every maximal open connected piece of a positive-degree monic unit
 lemniscate contains a root. -/
-theorem q109 (p : Polynomial ℂ) (hp : p.Monic)
+theorem component_contains_root (p : Polynomial ℂ) (hp : p.Monic)
     (hpdeg : 1 ≤ p.natDegree) (U : Set ℂ)
     (hU : IsPreconnected U) (hUopen : IsOpen U)
-    (hUS : U ⊆ q4 p) (hUne : U.Nonempty)
+    (hUS : U ⊆ unitLemniscate p) (hUne : U.Nonempty)
     (hUmax : ∀ V : Set ℂ, IsPreconnected V → IsOpen V →
-      U ⊆ V → V ⊆ q4 p → V = U) :
+      U ⊆ V → V ⊆ unitLemniscate p → V = U) :
     ∃ z ∈ U, p.IsRoot z := by
   by_contra hroot
   have hnoRoot : ∀ z ∈ U, ¬p.IsRoot z := by aesop
-  have hfront : frontier U ⊆ (q4 p)ᶜ :=
-    q48
-      (q64 p) hU hUopen hUS hUmax
+  have hfront : frontier U ⊆ (unitLemniscate p)ᶜ :=
+    frontier_maximal_open_preconnected_subset_compl
+      (isOpen_unitLemniscate p) hU hUopen hUS hUmax
   have hne : ∀ z ∈ closure U, p.eval z ≠ 0 :=
-    q78 hnoRoot hfront
+    eval_ne_zero_on_closure_of_no_root hnoRoot hfront
   have hmax : ∀ z ∈ closure U, ‖(p.eval z)⁻¹‖ ≤ 1 := by
     apply_rules [Complex.norm_le_of_forall_mem_frontier_norm_le]
-    · exact (q105 p hp hpdeg).subset hUS
-    · exact q83 hne
+    · exact (unitLemniscate_isBounded p hp hpdeg).subset hUS
+    · exact diffContOnCl_inv_eval_of_ne_zero hne
     · intro z hz
       simpa using inv_le_one_of_one_le₀
-        (q82 hfront hz)
+        (one_le_norm_eval_of_mem_frontier hfront hz)
   obtain ⟨z, hz⟩ := hUne
   have hzsmall : ‖p.eval z‖ < 1 := hUS hz
   have hzpos : 0 < ‖p.eval z‖ := norm_pos_iff.mpr (hnoRoot z hz)
@@ -981,31 +981,31 @@ theorem q109 (p : Polynomial ℂ) (hp : p.Monic)
     (by simpa using hmax z (subset_closure hz))
 
 /-- The component occupied by an indexed root. -/
-noncomputable def q18 {n : ℕ} (z : Fin n → ℂ) (i : Fin n) :
-    ConnectedComponents (q4 (q1 z)) :=
-  ConnectedComponents.mk ⟨z i, q25 z i⟩
+noncomputable def indexedRootComponent {n : ℕ} (z : Fin n → ℂ) (i : Fin n) :
+    ConnectedComponents (unitLemniscate (rootPolynomial z)) :=
+  ConnectedComponents.mk ⟨z i, root_mem_unitLemniscate z i⟩
 
-lemma q36 {n : ℕ} (hn : 0 < n) (z : Fin n → ℂ) :
-    Function.Surjective (q18 z) := by
+lemma indexedRootComponent_surjective {n : ℕ} (hn : 0 < n) (z : Fin n → ℂ) :
+    Function.Surjective (indexedRootComponent z) := by
   intro c
   obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe c
-  let U := connectedComponentIn (q4 (q1 z)) x.1
+  let U := connectedComponentIn (unitLemniscate (rootPolynomial z)) x.1
   have hxU : x.1 ∈ U := mem_connectedComponentIn x.2
-  obtain ⟨y, hyU, hyroot⟩ := q109
-      (q1 z) (q73 z)
-      (by rw [q104]; omega) U
+  obtain ⟨y, hyU, hyroot⟩ := component_contains_root
+      (rootPolynomial z) (rootPolynomial_monic z)
+      (by rw [rootPolynomial_natDegree]; omega) U
       isPreconnected_connectedComponentIn
-      (q64 (q1 z)).connectedComponentIn
+      (isOpen_unitLemniscate (rootPolynomial z)).connectedComponentIn
       (connectedComponentIn_subset _ _) ⟨x.1, hxU⟩ (by
         intro V hV _ hUV hVS
         apply Set.Subset.antisymm
         · exact hV.subset_connectedComponentIn (hUV hxU) hVS
         · exact hUV)
   rw [Polynomial.IsRoot.def] at hyroot
-  rw [q28] at hyroot
+  rw [eval_rootPolynomial] at hyroot
   obtain ⟨i, -, hi⟩ := Finset.prod_eq_zero_iff.mp hyroot
   refine ⟨i, ?_⟩
-  change ConnectedComponents.mk ⟨z i, q25 z i⟩ =
+  change ConnectedComponents.mk ⟨z i, root_mem_unitLemniscate z i⟩ =
     ConnectedComponents.mk x
   rw [ConnectedComponents.coe_eq_coe']
   dsimp [U] at hyU
@@ -1013,16 +1013,16 @@ lemma q36 {n : ℕ} (hn : 0 < n) (z : Fin n → ℂ) :
   obtain ⟨y', hy'comp, hy'eq⟩ := hyU
   have hyval : y'.1 = z i := by
     exact hy'eq.trans (sub_eq_zero.mp hi)
-  have hy'sub : y' = ⟨z i, q25 z i⟩ := Subtype.ext hyval
+  have hy'sub : y' = ⟨z i, root_mem_unitLemniscate z i⟩ := Subtype.ext hyval
   rw [hy'sub] at hy'comp
-  simpa [q18] using hy'comp
+  simpa [indexedRootComponent] using hy'comp
 
-lemma q59 {n : ℕ} (z : Fin n → ℂ)
+lemma indexedRootComponent_eq_of_mem_connected {n : ℕ} (z : Fin n → ℂ)
     {B : Set ℂ} (hB : IsConnected B)
-    (hBsub : B ⊆ q4 (q1 z))
+    (hBsub : B ⊆ unitLemniscate (rootPolynomial z))
     {i j : Fin n} (hi : z i ∈ B) (hj : z j ∈ B) :
-    q18 z i = q18 z j := by
-  let B' : Set (q4 (q1 z)) :=
+    indexedRootComponent z i = indexedRootComponent z j := by
+  let B' : Set (unitLemniscate (rootPolynomial z)) :=
     Subtype.val ⁻¹' B
   have himage : Subtype.val '' B' = B := by
     apply Set.Subset.antisymm
@@ -1035,37 +1035,37 @@ lemma q59 {n : ℕ} (z : Fin n → ℂ)
     rw [himage]
     exact hB.isPreconnected
   change ConnectedComponents.mk
-      (⟨z i, q25 z i⟩ : q4 (q1 z)) =
+      (⟨z i, root_mem_unitLemniscate z i⟩ : unitLemniscate (rootPolynomial z)) =
     ConnectedComponents.mk
-      (⟨z j, q25 z j⟩ : q4 (q1 z))
+      (⟨z j, root_mem_unitLemniscate z j⟩ : unitLemniscate (rootPolynomial z))
   rw [ConnectedComponents.coe_eq_coe']
   exact hB'.subset_connectedComponent hj hi
 
 /-- If a nonempty set of indexed roots lies in one connected subset of the
 lemniscate, all those indices consume only one component. -/
-lemma q35 {n : ℕ} (hn : 0 < n)
+lemma componentCount_le_sub_card_add_one {n : ℕ} (hn : 0 < n)
     (z : Fin n → ℂ) (A : Finset (Fin n)) (hA : A.Nonempty)
     {B : Set ℂ} (hB : IsConnected B)
-    (hBsub : B ⊆ q4 (q1 z))
+    (hBsub : B ⊆ unitLemniscate (rootPolynomial z))
     (hroots : ∀ i ∈ A, z i ∈ B) :
-    q17 (q1 z) ≤ n - A.card + 1 := by
+    componentCount (rootPolynomial z) ≤ n - A.card + 1 := by
   let i₀ : Fin n := hA.choose
   have hi₀A : i₀ ∈ A := hA.choose_spec
   let g : Option {i : Fin n // i ∉ A} →
-      ConnectedComponents (q4 (q1 z))
-    | none => q18 z i₀
-    | some i => q18 z i.1
+      ConnectedComponents (unitLemniscate (rootPolynomial z))
+    | none => indexedRootComponent z i₀
+    | some i => indexedRootComponent z i.1
   have hg : Function.Surjective g := by
     intro c
-    obtain ⟨i, hi⟩ := q36 hn z c
+    obtain ⟨i, hi⟩ := indexedRootComponent_surjective hn z c
     by_cases hiA : i ∈ A
     · refine ⟨none, ?_⟩
-      exact (q59 z hB hBsub
+      exact (indexedRootComponent_eq_of_mem_connected z hB hBsub
         (hroots i hiA) (hroots i₀ hi₀A)).symm.trans hi
     · exact ⟨some ⟨i, hiA⟩, hi⟩
-  unfold q17
+  unfold componentCount
   calc
-    Nat.card (ConnectedComponents (q4 (q1 z))) ≤
+    Nat.card (ConnectedComponents (unitLemniscate (rootPolynomial z))) ≤
         Nat.card (Option {i : Fin n // i ∉ A}) :=
       Nat.card_le_card_of_surjective g hg
     _ = n - A.card + 1 := by
@@ -1076,37 +1076,37 @@ lemma q35 {n : ℕ} (hn : 0 < n)
 
 /-! ### The asymptotic component gap -/
 
-lemma q51
+lemma eventually_component_gap_of_tendsto_empirical
     {K : Set ℂ} (hK : IsCompact K) {m : ℕ} (hm : 2 ≤ m)
     {ε : ℝ} (hε : 0 < ε)
-    (hprod : ∀ z : Fin m → K, q3 ε z < 1)
+    (hprod : ∀ z : Fin m → K, regularizedDistanceProduct ε z < 1)
     (n : ℕ → ℕ) (hn : ∀ k, 0 < n k) (hn_top : Tendsto n atTop atTop)
     (z : ∀ k, Fin (n k) → K) (μ : ProbabilityMeasure K)
-    (hμ : Tendsto (fun k ↦ q15 (hn k) (z k)) atTop (𝓝 μ)) :
+    (hμ : Tendsto (fun k ↦ empiricalProbability (hn k) (z k)) atTop (𝓝 μ)) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ k in atTop,
-      (q17 (q1 fun i ↦ ((z k i : K) : ℂ)) : ℝ) ≤
+      (componentCount (rootPolynomial fun i ↦ ((z k i : K) : ℂ)) : ℝ) ≤
         (1 - c) * n k := by
   classical
   let hKcompact : CompactSpace K := isCompact_iff_compactSpace.mp hK
   obtain ⟨x, hxsupp, hxpot⟩ :=
-    q55 hK hm hε hprod μ
-  let a : ℝ := -q14 ε μ x / 4
+    exists_mem_support_regularizedPotential_neg hK hm hε hprod μ
+  let a : ℝ := -regularizedPotential ε μ x / 4
   have ha : 0 < a := by dsimp [a]; linarith
   obtain ⟨r, hr, hkernelBall⟩ :=
-    q79 hK
+    exists_ball_regularizedLog_lt_add hK
       (by exact ⟨x, x.2⟩) hε ha (x : ℂ)
   let g := BoundedContinuousFunction.mkOfCompact
-    ⟨fun y : K ↦ q2 ε (x : ℂ) (y : ℂ),
-      (q6 hε).comp
+    ⟨fun y : K ↦ regularizedLog ε (x : ℂ) (y : ℂ),
+      (continuous_regularizedLog hε).comp
         (continuous_const.prodMk continuous_subtype_val)⟩
   have hg_tendsto : Tendsto
-      (fun k ↦ ∫ y, g y ∂(q15 (hn k) (z k) : Measure K))
-      atTop (𝓝 (q14 ε μ x)) := by
-    simpa [g, q14] using
+      (fun k ↦ ∫ y, g y ∂(empiricalProbability (hn k) (z k) : Measure K))
+      atTop (𝓝 (regularizedPotential ε μ x)) := by
+    simpa [g, regularizedPotential] using
       (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp hμ g)
   have hpot_event : ∀ᶠ k in atTop,
-      (∫ y, g y ∂(q15 (hn k) (z k) : Measure K)) <
-        q14 ε μ x / 2 :=
+      (∫ y, g y ∂(empiricalProbability (hn k) (z k) : Measure K)) <
+        regularizedPotential ε μ x / 2 :=
     (tendsto_order.1 hg_tendsto).2 _ (by linarith)
   let G : Set K := {y | (y : ℂ) ∈ ball (x : ℂ) r}
   have hGopen : IsOpen G :=
@@ -1123,7 +1123,7 @@ lemma q51
     ENNReal.half_lt_self hGpos.ne' (measure_ne_top μ G)
   have hport := ProbabilityMeasure.le_liminf_measure_open_of_tendsto hμ hGopen
   have hmass_event : ∀ᶠ k in atTop,
-      b < (q15 (hn k) (z k) : Measure K) G :=
+      b < (empiricalProbability (hn k) (z k) : Measure K) G :=
     eventually_lt_of_lt_liminf (hblt.trans_le hport)
   have hbReal : 0 < b.toReal := ENNReal.toReal_pos hbpos.ne' hbtop
   let c : ℝ := b.toReal / 2
@@ -1137,9 +1137,9 @@ lemma q51
     Finset.univ.filter fun i ↦ ((z k i : K) : ℂ) ∈ ball (x : ℂ) r
   have hAcard : b.toReal * n k < (A.card : ℝ) := by
     have hmeasure :
-        (q15 (hn k) (z k) : Measure K) G =
+        (empiricalProbability (hn k) (z k) : Measure K) G =
           ((z k ⁻¹' G).ncard : ℝ≥0∞) / n k :=
-      q97 (hn k) (z k) hGopen.measurableSet
+      empiricalProbability_apply (hn k) (z k) hGopen.measurableSet
     have hratio_top : ((z k ⁻¹' G).ncard : ℝ≥0∞) / n k ≠ ∞ := by
       rw [← hmeasure]
       exact measure_ne_top _ _
@@ -1165,46 +1165,46 @@ lemma q51
     rw [this, Nat.cast_zero] at hAcard
     exact (not_lt_of_ge (mul_nonneg hbReal.le (by positivity))) hAcard
   have hsumBall : ∀ w ∈ ball (x : ℂ) r,
-      ∑ i, q2 ε w ((z k i : K) : ℂ) < 0 := by
+      ∑ i, regularizedLog ε w ((z k i : K) : ℂ) < 0 := by
     intro w hw
     have hpoint : ∀ i : Fin (n k),
-        q2 ε w ((z k i : K) : ℂ) <
-          q2 ε (x : ℂ) ((z k i : K) : ℂ) + a :=
+        regularizedLog ε w ((z k i : K) : ℂ) <
+          regularizedLog ε (x : ℂ) ((z k i : K) : ℂ) + a :=
       fun i ↦ hkernelBall w hw (z k i)
     have hsumlt :
-        (∑ i, q2 ε w ((z k i : K) : ℂ)) <
-          ∑ i, (q2 ε (x : ℂ) ((z k i : K) : ℂ) + a) :=
+        (∑ i, regularizedLog ε w ((z k i : K) : ℂ)) <
+          ∑ i, (regularizedLog ε (x : ℂ) ((z k i : K) : ℂ) + a) :=
       Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun i _ ↦ hpoint i
     have hkpot' :
-        (∑ i, q2 ε (x : ℂ) ((z k i : K) : ℂ)) / n k <
-          q14 ε μ x / 2 := by
+        (∑ i, regularizedLog ε (x : ℂ) ((z k i : K) : ℂ)) / n k <
+          regularizedPotential ε μ x / 2 := by
       calc
-        _ = ∫ y, q2 ε (x : ℂ) (y : ℂ)
-              ∂(q15 (hn k) (z k) : Measure K) :=
-          (q88 (hn k) (z k)
-            ((q6 hε).comp
+        _ = ∫ y, regularizedLog ε (x : ℂ) (y : ℂ)
+              ∂(empiricalProbability (hn k) (z k) : Measure K) :=
+          (integral_empiricalProbability (hn k) (z k)
+            ((continuous_regularizedLog hε).comp
               (continuous_const.prodMk continuous_subtype_val))).symm
         _ < _ := by simpa [g] using hkpot
     have hnreal : (0 : ℝ) < n k := by exact_mod_cast hn k
     have hsumx :
-        (∑ i, q2 ε (x : ℂ) ((z k i : K) : ℂ)) <
-          (q14 ε μ x / 2) * n k :=
+        (∑ i, regularizedLog ε (x : ℂ) ((z k i : K) : ℂ)) <
+          (regularizedPotential ε μ x / 2) * n k :=
       (div_lt_iff₀ hnreal).mp hkpot'
     simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul] at hsumlt
     dsimp [a] at hsumlt
     nlinarith
   have hballsub : ball (x : ℂ) r ⊆
-      q4 (q1 fun i ↦ ((z k i : K) : ℂ)) :=
-    q41 hε (z k) (x : ℂ) hsumBall
-  have hcomp := q35 (hn k)
+      unitLemniscate (rootPolynomial fun i ↦ ((z k i : K) : ℂ)) :=
+    ball_subset_unitLemniscate_of_regularizedLog_sum_neg hε (z k) (x : ℂ) hsumBall
+  have hcomp := componentCount_le_sub_card_add_one (hn k)
     (fun i ↦ ((z k i : K) : ℂ)) A hAne
     (Metric.isConnected_ball hr) hballsub (by
       intro i hi
       simpa [A] using (Finset.mem_filter.mp hi).2)
   have hAcard_le : A.card ≤ n k := by simpa using Finset.card_le_univ A
   have hcompR :
-      (q17 (q1 fun i ↦ ((z k i : K) : ℂ)) : ℝ) ≤
+      (componentCount (rootPolynomial fun i ↦ ((z k i : K) : ℂ)) : ℝ) ≤
         n k - A.card + 1 := by
     exact_mod_cast hcomp
   have hlarge : 1 ≤ c * n k := by
@@ -1219,25 +1219,25 @@ lemma q51
 
 /-- The asymptotic gap assertion.  This spelling makes the eventual quantifier
 explicit: the theorem is not a claim about the finitely many small degrees. -/
-def q60 (K : Set ℂ) : Prop :=
+def HasUniformComponentGap (K : Set ℂ) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, ∀ z : Fin n → ℂ,
     (∀ i, z i ∈ K) →
-      (q17 (q1 z) : ℝ) ≤ (1 - c) * n
+      (componentCount (rootPolynomial z) : ℝ) ≤ (1 - c) * n
 
-theorem q42
+theorem hasUniformComponentGap_of_transfiniteDiameter_lt_one
     {K : Set ℂ} (hK : IsCompact K) {d : ℝ}
-    (hdiam : q8 K d) (hd₀ : 0 < d) (hd₁ : d < 1) :
-    q60 K := by
+    (hdiam : HasTransfiniteDiameter K d) (hd₀ : 0 < d) (hd₁ : d < 1) :
+    HasUniformComponentGap K := by
   classical
   obtain ⟨m, hm, q, hq₀, hq₁, hmq⟩ :=
-    q92 hdiam hd₀ hd₁
+    exists_feketeDiameter_lt_one hdiam hd₀ hd₁
   obtain ⟨ε, hε, hprod⟩ :=
-    q93 hK hm hq₀ hq₁ hmq
+    exists_regularization_lt_one hK hm hq₀ hq₁ hmq
   by_contra hgap
   have hbad (k : ℕ) :
       ∃ n ≥ k + 1, ∃ z : Fin n → ℂ, (∀ i, z i ∈ K) ∧
         (1 - 1 / (k + 1 : ℝ)) * n <
-          (q17 (q1 z) : ℝ) := by
+          (componentCount (rootPolynomial z) : ℝ) := by
     by_contra hnone
     apply hgap
     refine ⟨1 / (k + 1 : ℝ), by positivity, k + 1, ?_⟩
@@ -1257,10 +1257,10 @@ theorem q42
     omega
   let hKcompact : CompactSpace K := isCompact_iff_compactSpace.mp hK
   obtain ⟨μ, φ, hφmono, hμ⟩ := CompactSpace.tendsto_subseq
-    (fun k ↦ q15 (hn k) (zK k))
+    (fun k ↦ empiricalProbability (hn k) (zK k))
   have hφtop : Tendsto φ atTop atTop := hφmono.tendsto_atTop
   have hnφtop : Tendsto (fun k ↦ n (φ k)) atTop atTop := hn_top.comp hφtop
-  obtain ⟨c, hc, hgood⟩ := q51
+  obtain ⟨c, hc, hgood⟩ := eventually_component_gap_of_tendsto_empirical
     hK hm hε hprod (fun k ↦ n (φ k)) (fun k ↦ hn (φ k)) hnφtop
     (fun k ↦ zK (φ k)) μ hμ
   obtain ⟨N : ℕ, hN⟩ := exists_nat_gt (1 / c)
@@ -1285,28 +1285,28 @@ theorem q42
 /-- The unit circle with one isolated outlier.  The outlier forces circumradius
 strictly larger than one but, being finite, does not change the transfinite
 diameter.  The latter fact is proved directly below from Vandermonde bounds. -/
-def q12 : Set ℂ := sphere (0 : ℂ) 1 ∪ {(2 : ℂ)}
+def capacityOneSet : Set ℂ := sphere (0 : ℂ) 1 ∪ {(2 : ℂ)}
 
-lemma q16 {z : ℂ} :
-    z ∈ q12 ↔ ‖z‖ = 1 ∨ z = 2 := by
-  simp [q12, or_comm]
+lemma mem_capacityOneSet_iff {z : ℂ} :
+    z ∈ capacityOneSet ↔ ‖z‖ = 1 ∨ z = 2 := by
+  simp [capacityOneSet, or_comm]
 
-lemma q110 : IsClosed q12 :=
+lemma capacityOneSet_isClosed : IsClosed capacityOneSet :=
   Metric.isClosed_sphere.union isClosed_singleton
 
-lemma q52 {n : ℕ} (z : Fin n → ℂ) :
-    q0 z = ‖(Matrix.vandermonde z).det‖ := by
+lemma mutualDistanceProduct_eq_norm_det_vandermonde {n : ℕ} (z : Fin n → ℂ) :
+    mutualDistanceProduct z = ‖(Matrix.vandermonde z).det‖ := by
   rw [Matrix.det_vandermonde, norm_prod]
   simp_rw [norm_prod]
-  unfold q0
+  unfold mutualDistanceProduct
   congr 1
   funext i
   apply Finset.prod_congr rfl
   intro j hj
   rw [norm_sub_rev]
 
-lemma q106 {n : ℕ} (z : Fin n → ℂ)
-    (hz : ∀ i, z i ∈ q12) (hinj : Function.Injective z)
+lemma norm_vandermonde_term_le {n : ℕ} (z : Fin n → ℂ)
+    (hz : ∀ i, z i ∈ capacityOneSet) (hinj : Function.Injective z)
     (σ : Equiv.Perm (Fin n)) :
     ‖Equiv.Perm.sign σ • ∏ i, Matrix.vandermonde z (σ i) i‖ ≤
       (2 : ℝ) ^ (n - 1) := by
@@ -1328,7 +1328,7 @@ lemma q106 {n : ℕ} (z : Fin n → ℂ)
         intro heq
         have : σ i = σ i₀ := hinj (heq.trans hi₀.symm)
         exact hine (σ.injective this)
-      rcases q16.mp (hz (σ i)) with hone | htwo
+      rcases mem_capacityOneSet_iff.mp (hz (σ i)) with hone | htwo
       · simp [hone]
       · exact (hnot htwo).elim
     rw [hrest, mul_one, hi₀]
@@ -1336,7 +1336,7 @@ lemma q106 {n : ℕ} (z : Fin n → ℂ)
     exact pow_le_pow_right₀ (by norm_num) (by omega)
   · have hone : ∀ i : Fin n, ‖z (σ i)‖ = 1 := by
       intro i
-      rcases q16.mp (hz (σ i)) with h | h
+      rcases mem_capacityOneSet_iff.mp (hz (σ i)) with h | h
       · exact h
       · exact (hout ⟨i, h⟩).elim
     have hprod : ∏ i : Fin n, ‖z (σ i)‖ ^ (i : ℕ) = 1 := by
@@ -1346,8 +1346,8 @@ lemma q106 {n : ℕ} (z : Fin n → ℂ)
     rw [hprod]
     exact one_le_pow₀ (by norm_num)
 
-lemma q68 {n : ℕ} (z : Fin n → ℂ)
-    (hz : ∀ i, z i ∈ q12) :
+lemma norm_det_vandermonde_capacityOneSet_le {n : ℕ} (z : Fin n → ℂ)
+    (hz : ∀ i, z i ∈ capacityOneSet) :
     ‖(Matrix.vandermonde z).det‖ ≤ (n : ℝ) ^ n * (2 : ℝ) ^ n := by
   by_cases hinj : Function.Injective z
   · rw [Matrix.det_apply]
@@ -1355,7 +1355,7 @@ lemma q68 {n : ℕ} (z : Fin n → ℂ)
       ‖∑ σ : Equiv.Perm (Fin n),
           Equiv.Perm.sign σ • ∏ i, Matrix.vandermonde z (σ i) i‖ ≤
           ∑ _σ : Equiv.Perm (Fin n), (2 : ℝ) ^ (n - 1) := by
-            exact norm_sum_le_of_le _ fun σ _ ↦ q106 z hz hinj σ
+            exact norm_sum_le_of_le _ fun σ _ ↦ norm_vandermonde_term_le z hz hinj σ
       _ = (n.factorial : ℝ) * (2 : ℝ) ^ (n - 1) := by
         simp [Fintype.card_perm]
       _ ≤ (n : ℝ) ^ n * (2 : ℝ) ^ n := by
@@ -1369,51 +1369,51 @@ lemma q68 {n : ℕ} (z : Fin n → ℂ)
     rw [hdet, norm_zero]
     positivity
 
-lemma q46 {n : ℕ} (i : Fin n) :
-  ‖q9 n 1 i‖ = 1 := by
-  simp only [q9, Model.q65]
+lemma norm_modelRoots_one {n : ℕ} (i : Fin n) :
+  ‖modelRoots n 1 i‖ = 1 := by
+  simp only [modelRoots, Model.branch]
   rw [norm_mul, Complex.norm_exp]
   norm_num
 
-lemma q96 {n : ℕ} (hn : 0 < n) (i : Fin n) :
-    ∏ j ∈ Finset.univ.erase i, ‖q9 n 1 i - q9 n 1 j‖ = n := by
-  let p := q20 n 1
-  have hi : q9 n 1 i ∈ p.roots := by
-    rw [show p = q20 n 1 by rfl, q31 hn]
+lemma prod_offdiag_modelRoots_one {n : ℕ} (hn : 0 < n) (i : Fin n) :
+    ∏ j ∈ Finset.univ.erase i, ‖modelRoots n 1 i - modelRoots n 1 j‖ = n := by
+  let p := modelPolynomial n 1
+  have hi : modelRoots n 1 i ∈ p.roots := by
+    rw [show p = modelPolynomial n 1 by rfl, roots_modelPolynomial_one hn]
     simp
   have hder := (IsAlgClosed.splits p).eval_root_derivative
-    (q39 hn 1) hi
+    (modelPolynomial_monic hn 1) hi
   have herase :
-      ((Finset.univ.image (q9 n 1)).val.erase (q9 n 1 i)) =
-        (((Finset.univ.erase i).image (q9 n 1)).val) := by
+      ((Finset.univ.image (modelRoots n 1)).val.erase (modelRoots n 1 i)) =
+        (((Finset.univ.erase i).image (modelRoots n 1)).val) := by
     exact congrArg Finset.val
-      (Finset.image_erase (q27 hn) Finset.univ i).symm
-  rw [show p = q20 n 1 by rfl, q31 hn, herase] at hder
+      (Finset.image_erase (modelRoots_one_injective hn) Finset.univ i).symm
+  rw [show p = modelPolynomial n 1 by rfl, roots_modelPolynomial_one hn, herase] at hder
   have hnorm := congrArg norm hder
-  simp only [q20, Polynomial.derivative_sub, Polynomial.derivative_X_pow,
+  simp only [modelPolynomial, Polynomial.derivative_sub, Polynomial.derivative_X_pow,
     Polynomial.derivative_C, sub_zero, Polynomial.eval_mul, Polynomial.eval_C,
     Polynomial.eval_pow, Polynomial.eval_X, norm_mul, norm_natCast, norm_pow,
-    q46 i, one_pow, mul_one] at hnorm
+    norm_modelRoots_one i, one_pow, mul_one] at hnorm
   change (n : ℝ) = (normHom : ℂ →*₀ ℝ)
-    (Multiset.map (fun x ↦ q9 n 1 i - x)
-      ((Finset.univ.erase i).image (q9 n 1)).val).prod at hnorm
+    (Multiset.map (fun x ↦ modelRoots n 1 i - x)
+      ((Finset.univ.erase i).image (modelRoots n 1)).val).prod at hnorm
   rw [map_multiset_prod (normHom : ℂ →*₀ ℝ), Multiset.map_map] at hnorm
-  change (n : ℝ) = ∏ x ∈ (Finset.univ.erase i).image (q9 n 1),
-    ‖q9 n 1 i - x‖ at hnorm
-  rw [Finset.prod_image (q27 hn).injOn] at hnorm
+  change (n : ℝ) = ∏ x ∈ (Finset.univ.erase i).image (modelRoots n 1),
+    ‖modelRoots n 1 i - x‖ at hnorm
+  rw [Finset.prod_image (modelRoots_one_injective hn).injOn] at hnorm
   simpa using hnorm.symm
 
-lemma q61 {n : ℕ} (hn : 0 < n) :
-    q0 (q9 n 1) ^ 2 = (n : ℝ) ^ n := by
-  let z := q9 n 1
+lemma mutualDistanceProduct_modelRoots_one_sq {n : ℕ} (hn : 0 < n) :
+    mutualDistanceProduct (modelRoots n 1) ^ 2 = (n : ℝ) ^ n := by
+  let z := modelRoots n 1
   have hoff := Finset.prod_prod_Ioi_mul_eq_prod_prod_off_diag
     (fun i j : Fin n ↦ ‖z i - z j‖)
   calc
-    q0 z ^ 2 =
+    mutualDistanceProduct z ^ 2 =
         ∏ i : Fin n, ∏ j ∈ Finset.Ioi i,
           ‖z j - z i‖ * ‖z i - z j‖ := by
       rw [pow_two]
-      unfold q0
+      unfold mutualDistanceProduct
       rw [← Finset.prod_mul_distrib]
       apply Finset.prod_congr rfl
       intro i hi
@@ -1429,77 +1429,77 @@ lemma q61 {n : ℕ} (hn : 0 < n) :
         ext j
         simp [Ne, eq_comm]
       rw [hcomp]
-      simpa [z, norm_sub_rev] using q96 hn i
+      simpa [z, norm_sub_rev] using prod_offdiag_modelRoots_one hn i
     _ = (n : ℝ) ^ n := by simp
 
-lemma q56 {n : ℕ} (hn : 0 < n) :
-    1 ≤ q0 (q9 n 1) := by
-  have hsq := q61 hn
+lemma one_le_mutualDistanceProduct_modelRoots_one {n : ℕ} (hn : 0 < n) :
+    1 ≤ mutualDistanceProduct (modelRoots n 1) := by
+  have hsq := mutualDistanceProduct_modelRoots_one_sq hn
   have hpow : (1 : ℝ) ≤ (n : ℝ) ^ n := by
     exact one_le_pow₀ (by exact_mod_cast hn)
-  have hnonneg := q11 (q9 n 1)
+  have hnonneg := mutualDistanceProduct_nonneg (modelRoots n 1)
   nlinarith
 
-lemma q80 {n : ℕ} (hn : 2 ≤ n) :
-    1 ≤ q10 (q9 n 1) := by
-  rw [q10, if_pos hn]
+lemma one_le_feketeValue_modelRoots_one {n : ℕ} (hn : 2 ≤ n) :
+    1 ≤ feketeValue (modelRoots n 1) := by
+  rw [feketeValue, if_pos hn]
   have hchoose : 0 < (Nat.choose n 2 : ℝ) := by
     exact_mod_cast Nat.choose_pos hn
   simpa using Real.rpow_le_rpow
     (by norm_num : (0 : ℝ) ≤ 1)
-    (q56 (by omega))
+    (one_le_mutualDistanceProduct_modelRoots_one (by omega))
     (inv_nonneg.mpr hchoose.le)
 
-lemma q54 : Bornology.IsBounded q12 := by
+lemma capacityOneSet_isBounded : Bornology.IsBounded capacityOneSet := by
   rw [isBounded_iff_forall_norm_le]
   refine ⟨2, fun z hz ↦ ?_⟩
-  rcases q16.mp hz with h | rfl
+  rcases mem_capacityOneSet_iff.mp hz with h | rfl
   · linarith
   · norm_num
 
-lemma q74 {n : ℕ} (hn : 2 ≤ n) :
-    1 ≤ q7 q12 n := by
-  apply le_csSup_of_le (q63 q54 n)
-    (show q10 (q9 n 1) ∈
-      {r : ℝ | ∃ z : Fin n → ℂ, (∀ i, z i ∈ q12) ∧
-        r = q10 z} from ⟨q9 n 1, fun i ↦
-          q16.mpr (Or.inl
-            (q46 i)), rfl⟩)
-  exact q80 hn
+lemma one_le_feketeDiameter_capacityOneSet {n : ℕ} (hn : 2 ≤ n) :
+    1 ≤ feketeDiameter capacityOneSet n := by
+  apply le_csSup_of_le (bddAbove_feketeValues capacityOneSet_isBounded n)
+    (show feketeValue (modelRoots n 1) ∈
+      {r : ℝ | ∃ z : Fin n → ℂ, (∀ i, z i ∈ capacityOneSet) ∧
+        r = feketeValue z} from ⟨modelRoots n 1, fun i ↦
+          mem_capacityOneSet_iff.mpr (Or.inl
+            (norm_modelRoots_one i)), rfl⟩)
+  exact one_le_feketeValue_modelRoots_one hn
 
 /-- A convenient explicit upper envelope for the Fekete diameters of
-`q12`. -/
-def q43 (n : ℕ) : ℝ :=
+`capacityOneSet`. -/
+def capacityOneUpper (n : ℕ) : ℝ :=
   Real.rpow (((2 : ℝ) * n) ^ n) ((Nat.choose n 2 : ℝ)⁻¹)
 
-lemma q69 {n : ℕ} (hn : 2 ≤ n) :
-    q7 q12 n ≤ q43 n := by
-  unfold q7
+lemma feketeDiameter_capacityOneSet_le_upper {n : ℕ} (hn : 2 ≤ n) :
+    feketeDiameter capacityOneSet n ≤ capacityOneUpper n := by
+  unfold feketeDiameter
   apply csSup_le
-  · refine ⟨q10 (fun _ : Fin n ↦ (1 : ℂ)), ?_⟩
-    exact ⟨fun _ ↦ 1, fun _ ↦ q16.mpr (Or.inl (by simp)), rfl⟩
+  · refine ⟨feketeValue (fun _ : Fin n ↦ (1 : ℂ)), ?_⟩
+    exact ⟨fun _ ↦ 1, fun _ ↦ mem_capacityOneSet_iff.mpr (Or.inl (by simp)), rfl⟩
   · intro b hb
     obtain ⟨z, hzK, rfl⟩ := hb
-    rw [q10, if_pos hn]
-    unfold q43
-    apply Real.rpow_le_rpow (q11 z)
+    rw [feketeValue, if_pos hn]
+    unfold capacityOneUpper
+    apply Real.rpow_le_rpow (mutualDistanceProduct_nonneg z)
     · calc
-        q0 z = ‖(Matrix.vandermonde z).det‖ :=
-          q52 z
+        mutualDistanceProduct z = ‖(Matrix.vandermonde z).det‖ :=
+          mutualDistanceProduct_eq_norm_det_vandermonde z
         _ ≤ (n : ℝ) ^ n * (2 : ℝ) ^ n :=
-          q68 z hzK
+          norm_det_vandermonde_capacityOneSet_le z hzK
         _ = ((2 : ℝ) * n) ^ n := by rw [mul_pow]; ring
     · have hchoose : 0 < (Nat.choose n 2 : ℝ) := by
         exact_mod_cast Nat.choose_pos hn
       exact inv_nonneg.mpr hchoose.le
 
-lemma q107 : Tendsto q43 atTop (𝓝 1) := by
+lemma tendsto_capacityOneUpper : Tendsto capacityOneUpper atTop (𝓝 1) := by
   have hx : Tendsto (fun n : ℕ ↦ (2 : ℝ) * n) atTop atTop :=
     tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num)
   have h := (tendsto_rpow_div_mul_add (4 : ℝ) 1 (-2) zero_ne_one).comp hx
   refine h.congr' ?_
   filter_upwards [eventually_ge_atTop 2] with n hn
-  unfold q43
+  unfold capacityOneUpper
   have hrpow :
       Real.rpow (((2 : ℝ) * n) ^ n) ((Nat.choose n 2 : ℝ)⁻¹) =
         Real.rpow ((2 : ℝ) * n) ((n : ℝ) * (Nat.choose n 2 : ℝ)⁻¹) := by
@@ -1522,26 +1522,26 @@ lemma q107 : Tendsto q43 atTop (𝓝 1) := by
   field_simp [hn0, hnm1, hnp]
   ring
 
-theorem q71 :
-    q8 q12 1 := by
-  unfold q8
-  refine ⟨q54, ?_⟩
+theorem capacityOneSet_hasTransfiniteDiameter :
+    HasTransfiniteDiameter capacityOneSet 1 := by
+  unfold HasTransfiniteDiameter
+  refine ⟨capacityOneSet_isBounded, ?_⟩
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    tendsto_const_nhds q107
+    tendsto_const_nhds tendsto_capacityOneUpper
   · filter_upwards [eventually_ge_atTop 2] with n hn
-    exact q74 hn
+    exact one_le_feketeDiameter_capacityOneSet hn
   · filter_upwards [eventually_ge_atTop 2] with n hn
-    exact q69 hn
+    exact feketeDiameter_capacityOneSet_le_upper hn
 
-lemma q49 :
-    ¬ ∃ a : ℂ, q12 ⊆ closedBall a 1 := by
+lemma capacityOneSet_not_contained_in_unit_closedBall :
+    ¬ ∃ a : ℂ, capacityOneSet ⊆ closedBall a 1 := by
   rintro ⟨a, ha⟩
-  have hm : (-1 : ℂ) ∈ q12 := by
-    rw [q16]
+  have hm : (-1 : ℂ) ∈ capacityOneSet := by
+    rw [mem_capacityOneSet_iff]
     left
     norm_num
-  have ht : (2 : ℂ) ∈ q12 := by
-    rw [q16]
+  have ht : (2 : ℂ) ∈ capacityOneSet := by
+    rw [mem_capacityOneSet_iff]
     exact Or.inr rfl
   have hma : dist (-1 : ℂ) a ≤ 1 := by
     simpa [mem_closedBall] using ha hm
@@ -1555,26 +1555,26 @@ lemma q49 :
 
 /-- A fixed set realizes the maximal possible number of components in
 infinitely many degrees. -/
-def q32 (K : Set ℂ) : Prop :=
+def HasInfinitelyManyMaximalLemniscates (K : Set ℂ) : Prop :=
   ∀ N : ℕ, ∃ n ≥ N, 0 < n ∧ ∃ z : Fin n → ℂ,
-    (∀ i, z i ∈ K) ∧ q17 (q1 z) = n
+    (∀ i, z i ∈ K) ∧ componentCount (rootPolynomial z) = n
 
-theorem q44 :
-    q32 q12 := by
+theorem capacityOneSet_hasInfinitelyManyMaximalLemniscates :
+    HasInfinitelyManyMaximalLemniscates capacityOneSet := by
   intro N
   let n := max N 1
   have hn : 0 < n := by simp [n]
-  refine ⟨n, le_max_left N 1, hn, q9 n 1, ?_, ?_⟩
+  refine ⟨n, le_max_left N 1, hn, modelRoots n 1, ?_, ?_⟩
   · intro i
-    rw [q16]
-    exact Or.inl (q46 i)
-  · exact q91 hn
+    rw [mem_capacityOneSet_iff]
+    exact Or.inl (norm_modelRoots_one i)
+  · exact componentCount_modelRoots_one hn
 
 /-! ### The sharp connected-set conclusion -/
 
-lemma q85 {n : ℕ} (z : Fin n → ℂ) (w : ℂ) :
-    q0 (Fin.lastCases w z) =
-      q0 z * ∏ i : Fin n, ‖z i - w‖ := by
+lemma mutualDistanceProduct_lastCases {n : ℕ} (z : Fin n → ℂ) (w : ℂ) :
+    mutualDistanceProduct (Fin.lastCases w z) =
+      mutualDistanceProduct z * ∏ i : Fin n, ‖z i - w‖ := by
   classical
   let z' : Fin (n + 1) → ℂ := Fin.lastCases w z
   have hIoi (i : Fin n) :
@@ -1594,8 +1594,8 @@ lemma q85 {n : ℕ} (z : Fin n → ℂ) (w : ℂ) :
     · rw [Finset.prod_image (Fin.castSucc_injective n).injOn]
       simp [z', mul_comm]
     · simp
-  change q0 z' = _
-  unfold q0
+  change mutualDistanceProduct z' = _
+  unfold mutualDistanceProduct
   rw [Fin.prod_univ_castSucc]
   have hlast : Finset.Ioi (Fin.last n) = ∅ := by
     ext j
@@ -1611,7 +1611,7 @@ lemma q85 {n : ℕ} (z : Fin n → ℂ) (w : ℂ) :
 /-- The Chebyshev minimax inequality in the form needed for the recursive
 Fekete construction: a monic polynomial of degree `m` is at least
 `2⁻^(m-1)` somewhere on `[-1,1]`. -/
-lemma q62 {m : ℕ} (hm : 2 ≤ m)
+lemma exists_abs_eval_ge_inv_two_pow_of_monic {m : ℕ} (hm : 2 ≤ m)
     (P : ℝ[X]) (hP : P.Monic) (hdeg : P.natDegree = m) :
     ∃ x ∈ Icc (-1 : ℝ) 1, ((2 : ℝ) ^ (m - 1))⁻¹ ≤ |P.eval x| := by
   by_contra h
@@ -1651,18 +1651,18 @@ lemma q62 {m : ℕ} (hm : 2 ≤ m)
 
 /-- Recursive real Fekete configurations on `[-1,1]`.  The exponent is the
 telescoping sum of the sharp monic minimax constants. -/
-lemma q75 (n : ℕ) (hn : 2 ≤ n) :
+lemma exists_interval_fekete_configuration (n : ℕ) (hn : 2 ≤ n) :
     ∃ x : Fin n → ℝ,
       (∀ i, x i ∈ Icc (-1 : ℝ) 1) ∧
       ((2 : ℝ) ^ Nat.choose (n - 1) 2)⁻¹ ≤
-        q0 (fun i ↦ (x i : ℂ)) := by
+        mutualDistanceProduct (fun i ↦ (x i : ℂ)) := by
   induction n, hn using Nat.le_induction with
   | base =>
       let x : Fin 2 → ℝ := ![-1, 1]
       refine ⟨x, ?_, ?_⟩
       · intro i
         fin_cases i <;> simp [x]
-      · norm_num [q0, x, Complex.norm_def, Complex.normSq,
+      · norm_num [mutualDistanceProduct, x, Complex.norm_def, Complex.normSq,
           show Finset.Ioi (1 : Fin 2) = ∅ by decide]
   | succ m hm ih =>
       obtain ⟨x, hx, hV⟩ := ih
@@ -1672,7 +1672,7 @@ lemma q75 (n : ℕ) (hn : 2 ≤ n) :
       have hPdeg : P.natDegree = m := by
         simp [P]
       obtain ⟨y, hyI, hy⟩ :=
-        q62 hm P hPmonic hPdeg
+        exists_abs_eval_ge_inv_two_pow_of_monic hm P hPmonic hPdeg
       let x' : Fin (m + 1) → ℝ := Fin.lastCases y x
       refine ⟨x', ?_, ?_⟩
       · intro i
@@ -1701,15 +1701,15 @@ lemma q75 (n : ℕ) (hn : 2 ≤ n) :
         have hmul :
             ((2 : ℝ) ^ Nat.choose (m - 1) 2)⁻¹ *
                 ((2 : ℝ) ^ (m - 1))⁻¹ ≤
-              q0 (fun i ↦ (x i : ℂ)) *
+              mutualDistanceProduct (fun i ↦ (x i : ℂ)) *
                 ∏ i : Fin m, ‖(x i : ℂ) - (y : ℂ)‖ :=
           mul_le_mul hV hprod (by positivity)
-            (q11 (fun i ↦ (x i : ℂ)))
+            (mutualDistanceProduct_nonneg (fun i ↦ (x i : ℂ)))
         have hx'cast : (fun i ↦ (x' i : ℂ)) =
             Fin.lastCases (y : ℂ) (fun i ↦ (x i : ℂ)) := by
           funext i
           refine Fin.lastCases ?_ (fun j ↦ ?_) i <;> simp [x']
-        rw [hx'cast, q85]
+        rw [hx'cast, mutualDistanceProduct_lastCases]
         have hchoose : Nat.choose m 2 = Nat.choose (m - 1) 2 + (m - 1) := by
           conv_lhs => rw [show m = (m - 1) + 1 by omega]
           rw [Nat.choose_succ_succ']
@@ -1719,30 +1719,30 @@ lemma q75 (n : ℕ) (hn : 2 ≤ n) :
         exact hmul
 
 /-- Signed distance along the oriented line from `a` to `b`. -/
-def q13 (a b z : ℂ) : ℝ :=
+def lineCoordinate (a b z : ℂ) : ℝ :=
   (((z - a) * (starRingEnd ℂ) (b - a)).re) / ‖b - a‖
 
-lemma q101 (a b : ℂ) : Continuous (q13 a b) := by
-  unfold q13
+lemma continuous_lineCoordinate (a b : ℂ) : Continuous (lineCoordinate a b) := by
+  unfold lineCoordinate
   fun_prop
 
-lemma q108 {a b : ℂ} : q13 a b a = 0 := by
-  simp [q13]
+lemma lineCoordinate_self_left {a b : ℂ} : lineCoordinate a b a = 0 := by
+  simp [lineCoordinate]
 
-lemma q102 {a b : ℂ} (hab : a ≠ b) :
-    q13 a b b = ‖b - a‖ := by
+lemma lineCoordinate_self_right {a b : ℂ} (hab : a ≠ b) :
+    lineCoordinate a b b = ‖b - a‖ := by
   have hnorm : ‖b - a‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr hab.symm)
-  unfold q13
+  unfold lineCoordinate
   rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
   change ‖b - a‖ ^ 2 / ‖b - a‖ = ‖b - a‖
   field_simp
 
-lemma q103 {a b : ℂ} (hab : a ≠ b) (z w : ℂ) :
-    |q13 a b z - q13 a b w| ≤ ‖z - w‖ := by
+lemma abs_lineCoordinate_sub_le {a b : ℂ} (hab : a ≠ b) (z w : ℂ) :
+    |lineCoordinate a b z - lineCoordinate a b w| ≤ ‖z - w‖ := by
   have hD : 0 < ‖b - a‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hab.symm)
-  have hrew : q13 a b z - q13 a b w =
+  have hrew : lineCoordinate a b z - lineCoordinate a b w =
       (((z - w) * (starRingEnd ℂ) (b - a)).re) / ‖b - a‖ := by
-    unfold q13
+    unfold lineCoordinate
     rw [← sub_div]
     congr 1
     rw [← Complex.sub_re]
@@ -1757,35 +1757,35 @@ lemma q103 {a b : ℂ} (hab : a ≠ b) (z w : ℂ) :
       rw [norm_mul, Complex.norm_conj]
     _ = ‖z - w‖ := by field_simp
 
-lemma q116 (n : ℕ) :
+lemma sum_card_Ioi_fin (n : ℕ) :
     ∑ i : Fin n, (Finset.Ioi i).card = Nat.choose n 2 := by
   simp_rw [Fin.card_Ioi]
   rw [Fin.sum_univ_eq_sum_range]
   rw [Finset.sum_range_reflect (fun i ↦ i) n, Finset.sum_range_id,
     Nat.choose_two_right]
 
-lemma q113 {M : Type*} [CommMonoid M] (n : ℕ) (c : M) :
+lemma prod_prod_Ioi_const {M : Type*} [CommMonoid M] (n : ℕ) (c : M) :
     (∏ i : Fin n, ∏ _j ∈ Finset.Ioi i, c) = c ^ Nat.choose n 2 := by
   simp_rw [Finset.prod_const]
-  rw [Finset.prod_pow_eq_pow_sum, q116]
+  rw [Finset.prod_pow_eq_pow_sum, sum_card_Ioi_fin]
 
-lemma q57 {K : Set ℂ}
+lemma exists_connected_configuration_lower_bound {K : Set ℂ}
     (hK : IsConnected K) {a b : ℂ} (ha : a ∈ K) (hb : b ∈ K) (hab : a ≠ b)
     (n : ℕ) (hn : 2 ≤ n) :
     ∃ z : Fin n → ℂ, (∀ i, z i ∈ K) ∧
-      (‖b - a‖ / 4) ^ Nat.choose n 2 ≤ q0 z := by
+      (‖b - a‖ / 4) ^ Nat.choose n 2 ≤ mutualDistanceProduct z := by
   let D : ℝ := ‖b - a‖
   have hD : 0 < D := norm_pos_iff.mpr (sub_ne_zero.mpr hab.symm)
-  obtain ⟨x, hxI, hxV⟩ := q75 n hn
+  obtain ⟨x, hxI, hxV⟩ := exists_interval_fekete_configuration n hn
   let t : Fin n → ℝ := fun i ↦ D / 2 * (x i + 1)
   have htI (i : Fin n) : t i ∈ Icc (0 : ℝ) D := by
     rcases hxI i with ⟨hxi0, hxi1⟩
     constructor <;> dsimp [t] <;> nlinarith
-  have hIV : Icc (0 : ℝ) D ⊆ q13 a b '' K := by
+  have hIV : Icc (0 : ℝ) D ⊆ lineCoordinate a b '' K := by
     have h := hK.isPreconnected.intermediate_value ha hb
-      (q101 a b).continuousOn
-    simpa [q108, q102 hab, D] using h
-  have hex (i : Fin n) : ∃ w ∈ K, q13 a b w = t i := by
+      (continuous_lineCoordinate a b).continuousOn
+    simpa [lineCoordinate_self_left, lineCoordinate_self_right hab, D] using h
+  have hex (i : Fin n) : ∃ w ∈ K, lineCoordinate a b w = t i := by
     simpa only [mem_image] using hIV (htI i)
   choose z hzK hzcoord using hex
   refine ⟨z, hzK, ?_⟩
@@ -1801,19 +1801,19 @@ lemma q57 {K : Set ℂ}
         congr 1
         simp [t]
         ring
-      _ = |q13 a b (z i) - q13 a b (z j)| := by
+      _ = |lineCoordinate a b (z i) - lineCoordinate a b (z j)| := by
         rw [hzcoord i, hzcoord j]
-      _ ≤ ‖z i - z j‖ := q103 hab _ _
+      _ ≤ ‖z i - z j‖ := abs_lineCoordinate_sub_le hab _ _
   have hscale :
       (D / 2) ^ Nat.choose n 2 *
-          q0 (fun i ↦ (x i : ℂ)) ≤ q0 z := by
+          mutualDistanceProduct (fun i ↦ (x i : ℂ)) ≤ mutualDistanceProduct z := by
     calc
       (D / 2) ^ Nat.choose n 2 *
-          q0 (fun i ↦ (x i : ℂ)) =
+          mutualDistanceProduct (fun i ↦ (x i : ℂ)) =
           (∏ i : Fin n, ∏ _j ∈ Finset.Ioi i, D / 2) *
             (∏ i : Fin n, ∏ j ∈ Finset.Ioi i,
               ‖(x i : ℂ) - (x j : ℂ)‖) := by
-        rw [q113]
+        rw [prod_prod_Ioi_const]
         rfl
       _ = ∏ i : Fin n, ∏ j ∈ Finset.Ioi i,
           ((D / 2) * ‖(x i : ℂ) - (x j : ℂ)‖) := by
@@ -1836,11 +1836,11 @@ lemma q57 {K : Set ℂ}
             positivity
           · intro j hj
             exact hpair i j
-      _ = q0 z := rfl
+      _ = mutualDistanceProduct z := rfl
   have hbase :
       (D / 2) ^ Nat.choose n 2 *
           (((2 : ℝ) ^ Nat.choose (n - 1) 2)⁻¹) ≤
-        q0 z :=
+        mutualDistanceProduct z :=
     (mul_le_mul_of_nonneg_left hxV (by positivity)).trans hscale
   have hpow :
       (D / 4) ^ Nat.choose n 2 ≤
@@ -1864,57 +1864,57 @@ lemma q57 {K : Set ℂ}
       _ ≤ _ := mul_le_mul_of_nonneg_left hinv (by positivity)
   exact hpow.trans hbase
 
-lemma q87 {K : Set ℂ} (hK : IsCompact K)
+lemma quarter_dist_le_feketeDiameter {K : Set ℂ} (hK : IsCompact K)
     (hconn : IsConnected K) {a b : ℂ} (ha : a ∈ K) (hb : b ∈ K) (hab : a ≠ b)
     {n : ℕ} (hn : 2 ≤ n) :
-    ‖b - a‖ / 4 ≤ q7 K n := by
+    ‖b - a‖ / 4 ≤ feketeDiameter K n := by
   obtain ⟨z, hzK, hzV⟩ :=
-    q57 hconn ha hb hab n hn
+    exists_connected_configuration_lower_bound hconn ha hb hab n hn
   have hC : Nat.choose n 2 ≠ 0 := Nat.choose_ne_zero hn
   have hq : 0 ≤ ‖b - a‖ / 4 := by positivity
-  have hvalue : ‖b - a‖ / 4 ≤ q10 z := by
-    rw [q10, if_pos hn]
+  have hvalue : ‖b - a‖ / 4 ≤ feketeValue z := by
+    rw [feketeValue, if_pos hn]
     calc
       ‖b - a‖ / 4 =
           Real.rpow ((‖b - a‖ / 4) ^ Nat.choose n 2)
             ((Nat.choose n 2 : ℝ)⁻¹) := by
         symm
         exact Real.pow_rpow_inv_natCast hq hC
-      _ ≤ Real.rpow (q0 z)
+      _ ≤ Real.rpow (mutualDistanceProduct z)
           ((Nat.choose n 2 : ℝ)⁻¹) := by
         apply Real.rpow_le_rpow (pow_nonneg hq _) hzV
         positivity
-  exact hvalue.trans (q22 hK.isBounded z hzK)
+  exact hvalue.trans (feketeValue_le_feketeDiameter hK.isBounded z hzK)
 
 /-- Pólya's sharp continuum inequality in the exact Fekete-limit language
 used in the statement: every chord has length at most four times capacity. -/
-theorem q76 {K : Set ℂ} (hK : IsCompact K)
-    (hconn : IsConnected K) {d : ℝ} (hd : q8 K d)
+theorem dist_le_four_mul_transfiniteDiameter {K : Set ℂ} (hK : IsCompact K)
+    (hconn : IsConnected K) {d : ℝ} (hd : HasTransfiniteDiameter K d)
     {a b : ℂ} (ha : a ∈ K) (hb : b ∈ K) :
     ‖b - a‖ ≤ 4 * d := by
-  have hevent0 : ∀ᶠ n : ℕ in atTop, 0 ≤ q7 K n := by
+  have hevent0 : ∀ᶠ n : ℕ in atTop, 0 ≤ feketeDiameter K n := by
     filter_upwards with n
     let z : Fin n → ℂ := fun _ ↦ a
-    have hzvalue : 0 ≤ q10 z := by
-      unfold q10
+    have hzvalue : 0 ≤ feketeValue z := by
+      unfold feketeValue
       split
-      · exact Real.rpow_nonneg (q11 z) _
+      · exact Real.rpow_nonneg (mutualDistanceProduct_nonneg z) _
       · exact le_rfl
     exact hzvalue.trans
-      (q22 hK.isBounded z (fun _ ↦ ha))
+      (feketeValue_le_feketeDiameter hK.isBounded z (fun _ ↦ ha))
   have hd0 : 0 ≤ d := ge_of_tendsto hd.2 hevent0
   by_cases hab : a = b
   · simp [hab, hd0]
-  have hevent : ∀ᶠ n : ℕ in atTop, ‖b - a‖ / 4 ≤ q7 K n := by
+  have hevent : ∀ᶠ n : ℕ in atTop, ‖b - a‖ / 4 ≤ feketeDiameter K n := by
     filter_upwards [eventually_ge_atTop 2] with n hn
-    exact q87 hK hconn ha hb hab hn
+    exact quarter_dist_le_feketeDiameter hK hconn ha hb hab hn
   have hquarter : ‖b - a‖ / 4 ≤ d := ge_of_tendsto hd.2 hevent
   linarith
 
-lemma q40
+lemma segment_subset_unitLemniscate_of_pairwise_norm_le_one
     {n : ℕ} (z : Fin n → ℂ)
     (hp : ∀ i j, ‖z i - z j‖ ≤ 1) (i₀ i : Fin n) :
-    segment ℝ (z i₀) (z i) ⊆ q4 (q1 z) := by
+    segment ℝ (z i₀) (z i) ⊆ unitLemniscate (rootPolynomial z) := by
   intro w hw
   rw [segment_eq_image] at hw
   obtain ⟨t, ht, rfl⟩ := hw
@@ -1936,8 +1936,8 @@ lemma q40
         add_le_add (mul_le_mul_of_nonneg_left (hp i₀ k) ht1)
           (mul_le_mul_of_nonneg_left (hp i k) ht0)
       _ = 1 := by ring
-  change ‖(q1 z).eval ((1 - t) • z i₀ + t • z i)‖ < 1
-  rw [q28, Complex.norm_prod]
+  change ‖(rootPolynomial z).eval ((1 - t) • z i₀ + t • z i)‖ < 1
+  rw [eval_rootPolynomial, Complex.norm_prod]
   obtain ⟨k, hku, hklt⟩ : ∃ k ∈ (Finset.univ : Finset (Fin n)),
       ‖(1 - t) • z i₀ + t • z i - z k‖ < 1 := by
     by_cases htlt : t < 1
@@ -1973,9 +1973,9 @@ lemma q40
     _ < 1 * 1 := mul_lt_mul_of_pos_left hklt zero_lt_one
     _ = 1 := one_mul 1
 
-theorem q53 {n : ℕ} (hn : 0 < n)
+theorem componentCount_eq_one_of_pairwise_norm_le_one {n : ℕ} (hn : 0 < n)
     (z : Fin n → ℂ) (hp : ∀ i j, ‖z i - z j‖ ≤ 1) :
-    q17 (q1 z) = 1 := by
+    componentCount (rootPolynomial z) = 1 := by
   let i₀ : Fin n := ⟨0, hn⟩
   let hnonempty : Nonempty (Fin n) := ⟨i₀⟩
   let B : Set ℂ := ⋃ i : Fin n, segment ℝ (z i₀) (z i)
@@ -1988,64 +1988,64 @@ theorem q53 {n : ℕ} (hn : 0 < n)
     · intro i j
       apply Relation.ReflTransGen.single
       exact ⟨z i₀, left_mem_segment ℝ _ _, left_mem_segment ℝ _ _⟩
-  have hBsub : B ⊆ q4 (q1 z) := by
+  have hBsub : B ⊆ unitLemniscate (rootPolynomial z) := by
     intro w hw
     simp only [B, mem_iUnion] at hw
     obtain ⟨i, hi⟩ := hw
-    exact q40 z hp i₀ i hi
+    exact segment_subset_unitLemniscate_of_pairwise_norm_le_one z hp i₀ i hi
   have hroots : ∀ i ∈ (Finset.univ : Finset (Fin n)), z i ∈ B := by
     intro i hi
     exact mem_iUnion.mpr ⟨i, right_mem_segment ℝ _ _⟩
-  have hupper := q35 hn z Finset.univ
+  have hupper := componentCount_le_sub_card_add_one hn z Finset.univ
     Finset.univ_nonempty hBconn hBsub hroots
-  have hfinite : Finite (ConnectedComponents (q4 (q1 z))) :=
-    Finite.of_surjective (q18 z) (q36 hn z)
-  have hnonempty : Nonempty (ConnectedComponents (q4 (q1 z))) :=
-    ⟨q18 z i₀⟩
-  have hpos : 0 < q17 (q1 z) := by
+  have hfinite : Finite (ConnectedComponents (unitLemniscate (rootPolynomial z))) :=
+    Finite.of_surjective (indexedRootComponent z) (indexedRootComponent_surjective hn z)
+  have hnonempty : Nonempty (ConnectedComponents (unitLemniscate (rootPolynomial z))) :=
+    ⟨indexedRootComponent z i₀⟩
+  have hpos : 0 < componentCount (rootPolynomial z) := by
     exact Nat.card_pos
   simp only [Finset.card_univ, Fintype.card_fin, Nat.sub_self, zero_add] at hupper
   omega
 
-theorem q33
+theorem componentCount_eq_one_of_connected_transfiniteDiameter_le_quarter
     {K : Set ℂ} (hK : IsCompact K) (hconn : IsConnected K)
-    {d : ℝ} (hd : q8 K d) (hdq : d ≤ 1 / 4)
+    {d : ℝ} (hd : HasTransfiniteDiameter K d) (hdq : d ≤ 1 / 4)
     {n : ℕ} (hn : 0 < n) (z : Fin n → ℂ) (hzK : ∀ i, z i ∈ K) :
-    q17 (q1 z) = 1 := by
-  apply q53 hn z
+    componentCount (rootPolynomial z) = 1 := by
+  apply componentCount_eq_one_of_pairwise_norm_le_one hn z
   intro i j
   calc
     ‖z i - z j‖ ≤ 4 * d :=
-      q76 hK hconn hd (hzK j) (hzK i)
+      dist_le_four_mul_transfiniteDiameter hK hconn hd (hzK j) (hzK i)
     _ ≤ 1 := by norm_num at hdq ⊢; linarith
 
 /-- Complete formal resolution of Erdős Problem 1042. -/
 theorem erdos_1042 : ((∃ K : Set ℂ,
     IsClosed K ∧
-    E1042P.q8 K 1 ∧
+    E1042P.HasTransfiniteDiameter K 1 ∧
     (¬ ∃ a : ℂ, K ⊆ Metric.closedBall a 1) ∧
-    E1042P.q32 K) ∧
+    E1042P.HasInfinitelyManyMaximalLemniscates K) ∧
 (∀ K : Set ℂ, IsClosed K →
-    ∀ d : ℝ, E1042P.q8 K d → 0 < d → d < 1 →
-      E1042P.q60 K) ∧
+    ∀ d : ℝ, E1042P.HasTransfiniteDiameter K d → 0 < d → d < 1 →
+      E1042P.HasUniformComponentGap K) ∧
 (∀ K : Set ℂ, IsClosed K → IsConnected K →
-    ∀ d : ℝ, E1042P.q8 K d → d ≤ 1 / 4 →
+    ∀ d : ℝ, E1042P.HasTransfiniteDiameter K d → d ≤ 1 / 4 →
       ∀ n : ℕ, 0 < n → ∀ z : Fin n → ℂ, (∀ i, z i ∈ K) →
-        E1042P.q17 (E1042P.q1 z) = 1)) := by
+        E1042P.componentCount (E1042P.rootPolynomial z) = 1)) := by
   refine ⟨?_, ?_, ?_⟩
-  · exact ⟨q12, q110,
-      q71,
-      q49,
-      q44⟩
+  · exact ⟨capacityOneSet, capacityOneSet_isClosed,
+      capacityOneSet_hasTransfiniteDiameter,
+      capacityOneSet_not_contained_in_unit_closedBall,
+      capacityOneSet_hasInfinitelyManyMaximalLemniscates⟩
   · intro K hK d hd hd0 hd1
     have hcompact : IsCompact K :=
       isCompact_iff_isClosed_bounded.mpr ⟨hK, hd.1⟩
-    exact q42
+    exact hasUniformComponentGap_of_transfiniteDiameter_lt_one
       hcompact hd hd0 hd1
   · intro K hK hconn d hd hdq n hn z hzK
     have hcompact : IsCompact K :=
       isCompact_iff_isClosed_bounded.mpr ⟨hK, hd.1⟩
-    exact q33
+    exact componentCount_eq_one_of_connected_transfiniteDiameter_le_quarter
       hcompact hconn hd hdq hn z hzK
 
 
@@ -2056,65 +2056,65 @@ namespace OMA1042Bridge
 open Filter Polynomial Erdos1047
 open scoped ENNReal Topology
 
-theorem q121 {n : ℕ} (hn : 2 ≤ n) (z : Fin n → ℂ) :
+theorem term_eq {n : ℕ} (hn : 2 ≤ n) (z : Fin n → ℂ) :
     (∏ i : Fin n, ∏ j ∈ Finset.Ioi i, edist (z i) (z j)) ^ (1 / ((n.choose 2 : ℕ) : ℝ)) =
-      ENNReal.ofReal (E1042P.q10 z) := by
+      ENNReal.ofReal (E1042P.feketeValue z) := by
   have hp : ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, edist (z i) (z j) =
-      ENNReal.ofReal (E1042P.q0 z) := by
-    unfold E1042P.q0
+      ENNReal.ofReal (E1042P.mutualDistanceProduct z) := by
+    unfold E1042P.mutualDistanceProduct
     rw [ENNReal.ofReal_prod_of_nonneg (fun i _ => by positivity)]
     refine Finset.prod_congr rfl (fun i _ => ?_)
     rw [ENNReal.ofReal_prod_of_nonneg (fun j _ => norm_nonneg _)]
     refine Finset.prod_congr rfl (fun j _ => ?_)
     rw [edist_dist, dist_eq_norm]
-  rw [hp, E1042P.q10, if_pos hn,
-    ENNReal.ofReal_rpow_of_nonneg (E1042P.q11 z) (by positivity),
+  rw [hp, E1042P.feketeValue, if_pos hn,
+    ENNReal.ofReal_rpow_of_nonneg (E1042P.mutualDistanceProduct_nonneg z) (by positivity),
     one_div]
   rfl
 
-theorem q119 {K : Set ℂ} (hK : Bornology.IsBounded K) (hne : K.Nonempty)
+theorem nthDiameter_eq {K : Set ℂ} (hK : Bornology.IsBounded K) (hne : K.Nonempty)
     {n : ℕ} (hn : 2 ≤ n) :
-    Erdos1042.nthDiameter K n = ENNReal.ofReal (E1042P.q7 K n) := by
+    Erdos1042.nthDiameter K n = ENNReal.ofReal (E1042P.feketeDiameter K n) := by
   unfold Erdos1042.nthDiameter
-  simp_rw [q121 hn]
+  simp_rw [term_eq hn]
   apply le_antisymm
   · apply iSup₂_le
     intro z hz
-    exact ENNReal.ofReal_le_ofReal (E1042P.q22 hK z hz)
-  · set M := ⨆ z : Fin n → ℂ, ⨆ _ : ∀ i, z i ∈ K, ENNReal.ofReal (E1042P.q10 z)
+    exact ENNReal.ofReal_le_ofReal (E1042P.feketeValue_le_feketeDiameter hK z hz)
+  · set M := ⨆ z : Fin n → ℂ, ⨆ _ : ∀ i, z i ∈ K, ENNReal.ofReal (E1042P.feketeValue z)
     by_cases hM : M = ⊤
     · rw [hM]
       exact le_top
-    have hle : ∀ z : Fin n → ℂ, (∀ i, z i ∈ K) → E1042P.q10 z ≤ M.toReal := by
+    have hle : ∀ z : Fin n → ℂ, (∀ i, z i ∈ K) → E1042P.feketeValue z ≤ M.toReal := by
       intro z hz
-      have h1 : ENNReal.ofReal (E1042P.q10 z) ≤ M :=
-        le_iSup₂ (f := fun z (_ : ∀ i, z i ∈ K) => ENNReal.ofReal (E1042P.q10 z)) z hz
+      have h1 : ENNReal.ofReal (E1042P.feketeValue z) ≤ M :=
+        le_iSup₂ (f := fun z (_ : ∀ i, z i ∈ K) => ENNReal.ofReal (E1042P.feketeValue z)) z hz
       exact (ENNReal.ofReal_le_iff_le_toReal hM).1 h1
     obtain ⟨a, ha⟩ := hne
-    have hS : E1042P.q7 K n ≤ M.toReal := by
-      unfold E1042P.q7
+    have hS : E1042P.feketeDiameter K n ≤ M.toReal := by
+      unfold E1042P.feketeDiameter
       refine csSup_le ?_ ?_
-      · exact ⟨E1042P.q10 (fun _ : Fin n => a), fun _ => a, fun _ => ha, rfl⟩
+      · exact ⟨E1042P.feketeValue (fun _ : Fin n => a), fun _ => a, fun _ => ha, rfl⟩
       · rintro r ⟨z, hz, rfl⟩
         exact hle z hz
-    calc ENNReal.ofReal (E1042P.q7 K n) ≤ ENNReal.ofReal M.toReal :=
+    calc ENNReal.ofReal (E1042P.feketeDiameter K n) ≤ ENNReal.ofReal M.toReal :=
           ENNReal.ofReal_le_ofReal hS
       _ = M := ENNReal.ofReal_toReal hM
 
-theorem q114 {K : Set ℂ} (hK : E1042P.q8 K 1)
+theorem transfinite_eq_one {K : Set ℂ} (hK : E1042P.HasTransfiniteDiameter K 1)
     (hne : K.Nonempty) : Erdos1042.transfiniteDiameter K = 1 := by
   unfold Erdos1042.transfiniteDiameter
   have hev : (fun n => Erdos1042.nthDiameter K n) =ᶠ[atTop]
-      (fun n => ENNReal.ofReal (E1042P.q7 K n)) := by
+      (fun n => ENNReal.ofReal (E1042P.feketeDiameter K n)) := by
     filter_upwards [eventually_ge_atTop 2] with n hn
-    exact q119 hK.1 hne hn
+    exact nthDiameter_eq hK.1 hne hn
   rw [Filter.limsup_congr hev]
-  have ht : Tendsto (fun n => ENNReal.ofReal (E1042P.q7 K n)) atTop (𝓝 1) := by
+  have ht : Tendsto (fun n => ENNReal.ofReal (E1042P.feketeDiameter K n)) atTop (𝓝 1) := by
     have := ENNReal.tendsto_ofReal hK.2
     rwa [ENNReal.ofReal_one] at this
   exact ht.limsup_eq
 
-theorem q120 (s : Set ℂ) :
+theorem components_eq (s : Set ℂ) :
     Nat.card (ConnectedComponents s) = (componentsIn s).ncard := by
   rw [← Nat.card_coe_set_eq]
   let g : s → componentsIn s := fun x => ⟨connectedComponentIn s x, x, x.2, rfl⟩
@@ -2141,16 +2141,16 @@ theorem q120 (s : Set ℂ) :
   · rintro ⟨t, z, hz, rfl⟩
     exact ⟨Quotient.mk _ ⟨z, hz⟩, rfl⟩
 
-theorem q115 {K : Set ℂ} {n : ℕ} (z : Fin n → ℂ) (hz : ∀ i, z i ∈ K) :
-    Erdos1042.MonicWithRootsIn K n (E1042P.q1 z) := by
-  have hmon := E1042P.q73 z
+theorem rootPolynomial_mem {K : Set ℂ} {n : ℕ} (z : Fin n → ℂ) (hz : ∀ i, z i ∈ K) :
+    Erdos1042.MonicWithRootsIn K n (E1042P.rootPolynomial z) := by
+  have hmon := E1042P.rootPolynomial_monic z
   refine ⟨hmon, ?_, ?_⟩
-  · unfold E1042P.q1
+  · unfold E1042P.rootPolynomial
     rw [Polynomial.natDegree_prod_of_monic _ _ (fun i _ => monic_X_sub_C (z i))]
     simp
   · intro w hw
     rw [Polynomial.mem_roots hmon.ne_zero, Polynomial.IsRoot.def] at hw
-    unfold E1042P.q1 at hw
+    unfold E1042P.rootPolynomial at hw
     rw [Polynomial.eval_prod, Finset.prod_eq_zero_iff] at hw
     obtain ⟨i, _, hi⟩ := hw
     simp only [eval_sub, eval_X, eval_C, sub_eq_zero] at hi
@@ -2162,15 +2162,15 @@ theorem bridge : type_of% @Erdos1042.erdos_1042.parts.i := by
   have hne : K.Nonempty := by
     obtain ⟨n, _, _, z, hz, _⟩ := hKmany 1
     exact ⟨z ⟨0, by omega⟩, hz _⟩
-  refine ⟨K, hKc, q114 hKd hne, ?_, ?_⟩
+  refine ⟨K, hKc, transfinite_eq_one hKd hne, ?_, ?_⟩
   · intro c hc
     exact hKball ⟨c, hc⟩
   · rw [Filter.frequently_atTop]
     intro N
     obtain ⟨n, hn, _, z, hz, hcount⟩ := hKmany N
-    refine ⟨n, hn, E1042P.q1 z, q115 z hz, ?_⟩
+    refine ⟨n, hn, E1042P.rootPolynomial z, rootPolynomial_mem z hz, ?_⟩
     unfold Erdos1042.numComponents
-    rw [← q120]
+    rw [← components_eq]
     exact hcount
 
 end OMA1042Bridge

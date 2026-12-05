@@ -634,6 +634,24 @@ open Finset
 open scoped BigOperators
 namespace SquareDifference
 open scoped Classical
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
+namespace SquareDifference
+open scoped Classical
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
+namespace SquareDifference
+open scoped Classical
 noncomputable def zaW (p:ℕ) (S:Finset (Fin zc)):ℝ :=
  (p:ℝ)^(-(S.card:ℝ)/16)
 lemma zdh (p:ℕ) (S:Finset (Fin zc)) :
@@ -865,6 +883,21 @@ section
 open Finset
 open scoped BigOperators
 namespace SquareDifference
+open scoped Classical
+end SquareDifference
+namespace SquareDifference
+open Finset
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
+namespace SquareDifference
+open Finset
+end SquareDifference
+namespace SquareDifference
 open Finset
 lemma zdW {Ω:Type} (L:(Ω → ℝ) →ₗ[ℝ] ℝ)
    (hL : ∀F,(∀z,0≤F z) → 0≤L F) {f g:Ω → ℝ} (hfg : ∀z,f z≤g z) :
@@ -873,6 +906,27 @@ lemma zdW {Ω:Type} (L:(Ω → ℝ) →ₗ[ℝ] ℝ)
  rw [map_sub] at h
  exact sub_nonneg.mp h
 end SquareDifference
+namespace SquareDifference
+open Finset
+end SquareDifference
+namespace SquareDifference
+open Finset
+end SquareDifference
+namespace SquareDifference
+open Finset
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
+namespace LiftAnalysis
+open Finset
+open scoped BigOperators InnerProductSpace ComplexConjugate
+namespace SquareDifference
+end SquareDifference
+end LiftAnalysis
 end
 end OAI
 namespace OAI
@@ -1198,6 +1252,8 @@ namespace LiftAnalysis
 open Finset
 open scoped BigOperators InnerProductSpace ComplexConjugate
 namespace SquareDifference
+end SquareDifference
+namespace SquareDifference
 open Finset
 section Fiber
 variable {J:Type} [instFintypeJ:Fintype J] [instDecidableEqJ:DecidableEq J]
@@ -1211,6 +1267,12 @@ section FrozenAnalysis
 variable {J:Type} [instFintypeJ:Fintype J] [DecidableEq J]
  {X:J → Type} [instFintypeXj : ∀j,Fintype (X j)] [instNonemptyXj : ∀j,Nonempty (X j)] [instDecidableEqXj : ∀j,DecidableEq (X j)]
 end FrozenAnalysis
+end SquareDifference
+namespace SquareDifference
+open Finset
+end SquareDifference
+namespace SquareDifference
+open Finset
 end SquareDifference
 namespace LiftAnalysis
 namespace SquareDifference
@@ -1260,12 +1322,46 @@ end LiftProjection
 end SquareDifference
 namespace SquareDifference
 open Finset
+section LowFiber
+variable {J:Type} [Fintype J] [DecidableEq J] (p:J → ℕ) [∀j,NeZero (p j)]
+end LowFiber
+end SquareDifference
+namespace SquareDifference
+open Finset
+end SquareDifference
+namespace SquareDifference
+open Finset
 instance zAI:Nontrivial za := by
  refine ⟨⟨zf 0,zf 1,?_⟩⟩
  intro h
  apply zfR
  have he := congrFun h (⟨0,by decide⟩ : Fin zc)
  simpa only [zf,pow_zero,pow_one] using he.symm
+section ActualTails
+variable {J:Type} [Fintype J] [DecidableEq J] (p:J → ℕ) [∀j,Fact (p j).Prime]
+end ActualTails
+end SquareDifference
+namespace SquareDifference
+open Finset
+section ActualTransfer
+variable {J:Type} [Fintype J] [DecidableEq J] (p:J → ℕ) [∀j,Fact (p j).Prime]
+end ActualTransfer
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped ComplexConjugate BigOperators
+namespace SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped ComplexConjugate BigOperators
+namespace SquareDifference
 end SquareDifference
 end
 end OAI
@@ -1372,6 +1468,22 @@ section
 open Finset
 open scoped ComplexConjugate BigOperators
 namespace SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped ComplexConjugate BigOperators
+namespace SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped ComplexConjugate BigOperators
+namespace SquareDifference
 open scoped Classical
 section ActualKernelCoefficient
 variable {I:Type} [Fintype I] [DecidableEq I]
@@ -1389,12 +1501,18 @@ variable {I:Type} [Fintype I] [DecidableEq I]
  (p:I → ℕ) [∀i,Fact (p i).Prime] (R:Finset I) (c : ∀i,ZMod (p i))
 end ActualKernelTerms
 end SquareDifference
+namespace SquareDifference
+open Finset
+end SquareDifference
 end
 end OAI
 namespace OAI
 section
 open Finset
 open scoped ComplexConjugate BigOperators
+namespace SquareDifference
+open Finset
+end SquareDifference
 namespace SquareDifference
 open Finset
 section GridModel
@@ -1414,6 +1532,8 @@ end SmallCoordinates
 end SquareDifference
 open Filter
 open scoped Topology
+namespace SquareDifference
+end SquareDifference
 namespace SquareDifference
 open Finset
 section UniformFinal
@@ -1435,6 +1555,29 @@ open scoped Topology
 open Finset Complex
 open scoped BigOperators ComplexConjugate
 namespace SquareDifference
+section CyclicFourier
+variable {q:ℕ} [NeZero q]
+end CyclicFourier
+end SquareDifference
+namespace SquareDifference
+open Finset
+section SequenceKernel
+variable {q:ℕ} [instNeZeroq:NeZero q]
+end SequenceKernel
+end SquareDifference
+namespace SquareDifference
+open Finset
+section OrderedModel
+variable {q:ℕ} [NeZero q]
+end OrderedModel
+end SquareDifference
+namespace SquareDifference
+open Finset
+section KernelTransforms
+variable {q:ℕ} [NeZero q]
+end KernelTransforms
+end SquareDifference
+namespace SquareDifference
 open Finset
 section ActualBilinear
 variable {I:Type} [Fintype I] [DecidableEq I]
@@ -1444,6 +1587,9 @@ end ActualBilinear
 end SquareDifference
 namespace SquareDifference
 open Finset
+section DualCoordinates
+variable {q:ℕ} [NeZero q]
+end DualCoordinates
 section ProductDual
 variable {I:Type} [Fintype I] [DecidableEq I]
  (m:I → ℕ) [∀i,NeZero (m i)] (hcop:Pairwise fun i j => (m i).Coprime (m j))
@@ -1480,6 +1626,8 @@ variable {J:Type} [Fintype J] [DecidableEq J]
  (p:J → ℕ) [∀j,NeZero (p j)]
 end PairFourier
 end SquareDifference
+namespace SquareDifference
+end SquareDifference
 end LiftAnalysis
 end
 end OAI
@@ -1494,6 +1642,24 @@ open scoped BigOperators ComplexConjugate
 namespace LiftAnalysis
 open Finset
 open scoped BigOperators InnerProductSpace ComplexConjugate
+namespace SquareDifference
+end SquareDifference
+end LiftAnalysis
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped ComplexConjugate BigOperators
+open Filter
+open scoped Topology
+open Finset Complex
+open scoped BigOperators ComplexConjugate
+namespace LiftAnalysis
+open Finset
+open scoped BigOperators InnerProductSpace ComplexConjugate
+namespace SquareDifference
+end SquareDifference
 namespace SquareDifference
 open scoped ComplexConjugate
 section PairTail
@@ -1692,6 +1858,27 @@ namespace OAI
 section
 open Finset
 open scoped BigOperators
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators ComplexConjugate
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
+section Interval
+variable {J:Type} [instFintypeJ:Fintype J] [DecidableEq J] (p:J → ℕ) [instNeZeropj : ∀j,NeZero (p j)]
+end Interval
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
 namespace LiftAnalysis
 namespace SquareDifference
 open Finset
@@ -1702,6 +1889,24 @@ include hinj
 end SupportCounting
 end SquareDifference
 end LiftAnalysis
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
+section Counting
+variable {J:Type} [Fintype J] [DecidableEq J] (p:J → ℕ) [∀j,Fact (p j).Prime]
+end Counting
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators ComplexConjugate
+namespace SquareDifference.PairBridge
+open LiftAnalysis.SquareDifference
+section Outside
+variable {J:Type} [instFintypeJ:Fintype J] [DecidableEq J] (p:J → ℕ) [instNeZeropj : ∀j,NeZero (p j)] (B:Finset J)
+end Outside
+end SquareDifference.PairBridge
 end
 end OAI
 namespace OAI
@@ -1770,6 +1975,15 @@ open Finset
 open scoped BigOperators
 namespace SquareDifference
 open LiftAnalysis.SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
 def zao {V:Type} (u v:V) := {w:V // w≠u ∧ w≠v}
 instance {V:Type} [Fintype V] [DecidableEq V] (u v:V):Fintype (zao u v) := inferInstanceAs (Fintype {w:V // w≠u ∧ w≠v})
 instance {V:Type} [DecidableEq V] (u v:V):DecidableEq (zao u v) := inferInstanceAs (DecidableEq {w:V // w≠u ∧ w≠v})
@@ -1777,6 +1991,18 @@ section PieceBound
 variable {J V:Type} [Fintype J] [DecidableEq J] [Fintype V] [DecidableEq V]
  (p:J → ℕ) [∀j,Fact (p j).Prime]
 end PieceBound
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
+section Truncate
+variable {J:Type} [Fintype J] [DecidableEq J] (p:J → ℕ) [instFactNatPrimepj : ∀j,Fact (p j).Prime]
+end Truncate
 end SquareDifference
 end
 end OAI
@@ -1853,6 +2079,30 @@ end OAI
 namespace OAI
 section
 open Finset
+open scoped BigOperators ComplexConjugate
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
+section Selected
+variable {J:Type} [Fintype J] [DecidableEq J] (p:J → ℕ) [instNeZeropj : ∀j,NeZero (p j)]
+end Selected
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators ComplexConjugate
+namespace SquareDifference
+open LiftAnalysis.SquareDifference PairBridge
+section Coefficient
+variable {J:Type} [Fintype J] [instDecidableEqJ:DecidableEq J] (p:J → ℕ) [instNeZeropj : ∀j,NeZero (p j)]
+end Coefficient
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
 open scoped BigOperators
 namespace SquareDifference
 open LiftAnalysis.SquareDifference
@@ -1893,6 +2143,9 @@ section LowPair
 variable {S J:Type} [Fintype S] [DecidableEq S] [Fintype J] [DecidableEq J]
  (ps:S → ℕ) (p:J → ℕ) [∀i,Fact (ps i).Prime] [∀j,Fact (p j).Prime]
 end LowPair
+section PairTail
+variable {J:Type} [Fintype J] [DecidableEq J] (p:J → ℕ) [∀j,Fact (p j).Prime]
+end PairTail
 end SquareDifference
 end
 end OAI
@@ -1919,6 +2172,28 @@ section GenericLow
 variable {J V:Type} [Fintype J] [DecidableEq J] [Fintype V] [DecidableEq V]
  (p:J → ℕ) [∀j,Fact (p j).Prime]
 end GenericLow
+section Retained
+variable {J:Type} [Fintype J] [DecidableEq J] (p:J → ℕ) [instFactNatPrimepj : ∀j,Fact (p j).Prime]
+end Retained
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
+namespace SquareDifference
+end SquareDifference
+namespace SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
 end SquareDifference
 end
 end OAI
@@ -1937,6 +2212,15 @@ end
 end OAI
 namespace OAI
 section
+open Finset
+open scoped BigOperators
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
 open Finset Filter
 open scoped Topology
 namespace SquareDifference
@@ -1949,6 +2233,39 @@ lemma zek (N:ℕ) (hN:1≤N) (a:ℝ) (ha:a≤1):zw N a≤N := by
  have hh := (zcv N a).trans (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hN) ha)
  rw [Real.rpow_one] at hh
  exact_mod_cast hh
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset Filter
+open scoped Topology
+namespace SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset Filter
+open scoped Topology
+namespace SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset Filter
+open scoped Topology
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset Filter
+open scoped Topology
+namespace SquareDifference
 end SquareDifference
 end
 end OAI
@@ -1981,12 +2298,110 @@ end OAI
 namespace OAI
 section
 open Finset Filter
+open scoped Topology
+namespace SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset Filter
+open scoped BigOperators Topology
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
+namespace SquareDifference
+section Mixed
+variable {J:Type} [instFintypeJ:Fintype J] [instDecidableEqJ:DecidableEq J] (p:J → ℕ) [∀j,Fact (p j).Prime]
+end Mixed
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset Filter
 open scoped BigOperators Topology
 namespace SquareDifference
 open LiftAnalysis.SquareDifference
 lemma zln {X:Type} (L:(X → ℝ) →ₗ[ℝ] ℝ) (c:ℝ):L (fun _ => c)=c*L (fun _ => 1) := by
  rw [show (fun _:X => c)=c • (fun _:X => (1:ℝ)) by ext; simp]
  exact L.map_smul c (fun _ => (1:ℝ))
+section Mixed
+variable {J:Type} [Fintype J] [DecidableEq J] (p:J → ℕ) [∀j,Fact (p j).Prime]
+end Mixed
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
+namespace SquareDifference
+section Small
+variable {S:Type} [Fintype S] [instDecidableEqS:DecidableEq S] (ps:S → ℕ) [∀s,Fact (ps s).Prime]
+end Small
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+open scoped BigOperators
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
+section Average
+variable {J:Type} [Fintype J] [DecidableEq J] (p:J → ℕ) [∀j,Fact (p j).Prime]
+end Average
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+namespace SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset Filter
+open scoped BigOperators Topology
+namespace SquareDifference
+section Budget
+variable {J:Type} [instFintypeJ:Fintype J] [instDecidableEqJ:DecidableEq J] (p:J → ℕ) [∀j,Fact (p j).Prime]
+end Budget
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset Filter
+open scoped BigOperators Topology
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset Filter
+open scoped Topology
+namespace SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset Filter
+open scoped BigOperators Topology
+namespace SquareDifference
+open LiftAnalysis.SquareDifference
 end SquareDifference
 end
 end OAI
@@ -2044,6 +2459,21 @@ lemma zAu {J:Type} [Fintype J] [DecidableEq J]
  apply hh.trans
  rw [←pow_mul]
  exact pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast zek N hN zg zeV) _
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset Filter
+open scoped Topology
+namespace SquareDifference
+end SquareDifference
+end
+end OAI
+namespace OAI
+section
+open Finset
+namespace SquareDifference
 end SquareDifference
 end
 end OAI

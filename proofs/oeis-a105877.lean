@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a105877
-import Mathlib
+import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.NormNum.LegendreSymbol
 
 -- Credit: @erood
 

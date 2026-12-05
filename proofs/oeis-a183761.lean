@@ -43,14 +43,23 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a183761.main := by
       constructor
       · rintro (⟨h, h'⟩ | ⟨h, h'⟩) <;> tauto
       · rintro ⟨hm, hd⟩
+        have hne : M.1 ≠ M.2 := by
+          intro he
+          apply hd
+          unfold det
+          rw [he]
+          ring
         obtain ⟨⟨a, b⟩, ⟨c, d⟩⟩ := M
-        have : a ≠ c ∨ b ≠ d := by
-          by_contra! h
-          obtain ⟨rfl, rfl⟩ := h
-          exact hd (by unfold det; ring)
-        refine (?_ : _ ∨ _).imp (⟨hm, ·, hd⟩) (⟨hm, ·, hd⟩)
-        simp only [RowLt]
-        omega
+        simp only [RowLt, ne_eq, Prod.mk.injEq] at hne ⊢
+        by_cases hac : a = c
+        · subst hac
+          have : b ≠ d := fun h => hne ⟨rfl, h⟩
+          rcases Nat.lt_or_gt_of_ne this with h | h
+          · left; exact ⟨hm, Or.inr ⟨rfl, h⟩, hd⟩
+          · right; exact ⟨hm, Or.inr ⟨rfl, h⟩, hd⟩
+        · rcases Nat.lt_or_gt_of_ne hac with h | h
+          · left; exact ⟨hm, Or.inl h, hd⟩
+          · right; exact ⟨hm, Or.inl h, hd⟩
     · rw [Finset.disjoint_filter]
       rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ _ ⟨h, _⟩ ⟨h', _⟩
       simp only [RowLt] at h h'
@@ -71,7 +80,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a183761.main := by
       constructor
       · rintro (⟨hm, h⟩ | ⟨hm, h⟩) <;> exact ⟨hm, by omega⟩
       · rintro ⟨hm, hd⟩
-        exact (lt_or_gt_of_ne hd).symm.imp (⟨hm, ·⟩) (⟨hm, ·⟩)
+        rcases lt_or_gt_of_ne hd with h | h
+        · right; exact ⟨hm, h⟩
+        · left; exact ⟨hm, h⟩
     · rw [Finset.disjoint_filter]
       intro M _ h h'
       omega

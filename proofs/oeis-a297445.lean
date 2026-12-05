@@ -3,9 +3,11 @@ import OMAStatements.S_oeis_a297445
 /-! Least witnesses for the threshold on ternary digit up-variation. -/
 -- Shorter proof: @STARDUSTLC666. First catalogue proof: @jleguina.
 
+namespace TernaryUpVariation
+
 open OMA.S_oeis_a297445
 
-lemma recurrence (n : ℕ) : a (n+2) = 9*a n+2 := by
+private lemma recurrence (n : ℕ) : a (n+2) = 9*a n+2 := by
   induction n with
   | zero => decide
   | succ n ih =>
@@ -13,7 +15,7 @@ lemma recurrence (n : ℕ) : a (n+2) = 9*a n+2 := by
     omega
 
 -- The two new digits account for at most two additional units of up-variation.
-lemma digits_pair (q t u : ℕ) (hq : 0 < q) (ht : t < 3) (hu : u < 3) :
+private lemma digits_pair (q t u : ℕ) (hq : 0 < q) (ht : t < 3) (hu : u < 3) :
     upVar (u+3*(t+3*q)) = (u-t) + (t-q%3) + upVar q := by
   unfold upVar
   rw [Nat.digits_add 3 (by decide) u (t+3*q) hu (Or.inr (by omega)),
@@ -22,7 +24,7 @@ lemma digits_pair (q t u : ℕ) (hq : 0 < q) (ht : t < 3) (hu : u < 3) :
   simp only [upv]
   omega
 
-lemma least_threshold (n : ℕ) : ∃ w : ℕ, (w : ℤ) = a n ∧
+private lemma least_threshold (n : ℕ) : ∃ w : ℕ, (w : ℤ) = a n ∧
     0 < w ∧ upVar w = n ∧ ∀ m : ℕ, 0 < m → n ≤ upVar m → w ≤ m := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
@@ -55,7 +57,9 @@ lemma least_threshold (n : ℕ) : ∃ w : ℕ, (w : ℤ) = a n ∧
           omega
         · omega
 
+end TernaryUpVariation
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a297445.main := by
   intro n
-  obtain ⟨w,eq,pos,value,bound⟩ := least_threshold n
+  obtain ⟨w,eq,pos,value,bound⟩ := TernaryUpVariation.least_threshold n
   exact ⟨w,eq,⟨pos,value⟩,fun m hm => bound m hm.1 hm.2.ge⟩

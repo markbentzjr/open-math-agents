@@ -5,7 +5,7 @@ namespace MultisetSeqProof
 open BigOperators
 open OMA.S_opg_a_sequence_defined_on_multisets
 
-lemma q5 :
+lemma two_mul_sum_ge_card_mul_succ :
     ∀ (n : ℕ) (S : Finset ℕ), S.card = n → 0 ∉ S → n * (n + 1) ≤ 2 * ∑ x ∈ S, x := by
   intro n
   induction n with
@@ -36,7 +36,7 @@ lemma q5 :
     rw [hsum]
     nlinarith
 
-lemma q25 (f : ℕ →₀ ℕ) (x : ℕ) :
+lemma step_apply (f : ℕ →₀ ℕ) (x : ℕ) :
     step f x = (if x ∈ f.support then 1 else 0) + (f.support.filter (fun y => f y = x)).card := by
   simp only [step, Multiset.toFinsupp_apply, Multiset.count_add]
   congr 1
@@ -51,37 +51,37 @@ lemma q25 (f : ℕ →₀ ℕ) (x : ℕ) :
     congr 1
     exact Multiset.filter_congr (fun _ _ => eq_comm)
 
-lemma q8 {f : ℕ →₀ ℕ} (h0 : 0 ∉ f.support) :
+lemma zero_notMem_support_step {f : ℕ →₀ ℕ} (h0 : 0 ∉ f.support) :
     0 ∉ (step f).support := by
-  rw [Finsupp.mem_support_iff, not_not, q25, if_neg h0, zero_add, Finset.card_eq_zero,
+  rw [Finsupp.mem_support_iff, not_not, step_apply, if_neg h0, zero_add, Finset.card_eq_zero,
       Finset.filter_eq_empty_iff]
   intro y hy
   exact Finsupp.mem_support_iff.mp hy
 
-lemma q3 (f : ℕ →₀ ℕ) : f.support ⊆ (step f).support := by
+lemma support_subset_step (f : ℕ →₀ ℕ) : f.support ⊆ (step f).support := by
   intro x hx
-  rw [Finsupp.mem_support_iff, q25, if_pos hx]
+  rw [Finsupp.mem_support_iff, step_apply, if_pos hx]
   omega
 
-lemma q19 {f : ℕ →₀ ℕ} (hf : f ≠ 0) : step f ≠ 0 := by
+lemma step_ne_zero {f : ℕ →₀ ℕ} (hf : f ≠ 0) : step f ≠ 0 := by
   have hne : f.support.Nonempty := Finsupp.support_nonempty_iff.mpr hf
-  exact Finsupp.support_nonempty_iff.mp (hne.mono (q3 f))
+  exact Finsupp.support_nonempty_iff.mp (hne.mono (support_subset_step f))
 
-lemma q6 {f : ℕ →₀ ℕ} (h0 : 0 ∉ f.support) :
+lemma zero_notMem_support_iterate {f : ℕ →₀ ℕ} (h0 : 0 ∉ f.support) :
     ∀ i : ℕ, 0 ∉ (step^[i] f).support
   | 0 => h0
   | i + 1 => by
     rw [Function.iterate_succ_apply']
-    exact q8 (q6 h0 i)
+    exact zero_notMem_support_step (zero_notMem_support_iterate h0 i)
 
-lemma q22 {f : ℕ →₀ ℕ} (hf : f ≠ 0) :
+lemma iterate_ne_zero {f : ℕ →₀ ℕ} (hf : f ≠ 0) :
     ∀ i : ℕ, step^[i] f ≠ 0
   | 0 => hf
   | i + 1 => by
     rw [Function.iterate_succ_apply']
-    exact q19 (q22 hf i)
+    exact step_ne_zero (iterate_ne_zero hf i)
 
-lemma q30 (f : ℕ →₀ ℕ) :
+lemma sum_step_support (f : ℕ →₀ ℕ) :
     ∑ x ∈ (step f).support, step f x = 2 * f.support.card := by
   let M := f.support.val + f.support.val.map f
   have hsupp : (step f).support = M.toFinset := by
@@ -103,61 +103,61 @@ lemma q30 (f : ℕ →₀ ℕ) :
   rw [Multiset.card_add, Multiset.card_map, Finset.card_val]
   omega
 
-def q2 (f : ℕ →₀ ℕ) : ℕ := f.support.sup id
+def maxSupp (f : ℕ →₀ ℕ) : ℕ := f.support.sup id
 
-lemma q51 {f : ℕ →₀ ℕ} {x : ℕ} (hx : x ∈ f.support) : x ≤ q2 f :=
+lemma le_maxSupp {f : ℕ →₀ ℕ} {x : ℕ} (hx : x ∈ f.support) : x ≤ maxSupp f :=
   Finset.le_sup (f := id) hx
 
-lemma q54 {f : ℕ →₀ ℕ} (hf : f ≠ 0) : q2 f ∈ f.support := by
+lemma maxSupp_mem {f : ℕ →₀ ℕ} (hf : f ≠ 0) : maxSupp f ∈ f.support := by
   have hne : f.support.Nonempty := Finsupp.support_nonempty_iff.mpr hf
   rcases Finset.exists_mem_eq_sup f.support hne id with ⟨x, hx, heq⟩
-  rw [q2, heq]
+  rw [maxSupp, heq]
   exact hx
 
-lemma q26 {f : ℕ →₀ ℕ} (h0 : 0 ∉ f.support) :
-    f.support ⊆ Finset.Icc 1 (q2 f) := by
+lemma subset_Icc_maxSupp {f : ℕ →₀ ℕ} (h0 : 0 ∉ f.support) :
+    f.support ⊆ Finset.Icc 1 (maxSupp f) := by
   intro x hx
   rw [Finset.mem_Icc]
-  refine ⟨?_, q51 hx⟩
+  refine ⟨?_, le_maxSupp hx⟩
   by_contra h
   have hx0 : x = 0 := by omega
   exact h0 (hx0 ▸ hx)
 
-lemma q33 {f : ℕ →₀ ℕ} (h0 : 0 ∉ f.support) :
-    f.support.card ≤ q2 f := by
-  have h := Finset.card_le_card (q26 h0)
+lemma card_le_maxSupp {f : ℕ →₀ ℕ} (h0 : 0 ∉ f.support) :
+    f.support.card ≤ maxSupp f := by
+  have h := Finset.card_le_card (subset_Icc_maxSupp h0)
   rw [Nat.card_Icc] at h
   omega
 
-lemma q35 {f₀ : ℕ →₀ ℕ} (hf₀ : f₀ ≠ 0) (h0 : 0 ∉ f₀.support)
-    (hgt : q2 (step f₀) < q2 (step (step f₀))) :
+lemma step_max_gt_imp_const {f₀ : ℕ →₀ ℕ} (hf₀ : f₀ ≠ 0) (h0 : 0 ∉ f₀.support)
+    (hgt : maxSupp (step f₀) < maxSupp (step (step f₀))) :
     let n := f₀.support.card
-    q2 (step (step f₀)) = n + 1 ∧
+    maxSupp (step (step f₀)) = n + 1 ∧
     f₀.support = Finset.Icc 1 n ∧
     ∃ m ∈ Finset.Icc 1 n, ∀ z ∈ f₀.support, f₀ z = m := by
   dsimp only
   set f₁ := step f₀
   set f₂ := step f₁
   set n := f₀.support.card
-  set x := q2 f₂
-  have hx_mem₂ : x ∈ f₂.support := q54 (q19 (q19 hf₀))
+  set x := maxSupp f₂
+  have hx_mem₂ : x ∈ f₂.support := maxSupp_mem (step_ne_zero (step_ne_zero hf₀))
   have hx_not_mem₁ : x ∉ f₁.support := by
     intro hx₁
-    have := q51 hx₁
+    have := le_maxSupp hx₁
     omega
   have hf₂x_pos : f₂ x ≠ 0 := Finsupp.mem_support_iff.mp hx_mem₂
-  rw [q25 f₁ x, if_neg hx_not_mem₁, zero_add] at hf₂x_pos
+  rw [step_apply f₁ x, if_neg hx_not_mem₁, zero_add] at hf₂x_pos
   have hfilt_ne : (f₁.support.filter (fun y => f₁ y = x)).Nonempty :=
     Finset.card_pos.mp (Nat.pos_of_ne_zero hf₂x_pos)
   rcases hfilt_ne with ⟨m, hm_filt⟩
   rcases Finset.mem_filter.mp hm_filt with ⟨_, hfm⟩
   have hfm_eq : f₁ m = (if m ∈ f₀.support then 1 else 0) +
-      (f₀.support.filter (fun z => f₀ z = m)).card := q25 f₀ m
+      (f₀.support.filter (fun z => f₀ z = m)).card := step_apply f₀ m
   have hfilt_le : (f₀.support.filter (fun z => f₀ z = m)).card ≤ n :=
     Finset.card_filter_le _ _
-  have hmax₀_ge_n : n ≤ q2 f₀ := q33 h0
-  have hmax₀_le_max₁ : q2 f₀ ≤ q2 f₁ :=
-    Finset.sup_mono (q3 f₀)
+  have hmax₀_ge_n : n ≤ maxSupp f₀ := card_le_maxSupp h0
+  have hmax₀_le_max₁ : maxSupp f₀ ≤ maxSupp f₁ :=
+    Finset.sup_mono (support_subset_step f₀)
   have h_if_le : (if m ∈ f₀.support then 1 else 0) ≤ 1 := by split_ifs <;> omega
   have hx_eq : x = n + 1 := by omega
   have hm_in₀ : m ∈ f₀.support := by
@@ -167,11 +167,11 @@ lemma q35 {f₀ : ℕ →₀ ℕ} (hf₀ : f₀ ≠ 0) (h0 : 0 ∉ f₀.support)
   have hfilt_eq_n : (f₀.support.filter (fun z => f₀ z = m)).card = n := by
     rw [if_pos hm_in₀] at hfm_eq
     omega
-  have hmax₀_eq_n : q2 f₀ = n := by omega
+  have hmax₀_eq_n : maxSupp f₀ = n := by omega
   have hsupp₀ : f₀.support = Finset.Icc 1 n := by
     apply Finset.eq_of_subset_of_card_le
     · rw [← hmax₀_eq_n]
-      exact q26 h0
+      exact subset_Icc_maxSupp h0
     · rw [Nat.card_Icc]
       omega
   have hall_eq : ∀ z ∈ f₀.support, f₀ z = m := by
@@ -184,24 +184,24 @@ lemma q35 {f₀ : ℕ →₀ ℕ} (hf₀ : f₀ ≠ 0) (h0 : 0 ∉ f₀.support)
   rw [← hsupp₀]
   exact hm_in₀
 
-lemma q36 {g : ℕ →₀ ℕ} (hg : g ≠ 0) (h0g : 0 ∉ g.support)
-    (hgt : q2 (step (step (step g))) < q2 (step (step (step (step g))))) :
-    q2 (step (step (step (step g)))) ≤ 7 := by
+lemma step3_max_gt_le_seven {g : ℕ →₀ ℕ} (hg : g ≠ 0) (h0g : 0 ∉ g.support)
+    (hgt : maxSupp (step (step (step g))) < maxSupp (step (step (step (step g))))) :
+    maxSupp (step (step (step (step g)))) ≤ 7 := by
   set h := step g
   set f₀ := step h
-  have hh_ne : h ≠ 0 := q19 hg
-  have hh0 : 0 ∉ h.support := q8 h0g
-  have hf₀_ne : f₀ ≠ 0 := q19 hh_ne
-  have hf₀0 : 0 ∉ f₀.support := q8 hh0
-  obtain ⟨hx_eq, hsupp₀, m, hm_icc, hall_eq⟩ := q35 hf₀_ne hf₀0 hgt
+  have hh_ne : h ≠ 0 := step_ne_zero hg
+  have hh0 : 0 ∉ h.support := zero_notMem_support_step h0g
+  have hf₀_ne : f₀ ≠ 0 := step_ne_zero hh_ne
+  have hf₀0 : 0 ∉ f₀.support := zero_notMem_support_step hh0
+  obtain ⟨hx_eq, hsupp₀, m, hm_icc, hall_eq⟩ := step_max_gt_imp_const hf₀_ne hf₀0 hgt
   set n := f₀.support.card
   set r := h.support.card
   have hr_pos : 1 ≤ r := Finset.card_pos.mpr (Finsupp.support_nonempty_iff.mpr hh_ne)
   have hn_pos : 1 ≤ n := Finset.card_pos.mpr (Finsupp.support_nonempty_iff.mpr hf₀_ne)
-  have hr_le_n : r ≤ n := Finset.card_le_card (q3 h)
+  have hr_le_n : r ≤ n := Finset.card_le_card (support_subset_step h)
   have hsum_f₀ : ∑ z ∈ f₀.support, f₀ z = n * m := by
     rw [Finset.sum_congr rfl hall_eq, Finset.sum_const, smul_eq_mul]
-  have hsum_f₀_2 : ∑ z ∈ f₀.support, f₀ z = 2 * r := q30 h
+  have hsum_f₀_2 : ∑ z ∈ f₀.support, f₀ z = 2 * r := sum_step_support h
   have hnm : n * m = 2 * r := by omega
   rw [Finset.mem_Icc] at hm_icc
   have hm_le_2 : m ≤ 2 := by nlinarith
@@ -217,7 +217,7 @@ lemma q36 {g : ℕ →₀ ℕ} (hg : g ≠ 0) (h0g : 0 ∉ g.support)
     have hfilt_pos : 0 < (h.support.filter (fun y => h y = z)).card :=
       Finset.card_pos.mpr ⟨y₁, hy₁_filt⟩
     have hf₀z_eq : f₀ z = (if z ∈ h.support then 1 else 0) +
-        (h.support.filter (fun y => h y = z)).card := q25 h z
+        (h.support.filter (fun y => h y = z)).card := step_apply h z
     have hz_supp₀ : z ∈ f₀.support := by
       rw [Finsupp.mem_support_iff]; omega
     have hf₀z_m : f₀ z = m := hall_eq z hz_supp₀
@@ -226,7 +226,7 @@ lemma q36 {g : ℕ →₀ ℕ} (hg : g ≠ 0) (h0g : 0 ∉ g.support)
       · omega
       · have hr_eq_n : r = n := by omega
         have hsupp_eq : h.support = f₀.support :=
-          Finset.eq_of_subset_of_card_le (q3 h) (by omega)
+          Finset.eq_of_subset_of_card_le (support_subset_step h) (by omega)
         have hz_h : z ∈ h.support := hsupp_eq.symm ▸ hz_supp₀
         rw [if_pos hz_h] at hf₀z_eq
         omega
@@ -239,34 +239,34 @@ lemma q36 {g : ℕ →₀ ℕ} (hg : g ≠ 0) (h0g : 0 ∉ g.support)
     rcases h0 with ⟨y, hy, hy0⟩
     exact Finsupp.mem_support_iff.mp hy hy0
   have hSsum : ∑ x ∈ S, x = ∑ y ∈ h.support, h y := Finset.sum_image hinj
-  have htri := q5 r S hScard h0S
-  have hsum_h : ∑ y ∈ h.support, h y = 2 * g.support.card := q30 g
-  have hg_le_r : g.support.card ≤ r := Finset.card_le_card (q3 g)
+  have htri := two_mul_sum_ge_card_mul_succ r S hScard h0S
+  have hsum_h : ∑ y ∈ h.support, h y = 2 * g.support.card := sum_step_support g
+  have hg_le_r : g.support.card ≤ r := Finset.card_le_card (support_subset_step g)
   have hr_le_3 : r ≤ 3 := by nlinarith
   have hn_le_6 : n ≤ 6 := by nlinarith
   omega
 
-lemma q41 {f : ℕ →₀ ℕ} (hf : f ≠ 0) (h0 : 0 ∉ f.support) :
-    ∀ i ≥ 3, q2 (step^[i] f) ≤ max (q2 (step^[3] f)) 7 := by
+lemma maxSupp_iterate_le {f : ℕ →₀ ℕ} (hf : f ≠ 0) (h0 : 0 ∉ f.support) :
+    ∀ i ≥ 3, maxSupp (step^[i] f) ≤ max (maxSupp (step^[3] f)) 7 := by
   intro i hi
   induction i, hi using Nat.le_induction with
   | base => exact le_max_left _ _
   | succ k hk ih =>
-    by_cases hle : q2 (step^[k + 1] f) ≤ q2 (step^[k] f)
+    by_cases hle : maxSupp (step^[k + 1] f) ≤ maxSupp (step^[k] f)
     · exact le_trans hle ih
-    · have hgt : q2 (step^[k] f) < q2 (step^[k + 1] f) := by omega
+    · have hgt : maxSupp (step^[k] f) < maxSupp (step^[k + 1] f) := by omega
       obtain ⟨j, rfl⟩ : ∃ j, k = j + 3 := ⟨k - 3, by omega⟩
-      have hj_ne : step^[j] f ≠ 0 := q22 hf j
-      have hj_0 : 0 ∉ (step^[j] f).support := q6 h0 j
+      have hj_ne : step^[j] f ≠ 0 := iterate_ne_zero hf j
+      have hj_0 : 0 ∉ (step^[j] f).support := zero_notMem_support_iterate h0 j
       have heq3 : step^[j + 3] f = step (step (step (step^[j] f))) := by
         simp [Function.iterate_succ_apply']
       have heq4 : step^[j + 3 + 1] f = step (step (step (step (step^[j] f)))) := by
         rw [Function.iterate_succ_apply', heq3]
       rw [heq3, heq4] at hgt
       rw [heq4]
-      exact le_trans (q36 hj_ne hj_0 hgt) (le_max_right _ _)
+      exact le_trans (step3_max_gt_le_seven hj_ne hj_0 hgt) (le_max_right _ _)
 
-lemma q23 {s : ℕ → Finset ℕ} {B : ℕ}
+lemma mono_finset_eventually_const {s : ℕ → Finset ℕ} {B : ℕ}
     (hmono : ∀ i, s i ⊆ s (i + 1)) (hbound : ∀ i ≥ 3, (s i).card ≤ B) :
     ∃ N₀ ≥ 3, ∀ i ≥ N₀, s i = s N₀ := by
   have hmono_le : ∀ {i j}, i ≤ j → s i ⊆ s j := by
@@ -298,30 +298,30 @@ lemma q23 {s : ℕ → Finset ℕ} {B : ℕ}
       rcases ih i (by omega) (by omega) with ⟨N₀, hN₀, hconst⟩
       exact ⟨N₀, by omega, hconst⟩
 
-lemma q27 {f : ℕ →₀ ℕ} (hf : f ≠ 0) (h0 : 0 ∉ f.support) :
+lemma support_eventually_const {f : ℕ →₀ ℕ} (hf : f ≠ 0) (h0 : 0 ∉ f.support) :
     ∃ N₀ ≥ 3, ∀ i ≥ N₀, (step^[i] f).support = (step^[N₀] f).support := by
-  apply q23 (B := max (q2 (step^[3] f)) 7)
+  apply mono_finset_eventually_const (B := max (maxSupp (step^[3] f)) 7)
   · intro i
     rw [Function.iterate_succ_apply']
-    exact q3 _
+    exact support_subset_step _
   · intro i hi
-    exact le_trans (q33 (q6 h0 i))
-      (q41 hf h0 i hi)
+    exact le_trans (card_le_maxSupp (zero_notMem_support_iterate h0 i))
+      (maxSupp_iterate_le hf h0 i hi)
 
 def gn (n : ℕ) (A : Multiset ℕ) : Multiset ℕ :=
   A.toFinset.val.map (fun x => 1 + A.count x) + Multiset.replicate (n - A.toFinset.card) 1
 
-def q16 (n : ℕ) (A : Multiset ℕ) : Prop :=
+def TnStar (n : ℕ) (A : Multiset ℕ) : Prop :=
   A.card = n ∧ A.sum = 2 * n ∧ (0 : ℕ) ∉ A
 
-lemma q4 {s t : Multiset ℕ} (hs : s.Nodup) (ht : t.Nodup)
+lemma multiset_eq_of_nodup_mem {s t : Multiset ℕ} (hs : s.Nodup) (ht : t.Nodup)
     (h : ∀ x, x ∈ s ↔ x ∈ t) : s = t := by
   ext x
   by_cases hx : x ∈ s
   · rw [Multiset.count_eq_one_of_mem hs hx, Multiset.count_eq_one_of_mem ht ((h x).mp hx)]
   · rw [Multiset.count_eq_zero.mpr hx, Multiset.count_eq_zero.mpr (mt (h x).mpr hx)]
 
-lemma q37 {g : ℕ →₀ ℕ} {K : Finset ℕ}
+lemma step_on_const_support {g : ℕ →₀ ℕ} {K : Finset ℕ}
     (hgK : g.support = K) (hstepK : (step g).support = K) :
     step g = Multiset.toFinsupp (K.val + K.val.map g) ∧
     K.val.map (step g) = gn K.card (K.val.map g) := by
@@ -359,7 +359,7 @@ lemma q37 {g : ℕ →₀ ℕ} {K : Finset ℕ}
       have h2 : R.val.count x ≤ 1 := Multiset.nodup_iff_count_le_one.mp R.nodup x
       omega
   have hK_split : K.val = S.val + R.val := by
-    apply q4 K.nodup hnodup_SR
+    apply multiset_eq_of_nodup_mem K.nodup hnodup_SR
     intro x
     simp only [Finset.mem_val, Multiset.mem_add, R, Finset.mem_sdiff]
     by_cases hxS : x ∈ S
@@ -383,8 +383,8 @@ lemma q37 {g : ℕ →₀ ℕ} {K : Finset ℕ}
   have hlen : R.card = K.card - S.card := by omega
   rw [hlen]
 
-lemma q7 {n : ℕ} {A : Multiset ℕ} (_hn : 1 ≤ n) (hcard : A.card = n) :
-    q16 n (gn n A) := by
+lemma gn_mem_TnStar {n : ℕ} {A : Multiset ℕ} (_hn : 1 ≤ n) (hcard : A.card = n) :
+    TnStar n (gn n A) := by
   have hle : A.toFinset.card ≤ n := by
     simpa [hcard] using Multiset.toFinset_card_le A
   refine ⟨?_, ?_, ?_⟩
@@ -401,14 +401,14 @@ lemma q7 {n : ℕ} {A : Multiset ℕ} (_hn : 1 ≤ n) (hcard : A.card = n) :
       Multiset.mem_replicate] at h0
     rcases h0 with ⟨x, _, hx⟩ | ⟨_, h1⟩ <;> omega
 
-lemma q21 {n : ℕ} (hn : 1 ≤ n) :
-    ∀ (k : ℕ) {A : Multiset ℕ}, q16 n A → q16 n ((gn n)^[k] A)
+lemma gn_iterate_mem_TnStar {n : ℕ} (hn : 1 ≤ n) :
+    ∀ (k : ℕ) {A : Multiset ℕ}, TnStar n A → TnStar n ((gn n)^[k] A)
   | 0, _, hA => hA
   | k + 1, _, hA => by
     rw [Function.iterate_succ_apply]
-    exact q21 hn k (q7 hn hA.1)
+    exact gn_iterate_mem_TnStar hn k (gn_mem_TnStar hn hA.1)
 
-lemma q44 {n : ℕ} {A : Multiset ℕ} :
+lemma count_one_gn {n : ℕ} {A : Multiset ℕ} :
     (gn n A).count 1 = n - A.toFinset.card := by
   simp only [gn, Multiset.count_add, Multiset.count_replicate_self]
   suffices h : (A.toFinset.val.map (fun x => 1 + A.count x)).count 1 = 0 by omega
@@ -420,14 +420,14 @@ lemma q44 {n : ℕ} {A : Multiset ℕ} :
   have hpos : 0 < A.count x := Multiset.count_pos.mpr hx
   omega
 
-lemma q38 {n : ℕ} {X : Multiset ℕ} (hn : 1 ≤ n) (hX : q16 n X) :
+lemma gn_two_step_contract {n : ℕ} {X : Multiset ℕ} (hn : 1 ≤ n) (hX : TnStar n X) :
     (X.toFinset.card ≤ 4 → (gn n (gn n X)).toFinset.card ≤ 4) ∧
     (4 < X.toFinset.card → (gn n (gn n X)).toFinset.card < X.toFinset.card) := by
   rcases hX with ⟨hXcard, hXsum, hX0⟩
   set Y := gn n X
   set Z := gn n Y
-  have hY : q16 n Y := q7 hn hXcard
-  have hZ : q16 n Z := q7 hn hY.1
+  have hY : TnStar n Y := gn_mem_TnStar hn hXcard
+  have hZ : TnStar n Z := gn_mem_TnStar hn hY.1
   have hle_n : X.toFinset.card ≤ n := by simpa [hXcard] using Multiset.toFinset_card_le X
   by_cases hlt_n : X.toFinset.card = n
   · have hsum_ge : ∑ x ∈ X.toFinset, x ≤ X.sum := by
@@ -441,11 +441,11 @@ lemma q38 {n : ℕ} {X : Multiset ℕ} (hn : 1 ≤ n) (hX : q16 n X) :
       simp only [Multiset.sum_nsmul, Multiset.sum_singleton, smul_eq_mul]
       exact Nat.le_mul_of_pos_left x hc
     have h0tf : 0 ∉ X.toFinset := by simp [hX0]
-    have htri := q5 n X.toFinset hlt_n h0tf
+    have htri := two_mul_sum_ge_card_mul_succ n X.toFinset hlt_n h0tf
     have hn3 : n ≤ 3 := by nlinarith
     have hZle : Z.toFinset.card ≤ n := by simpa [hZ.1] using Multiset.toFinset_card_le Z
     refine ⟨fun _ => by omega, fun h4 => by omega⟩
-  · have hc1 : Y.count 1 = n - X.toFinset.card := q44
+  · have hc1 : Y.count 1 = n - X.toFinset.card := count_one_gn
     have hc1_pos : 0 < Y.count 1 := by omega
     have h1_mem : 1 ∈ Y.toFinset := Multiset.mem_toFinset.mpr (Multiset.count_pos.mp hc1_pos)
     let S' := Y.toFinset.erase 1
@@ -473,7 +473,7 @@ lemma q38 {n : ℕ} {X : Multiset ℕ} (hn : 1 ≤ n) (hX : q16 n X) :
       have hyf : y ∈ S'.filter (fun z => Y.count z = Y.count y) :=
         Finset.mem_filter.mpr ⟨hy, rfl⟩
       exact Finset.single_le_sum (f := fun i => Y.count i) (fun _ _ => Nat.zero_le _) hyf
-    have htri := q5 D.card D rfl h0D
+    have htri := two_mul_sum_ge_card_mul_succ D.card D rfl h0D
     have hZsub : Z.toFinset ⊆ insert 1 (insert (1 + Y.count 1) (D.image (fun u => 1 + u))) := by
       intro v hv
       rw [Multiset.mem_toFinset] at hv
@@ -501,15 +501,15 @@ lemma q38 {n : ℕ} {X : Multiset ℕ} (hn : 1 ≤ n) (hX : q16 n X) :
       have hd2 : D.card ≤ 2 := by nlinarith
       omega
 
-lemma q15 {n : ℕ} (hn : 1 ≤ n) :
-    ∀ (k : ℕ) {A : Multiset ℕ}, q16 n A →
+lemma gn_even_iterate_sub_four {n : ℕ} (hn : 1 ≤ n) :
+    ∀ (k : ℕ) {A : Multiset ℕ}, TnStar n A →
       (((gn n)^[2 * k] A).toFinset.card - 4) ≤ (A.toFinset.card - 4) - k
   | 0, _, _ => by simp
   | k + 1, A, hA => by
-    have hstep := q38 hn hA
-    have hA2 : q16 n (gn n (gn n A)) :=
-      q7 hn (q7 hn hA.1).1
-    have hih := q15 hn k hA2
+    have hstep := gn_two_step_contract hn hA
+    have hA2 : TnStar n (gn n (gn n A)) :=
+      gn_mem_TnStar hn (gn_mem_TnStar hn hA.1).1
+    have hih := gn_even_iterate_sub_four hn k hA2
     have heq : (gn n)^[2 * (k + 1)] A = (gn n)^[2 * k] (gn n (gn n A)) := by
       rw [show 2 * (k + 1) = 2 * k + 2 by omega, Function.iterate_add_apply]
       rfl
@@ -518,48 +518,48 @@ lemma q15 {n : ℕ} (hn : 1 ≤ n) :
     · have := hstep.1 h4; omega
     · have := hstep.2 (by omega); omega
 
-lemma q12 {n : ℕ} (hn : 1 ≤ n) {A : Multiset ℕ} (hA : q16 n A) :
+lemma gn_iterate_two_mul_le_four {n : ℕ} (hn : 1 ≤ n) {A : Multiset ℕ} (hA : TnStar n A) :
     (((gn n)^[2 * n] A).toFinset.card) ≤ 4 := by
-  have hsub := q15 hn n hA
+  have hsub := gn_even_iterate_sub_four hn n hA
   have hle : A.toFinset.card ≤ n := by simpa [hA.1] using Multiset.toFinset_card_le A
   omega
 
-def q13 (x : ℕ) : List ℕ → ℕ
+def countNat (x : ℕ) : List ℕ → ℕ
   | [] => 0
-  | y :: ys => (if Nat.beq x y then 1 else 0) + q13 x ys
+  | y :: ys => (if Nat.beq x y then 1 else 0) + countNat x ys
 
-def q42 (x : ℕ) : List ℕ → Bool
+def memNat (x : ℕ) : List ℕ → Bool
   | [] => false
-  | y :: ys => Nat.beq x y || q42 x ys
+  | y :: ys => Nat.beq x y || memNat x ys
 
-def q0 : List ℕ → List ℕ
+def dedupNat : List ℕ → List ℕ
   | [] => []
-  | x :: xs => if q42 x xs then q0 xs else x :: q0 xs
+  | x :: xs => if memNat x xs then dedupNat xs else x :: dedupNat xs
 
-def q53 (x : ℕ) : List ℕ → List ℕ
+def insNat (x : ℕ) : List ℕ → List ℕ
   | [] => [x]
-  | y :: ys => if Nat.ble x y then x :: y :: ys else y :: q53 x ys
+  | y :: ys => if Nat.ble x y then x :: y :: ys else y :: insNat x ys
 
-def q31 : List ℕ → List ℕ
+def sortNat : List ℕ → List ℕ
   | [] => []
-  | x :: xs => q53 x (q31 xs)
+  | x :: xs => insNat x (sortNat xs)
 
-def q9 : List ℕ → List ℕ → Bool
+def eqListNat : List ℕ → List ℕ → Bool
   | [], [] => true
-  | x :: xs, y :: ys => Nat.beq x y && q9 xs ys
+  | x :: xs, y :: ys => Nat.beq x y && eqListNat xs ys
   | _, _ => false
 
-lemma q28 : ∀ l₁ l₂ : List ℕ, q9 l₁ l₂ = true ↔ l₁ = l₂
-  | [], [] => by simp [q9]
-  | [], _ :: _ => by simp [q9]
-  | _ :: _, [] => by simp [q9]
+lemma eqListNat_iff : ∀ l₁ l₂ : List ℕ, eqListNat l₁ l₂ = true ↔ l₁ = l₂
+  | [], [] => by simp [eqListNat]
+  | [], _ :: _ => by simp [eqListNat]
+  | _ :: _, [] => by simp [eqListNat]
   | x :: xs, y :: ys => by
-    simp [q9, Bool.and_eq_true, Nat.beq_eq, q28 xs ys]
+    simp [eqListNat, Bool.and_eq_true, Nat.beq_eq, eqListNat_iff xs ys]
 
-lemma q39 (x : ℕ) : ∀ l : List ℕ, q13 x l = (l : Multiset ℕ).count x
+lemma countNat_eq (x : ℕ) : ∀ l : List ℕ, countNat x l = (l : Multiset ℕ).count x
   | [] => rfl
   | y :: ys => by
-    rw [q13, ← Multiset.cons_coe, Multiset.count_cons, q39 x ys]
+    rw [countNat, ← Multiset.cons_coe, Multiset.count_cons, countNat_eq x ys]
     by_cases hxy : Nat.beq x y = true
     · have heq : x = y := Nat.beq_eq.mp hxy
       subst heq
@@ -569,79 +569,79 @@ lemma q39 (x : ℕ) : ∀ l : List ℕ, q13 x l = (l : Multiset ℕ).count x
       rw [if_neg hxy, if_neg hne]
       omega
 
-lemma q43 (x : ℕ) : ∀ l : List ℕ, q42 x l = true ↔ x ∈ l
-  | [] => by simp [q42]
+lemma memNat_iff (x : ℕ) : ∀ l : List ℕ, memNat x l = true ↔ x ∈ l
+  | [] => by simp [memNat]
   | y :: ys => by
-    simp [q42, Bool.or_eq_true, Nat.beq_eq, q43 x ys]
+    simp [memNat, Bool.or_eq_true, Nat.beq_eq, memNat_iff x ys]
 
-lemma q20 : ∀ l : List ℕ, (q0 l).Nodup
+lemma nodup_dedupNat : ∀ l : List ℕ, (dedupNat l).Nodup
   | [] => List.nodup_nil
   | x :: xs => by
-    unfold q0
-    by_cases h : q42 x xs = true
-    · rw [if_pos h]; exact q20 xs
+    unfold dedupNat
+    by_cases h : memNat x xs = true
+    · rw [if_pos h]; exact nodup_dedupNat xs
     · rw [if_neg h]
-      refine List.nodup_cons.mpr ⟨?_, q20 xs⟩
+      refine List.nodup_cons.mpr ⟨?_, nodup_dedupNat xs⟩
       intro hx
       have hmem : x ∈ xs := by
         clear h
         induction xs with
-        | nil => simp [q0] at hx
+        | nil => simp [dedupNat] at hx
         | cons z zs ih =>
-          unfold q0 at hx
+          unfold dedupNat at hx
           split_ifs at hx with hz
           · exact List.mem_cons_of_mem z (ih hx)
           · rcases List.mem_cons.mp hx with rfl | hrest
             · exact List.mem_cons_self
             · exact List.mem_cons_of_mem z (ih hrest)
-      exact h ((q43 x xs).mpr hmem)
+      exact h ((memNat_iff x xs).mpr hmem)
 
-lemma q10 (x : ℕ) : ∀ l : List ℕ, x ∈ q0 l ↔ x ∈ l
+lemma mem_dedupNat (x : ℕ) : ∀ l : List ℕ, x ∈ dedupNat l ↔ x ∈ l
   | [] => Iff.rfl
   | y :: ys => by
-    unfold q0
-    by_cases h : q42 y ys = true
-    · rw [if_pos h, q10 x ys]
-      have hy : y ∈ ys := (q43 y ys).mp h
+    unfold dedupNat
+    by_cases h : memNat y ys = true
+    · rw [if_pos h, mem_dedupNat x ys]
+      have hy : y ∈ ys := (memNat_iff y ys).mp h
       exact ⟨List.mem_cons_of_mem y, fun hx => by
         rcases List.mem_cons.mp hx with rfl | hrest
         · exact hy
         · exact hrest⟩
-    · rw [if_neg h, List.mem_cons, q10 x ys, List.mem_cons]
+    · rw [if_neg h, List.mem_cons, mem_dedupNat x ys, List.mem_cons]
 
-lemma q45 (l : List ℕ) : (q0 l : Multiset ℕ) = (l : Multiset ℕ).dedup := by
-  apply q4 (Multiset.coe_nodup.mpr (q20 l)) (Multiset.nodup_dedup _)
+lemma coe_dedupNat (l : List ℕ) : (dedupNat l : Multiset ℕ) = (l : Multiset ℕ).dedup := by
+  apply multiset_eq_of_nodup_mem (Multiset.coe_nodup.mpr (nodup_dedupNat l)) (Multiset.nodup_dedup _)
   intro x
-  simp [q10]
+  simp [mem_dedupNat]
 
-lemma q48 (x : ℕ) : ∀ l : List ℕ, (q53 x l).Perm (x :: l)
+lemma perm_insNat (x : ℕ) : ∀ l : List ℕ, (insNat x l).Perm (x :: l)
   | [] => List.Perm.refl _
   | y :: ys => by
-    unfold q53
+    unfold insNat
     split_ifs
     · exact List.Perm.refl _
-    · exact ((q48 x ys).cons y).trans (List.Perm.swap x y ys)
+    · exact ((perm_insNat x ys).cons y).trans (List.Perm.swap x y ys)
 
-lemma q32 : ∀ l : List ℕ, (q31 l).Perm l
+lemma perm_sortNat : ∀ l : List ℕ, (sortNat l).Perm l
   | [] => List.Perm.refl _
-  | x :: xs => (q48 x (q31 xs)).trans ((q32 xs).cons x)
+  | x :: xs => (perm_insNat x (sortNat xs)).trans ((perm_sortNat xs).cons x)
 
-def q18 : ℕ → ℕ → ℕ → List (List ℕ)
+def genSorted : ℕ → ℕ → ℕ → List (List ℕ)
   | _, 0, 0 => [[]]
   | _, 0, _ + 1 => []
   | m, k + 1, s =>
     ((List.range (s + 1 - m)).map (fun d => m + d)).flatMap (fun x =>
-      (q18 x k (s - x)).map (fun rest => x :: rest))
+      (genSorted x k (s - x)).map (fun rest => x :: rest))
 
-lemma q29 :
+lemma mem_genSorted :
     ∀ (l : List ℕ) (m k s : ℕ),
       l.Pairwise (· ≤ ·) → (∀ x ∈ l, m ≤ x) → l.length = k → l.sum = s →
-      l ∈ q18 m k s
+      l ∈ genSorted m k s
   | [], _, k, s, _, _, hlen, hsum => by
     simp only [List.length_nil] at hlen
     simp only [List.sum_nil] at hsum
     subst hlen; subst hsum
-    simp [q18]
+    simp [genSorted]
   | _ :: _, _, 0, _, _, _, hlen, _ => by
     simp at hlen
   | x :: rest, m, k + 1, s, hpw, hmin, hlen, hsum => by
@@ -649,53 +649,53 @@ lemma q29 :
     simp only [List.sum_cons] at hsum
     rcases List.pairwise_cons.mp hpw with ⟨hrest_min, hrest_pw⟩
     have hxm : m ≤ x := hmin x List.mem_cons_self
-    simp only [q18, List.mem_flatMap, List.mem_map, List.mem_range]
+    simp only [genSorted, List.mem_flatMap, List.mem_map, List.mem_range]
     refine ⟨x, ⟨x - m, by omega, by omega⟩, rest, ?_, rfl⟩
-    exact q29 rest x k (s - x) hrest_pw hrest_min hlen (by omega)
+    exact mem_genSorted rest x k (s - x) hrest_pw hrest_min hlen (by omega)
 
-def q24 (n : ℕ) (l : List ℕ) : List ℕ :=
-  let u := q0 l
-  q31 ((u.map (fun x => 1 + q13 x l)) ++ List.replicate (n - u.length) 1)
+def gnList (n : ℕ) (l : List ℕ) : List ℕ :=
+  let u := dedupNat l
+  sortNat ((u.map (fun x => 1 + countNat x l)) ++ List.replicate (n - u.length) 1)
 
-def q14 {α : Type} (f : α → α) : ℕ → α → α
+def iterNat {α : Type} (f : α → α) : ℕ → α → α
   | 0, a => a
-  | k + 1, a => q14 f k (f a)
+  | k + 1, a => iterNat f k (f a)
 
-lemma q17 (n : ℕ) (l : List ℕ) :
-    (q24 n l : Multiset ℕ) = gn n (l : Multiset ℕ) := by
-  unfold q24 gn
+lemma coe_gnList (n : ℕ) (l : List ℕ) :
+    (gnList n l : Multiset ℕ) = gn n (l : Multiset ℕ) := by
+  unfold gnList gn
   dsimp only
-  rw [Multiset.coe_eq_coe.mpr (q32 _), ← Multiset.coe_add]
+  rw [Multiset.coe_eq_coe.mpr (perm_sortNat _), ← Multiset.coe_add]
   congr 1
-  · rw [← Multiset.map_coe, q45]
-    change Multiset.map (fun x => 1 + q13 x l) (l : Multiset ℕ).dedup =
+  · rw [← Multiset.map_coe, coe_dedupNat]
+    change Multiset.map (fun x => 1 + countNat x l) (l : Multiset ℕ).dedup =
       Multiset.map (fun x => 1 + (l : Multiset ℕ).count x) (l : Multiset ℕ).dedup
     apply Multiset.map_congr rfl
     intro x _
-    rw [q39]
-  · have hcard : (l : Multiset ℕ).toFinset.card = (q0 l).length := by
-      change (l : Multiset ℕ).dedup.card = (q0 l).length
-      rw [← q45, Multiset.coe_card]
+    rw [countNat_eq]
+  · have hcard : (l : Multiset ℕ).toFinset.card = (dedupNat l).length := by
+      change (l : Multiset ℕ).dedup.card = (dedupNat l).length
+      rw [← coe_dedupNat, Multiset.coe_card]
     rw [hcard, Multiset.coe_replicate]
 
-lemma q34 (n : ℕ) :
+lemma coe_iter_gnList (n : ℕ) :
     ∀ (k : ℕ) (l : List ℕ),
-      ((q14 (q24 n) k l : List ℕ) : Multiset ℕ) = (gn n)^[k] (l : Multiset ℕ)
+      ((iterNat (gnList n) k l : List ℕ) : Multiset ℕ) = (gn n)^[k] (l : Multiset ℕ)
   | 0, _ => rfl
   | k + 1, l => by
-    rw [q14, Function.iterate_succ_apply, q34 n k (q24 n l), q17]
+    rw [iterNat, Function.iterate_succ_apply, coe_iter_gnList n k (gnList n l), coe_gnList]
 
-def q49 : Bool :=
+def checkSmallN : Bool :=
   ((List.range 8).map (1 + ·)).all (fun n =>
-    (q18 1 n (2 * n)).all (fun l =>
-      let w := q14 (q24 n) 6 l
-      q9 (q24 n w) w ||
-      q9 (q24 n (q24 n w)) w ||
-      q9 (q24 n (q24 n (q24 n w))) w))
+    (genSorted 1 n (2 * n)).all (fun l =>
+      let w := iterNat (gnList n) 6 l
+      eqListNat (gnList n w) w ||
+      eqListNat (gnList n (gnList n w)) w ||
+      eqListNat (gnList n (gnList n (gnList n w))) w))
 
-lemma q46 : q49 = true := by decide
+lemma checkSmallN_true : checkSmallN = true := by decide
 
-lemma q55 {n : ℕ} {X : Multiset ℕ} (hn1 : 1 ≤ n) (hn8 : n ≤ 8) (hX : q16 n X) :
+lemma gn_small_n {n : ℕ} {X : Multiset ℕ} (hn1 : 1 ≤ n) (hn8 : n ≤ 8) (hX : TnStar n X) :
     ∃ m : ℕ, ∃ q ∈ ({1, 2, 3} : Finset ℕ), (gn n)^[m + q] X = (gn n)^[m] X := by
   rcases hX with ⟨hcard, hsum, h0⟩
   let l := X.sort (· ≤ ·)
@@ -711,47 +711,47 @@ lemma q55 {n : ℕ} {X : Multiset ℕ} (hn1 : 1 ≤ n) (hn8 : n ≤ 8) (hX : q16
     rw [← Multiset.coe_card, hl_coe, hcard]
   have hl_sum : l.sum = 2 * n := by
     rw [← Multiset.sum_coe, hl_coe, hsum]
-  have hl_mem : l ∈ q18 1 n (2 * n) :=
-    q29 l 1 n (2 * n) hl_pw hl_min hl_len hl_sum
+  have hl_mem : l ∈ genSorted 1 n (2 * n) :=
+    mem_genSorted l 1 n (2 * n) hl_pw hl_min hl_len hl_sum
   have hn_mem : n ∈ (List.range 8).map (1 + ·) := by
     rw [List.mem_map]
     exact ⟨n - 1, List.mem_range.mpr (by omega), by omega⟩
-  have hchk := q46
-  simp only [q49, List.all_eq_true] at hchk
+  have hchk := checkSmallN_true
+  simp only [checkSmallN, List.all_eq_true] at hchk
   have hdisj := hchk n hn_mem l hl_mem
-  set w := q14 (q24 n) 6 l
+  set w := iterNat (gnList n) 6 l
   have hw_coe : (w : Multiset ℕ) = (gn n)^[6] X := by
-    rw [← hl_coe, ← q34]
-  simp only [Bool.or_eq_true, q28] at hdisj
+    rw [← hl_coe, ← coe_iter_gnList]
+  simp only [Bool.or_eq_true, eqListNat_iff] at hdisj
   rcases hdisj with (h1 | h2) | h3
   · refine ⟨6, 1, by simp, ?_⟩
     rw [Nat.add_comm 6 1, Function.iterate_add_apply, Function.iterate_one,
-        ← hw_coe, ← q17, h1]
+        ← hw_coe, ← coe_gnList, h1]
   · refine ⟨6, 2, by simp, ?_⟩
     have heq2 : (gn n)^[6 + 2] X = gn n (gn n ((gn n)^[6] X)) := by
       rw [Nat.add_comm 6 2, Function.iterate_add_apply]; rfl
-    rw [heq2, ← hw_coe, ← q17, ← q17, h2]
+    rw [heq2, ← hw_coe, ← coe_gnList, ← coe_gnList, h2]
   · refine ⟨6, 3, by simp, ?_⟩
     have heq3 : (gn n)^[6 + 3] X = gn n (gn n (gn n ((gn n)^[6] X))) := by
       rw [Nat.add_comm 6 3, Function.iterate_add_apply]; rfl
-    rw [heq3, ← hw_coe, ← q17, ← q17, ← q17, h3]
+    rw [heq3, ← hw_coe, ← coe_gnList, ← coe_gnList, ← coe_gnList, h3]
 
 def M (n c : ℕ) (small : List ℕ) : Multiset ℕ :=
   (n - c) ::ₘ (small : Multiset ℕ) + Multiset.replicate (n - 1 - small.length) 1
 
-def q1 (p : ℕ × List ℕ) : ℕ × List ℕ :=
-  (p.2.length, q31 (2 :: ((q0 p.2).map (fun x => 1 + q13 x p.2))))
+def stepSmall (p : ℕ × List ℕ) : ℕ × List ℕ :=
+  (p.2.length, sortNat (2 :: ((dedupNat p.2).map (fun x => 1 + countNat x p.2))))
 
-def q11 (p : ℕ × List ℕ) : Bool :=
+def validSmall (p : ℕ × List ℕ) : Bool :=
   Nat.ble p.1 3 &&
   Nat.ble p.2.length 3 &&
-  Nat.ble (q0 p.2).length 2 &&
+  Nat.ble (dedupNat p.2).length 2 &&
   p.2.all (fun x => Nat.ble 2 x && Nat.ble x 5)
 
-lemma gn_M {n : ℕ} (hn : 9 ≤ n) {p : ℕ × List ℕ} (hp : q11 p = true) :
-    gn n (M n p.1 p.2) = M n (q1 p).1 (q1 p).2 := by
+lemma gn_M {n : ℕ} (hn : 9 ≤ n) {p : ℕ × List ℕ} (hp : validSmall p = true) :
+    gn n (M n p.1 p.2) = M n (stepSmall p).1 (stepSmall p).2 := by
   rcases p with ⟨c, small⟩
-  simp only [q11, Bool.and_eq_true, Nat.ble_eq, List.all_eq_true] at hp
+  simp only [validSmall, Bool.and_eq_true, Nat.ble_eq, List.all_eq_true] at hp
   rcases hp with ⟨⟨⟨hc, hlen⟩, hdedup⟩, hbounds⟩
   set A := M n c small
   have hnc_ge : 6 ≤ n - c := by omega
@@ -772,25 +772,25 @@ lemma gn_M {n : ℕ} (hn : 9 ≤ n) {p : ℕ × List ℕ} (hp : q11 p = true) :
       Multiset.coe_count, Multiset.count_replicate_self]
     have h1 : small.count 1 = 0 := List.count_eq_zero.mpr h1_not_small
     omega
-  have hcount_small : ∀ x ∈ small, A.count x = q13 x small := by
+  have hcount_small : ∀ x ∈ small, A.count x = countNat x small := by
     intro x hx
     have hx_bounds := hbounds x hx
     have hx_ne_nc : x ≠ n - c := by omega
     have hx_ne_1 : x ≠ 1 := by omega
-    rw [q39, Multiset.coe_count]
+    rw [countNat_eq, Multiset.coe_count]
     simp only [A, M, Multiset.count_add, Multiset.count_cons_of_ne hx_ne_nc, Multiset.coe_count]
     have h2 : (Multiset.replicate (n - 1 - small.length) 1).count x = 0 := by
       rw [Multiset.count_replicate, if_neg hx_ne_1.symm]
     omega
-  have hdedup_A : A.dedup = (n - c) ::ₘ 1 ::ₘ (q0 small : Multiset ℕ) := by
-    apply q4 (Multiset.nodup_dedup A)
+  have hdedup_A : A.dedup = (n - c) ::ₘ 1 ::ₘ (dedupNat small : Multiset ℕ) := by
+    apply multiset_eq_of_nodup_mem (Multiset.nodup_dedup A)
     · rw [Multiset.nodup_cons, Multiset.nodup_cons]
-      refine ⟨?_, ?_, Multiset.coe_nodup.mpr (q20 small)⟩
-      · simp [hnc_ne_1, q10, hnc_not_small]
-      · simp [q10, h1_not_small]
+      refine ⟨?_, ?_, Multiset.coe_nodup.mpr (nodup_dedupNat small)⟩
+      · simp [hnc_ne_1, mem_dedupNat, hnc_not_small]
+      · simp [mem_dedupNat, h1_not_small]
     · intro x
       simp only [Multiset.mem_dedup, A, M, Multiset.mem_add, Multiset.mem_cons,
-        Multiset.mem_coe, Multiset.mem_replicate, q10]
+        Multiset.mem_coe, Multiset.mem_replicate, mem_dedupNat]
       constructor
       · rintro ((rfl | hx) | ⟨_, rfl⟩)
         · exact Or.inl rfl
@@ -800,30 +800,30 @@ lemma gn_M {n : ℕ} (hn : 9 ≤ n) {p : ℕ × List ℕ} (hp : q11 p = true) :
         · exact Or.inl (Or.inl rfl)
         · exact Or.inr ⟨by omega, rfl⟩
         · exact Or.inl (Or.inr hx)
-  have htf_card : A.toFinset.card = 2 + (q0 small).length := by
-    change A.dedup.card = 2 + (q0 small).length
+  have htf_card : A.toFinset.card = 2 + (dedupNat small).length := by
+    change A.dedup.card = 2 + (dedupNat small).length
     rw [hdedup_A]
     simp
     omega
   change Multiset.map (fun x => 1 + A.count x) A.dedup + Multiset.replicate (n - A.toFinset.card) 1 =
-    M n small.length (q31 (2 :: List.map (fun x => 1 + q13 x small) (q0 small)))
+    M n small.length (sortNat (2 :: List.map (fun x => 1 + countNat x small) (dedupNat small)))
   unfold M
-  have hperm := q32 (2 :: List.map (fun x => 1 + q13 x small) (q0 small))
-  have hlen_s' : (q31 (2 :: List.map (fun x => 1 + q13 x small) (q0 small))).length =
-      1 + (q0 small).length := by
+  have hperm := perm_sortNat (2 :: List.map (fun x => 1 + countNat x small) (dedupNat small))
+  have hlen_s' : (sortNat (2 :: List.map (fun x => 1 + countNat x small) (dedupNat small))).length =
+      1 + (dedupNat small).length := by
     rw [hperm.length_eq]; simp; omega
   rw [hdedup_A, htf_card, hlen_s', Multiset.coe_eq_coe.mpr hperm]
   simp only [Multiset.map_cons, hcount_nc, hcount_1, ← Multiset.cons_coe]
-  have hmap_eq : Multiset.map (fun x => 1 + A.count x) (q0 small : Multiset ℕ) =
-      ((List.map (fun x => 1 + q13 x small) (q0 small) : List ℕ) : Multiset ℕ) := by
+  have hmap_eq : Multiset.map (fun x => 1 + A.count x) (dedupNat small : Multiset ℕ) =
+      ((List.map (fun x => 1 + countNat x small) (dedupNat small) : List ℕ) : Multiset ℕ) := by
     rw [← Multiset.map_coe]
     apply Multiset.map_congr rfl
     intro x hx
-    rw [Multiset.mem_coe, q10] at hx
+    rw [Multiset.mem_coe, mem_dedupNat] at hx
     rw [hcount_small x hx]
   rw [hmap_eq]
   have hn1 : 1 + (n - 1 - small.length) = n - small.length := by omega
-  have hn2 : n - (2 + (q0 small).length) = n - 1 - (1 + (q0 small).length) := by omega
+  have hn2 : n - (2 + (dedupNat small).length) = n - 1 - (1 + (dedupNat small).length) := by omega
   rw [hn1, hn2]
   congr 1
   exact Multiset.cons_swap 2 (n - small.length) _
@@ -831,36 +831,36 @@ lemma gn_M {n : ℕ} (hn : 9 ≤ n) {p : ℕ × List ℕ} (hp : q11 p = true) :
 def initPairs : List (ℕ × List ℕ) :=
   ((List.range 3).map (1 + ·)).flatMap (fun len =>
     ((List.range 4).map (1 + ·)).flatMap (fun k =>
-      (q18 1 len k).map (fun l => (k - 1, l.map (fun u => 1 + u)))))
+      (genSorted 1 len k).map (fun l => (k - 1, l.map (fun u => 1 + u)))))
 
-def q50 : Bool :=
+def checkLargeN : Bool :=
   initPairs.all (fun p =>
-    (List.range 7).all (fun j => q11 (q14 q1 j p)) &&
-    (let q := q14 q1 4 p
-     q9 (q1 q).2 q.2 && Nat.beq (q1 q).1 q.1 ||
-     q9 (q1 (q1 q)).2 q.2 && Nat.beq (q1 (q1 q)).1 q.1))
+    (List.range 7).all (fun j => validSmall (iterNat stepSmall j p)) &&
+    (let q := iterNat stepSmall 4 p
+     eqListNat (stepSmall q).2 q.2 && Nat.beq (stepSmall q).1 q.1 ||
+     eqListNat (stepSmall (stepSmall q)).2 q.2 && Nat.beq (stepSmall (stepSmall q)).1 q.1))
 
-lemma q47 : q50 = true := by decide
+lemma checkLargeN_true : checkLargeN = true := by decide
 
-lemma q52 {n : ℕ} (hn : 9 ≤ n) {p : ℕ × List ℕ} :
-    ∀ j : ℕ, (∀ i < j, q11 (q14 q1 i p) = true) →
-      (gn n)^[j] (M n p.1 p.2) = M n (q14 q1 j p).1 (q14 q1 j p).2
+lemma gn_iter_M {n : ℕ} (hn : 9 ≤ n) {p : ℕ × List ℕ} :
+    ∀ j : ℕ, (∀ i < j, validSmall (iterNat stepSmall i p) = true) →
+      (gn n)^[j] (M n p.1 p.2) = M n (iterNat stepSmall j p).1 (iterNat stepSmall j p).2
   | 0, _ => rfl
   | j + 1, hval => by
-    have h0 : q11 p = true := hval 0 (by omega)
-    have hrest : ∀ i < j, q11 (q14 q1 i (q1 p)) = true := by
+    have h0 : validSmall p = true := hval 0 (by omega)
+    have hrest : ∀ i < j, validSmall (iterNat stepSmall i (stepSmall p)) = true := by
       intro i hi
       exact hval (i + 1) (by omega)
-    rw [Function.iterate_succ_apply, gn_M hn h0, q52 hn j hrest]
+    rw [Function.iterate_succ_apply, gn_M hn h0, gn_iter_M hn j hrest]
     rfl
 
-lemma q40 {n : ℕ} (hn : 9 ≤ n) {C : Multiset ℕ}
-    (hC : q16 n C) (hC4 : C.toFinset.card ≤ 4) (hB4 : (gn n C).toFinset.card ≤ 4) :
+lemma gn_two_mem_initPairs {n : ℕ} (hn : 9 ≤ n) {C : Multiset ℕ}
+    (hC : TnStar n C) (hC4 : C.toFinset.card ≤ 4) (hB4 : (gn n C).toFinset.card ≤ 4) :
     ∃ p ∈ initPairs, gn n (gn n C) = M n p.1 p.2 := by
   set B := gn n C
   set k := C.toFinset.card
   have hn1 : 1 ≤ n := by omega
-  have hB : q16 n B := q7 hn1 hC.1
+  have hB : TnStar n B := gn_mem_TnStar hn1 hC.1
   have hk_pos : 1 ≤ k := by
     have hne : C ≠ 0 := by
       intro h0
@@ -869,7 +869,7 @@ lemma q40 {n : ℕ} (hn : 9 ≤ n) {C : Multiset ℕ}
       omega
     rcases Multiset.exists_mem_of_ne_zero hne with ⟨x, hx⟩
     exact Finset.card_pos.mpr ⟨x, Multiset.mem_toFinset.mpr hx⟩
-  have hc1 : B.count 1 = n - k := q44
+  have hc1 : B.count 1 = n - k := count_one_gn
   have hc1_pos : 0 < B.count 1 := by omega
   have h1_mem : 1 ∈ B.toFinset := Multiset.mem_toFinset.mpr (Multiset.count_pos.mp hc1_pos)
   let S' := B.toFinset.erase 1
@@ -909,13 +909,13 @@ lemma q40 {n : ℕ} (hn : 9 ≤ n) {C : Multiset ℕ}
     exact h0Λ (hu0 ▸ huΛ)
   have hl_len : l.length = Λ.card := by rw [← Multiset.coe_card, hl_coe]
   have hl_sum : l.sum = k := by rw [← Multiset.sum_coe, hl_coe, hsumΛ]
-  have hl_gen : l ∈ q18 1 l.length k :=
-    q29 l 1 l.length k hl_pw hl_min rfl hl_sum
+  have hl_gen : l ∈ genSorted 1 l.length k :=
+    mem_genSorted l 1 l.length k hl_pw hl_min rfl hl_sum
   refine ⟨(k - 1, l.map (fun u => 1 + u)), ?_, ?_⟩
   · simp only [initPairs, List.mem_flatMap, List.mem_map, List.mem_range]
     refine ⟨l.length, ⟨l.length - 1, by omega, by omega⟩, k, ⟨k - 1, by omega, by omega⟩, l, hl_gen, rfl⟩
   · have hB_val : B.toFinset.val = 1 ::ₘ S'.val := by
-      apply q4 B.toFinset.nodup
+      apply multiset_eq_of_nodup_mem B.toFinset.nodup
       · rw [Multiset.nodup_cons]
         exact ⟨Finset.notMem_erase 1 B.toFinset, S'.nodup⟩
       · intro x
@@ -943,27 +943,27 @@ lemma q40 {n : ℕ} (hn : 9 ≤ n) {C : Multiset ℕ}
     have hn2_eq : n - (1 + l.length) = n - 1 - l.length := by omega
     rw [hn1_eq, hn2_eq]
 
-lemma q56 {n : ℕ} {X : Multiset ℕ} (hn : 9 ≤ n) (hX : q16 n X) :
+lemma gn_large_n {n : ℕ} {X : Multiset ℕ} (hn : 9 ≤ n) (hX : TnStar n X) :
     ∃ m : ℕ, ∃ q ∈ ({1, 2, 3} : Finset ℕ), (gn n)^[m + q] X = (gn n)^[m] X := by
   have hn1 : 1 ≤ n := by omega
   set C := (gn n)^[2 * n] X
-  have hC : q16 n C := q21 hn1 (2 * n) hX
-  have hC4 : C.toFinset.card ≤ 4 := q12 hn1 hX
+  have hC : TnStar n C := gn_iterate_mem_TnStar hn1 (2 * n) hX
+  have hC4 : C.toFinset.card ≤ 4 := gn_iterate_two_mul_le_four hn1 hX
   have hB_eq : gn n C = (gn n)^[2 * n] (gn n X) := by
     rw [← Function.iterate_succ_apply' (gn n) (2 * n) X, Function.iterate_succ_apply]
   have hB4 : (gn n C).toFinset.card ≤ 4 := by
     rw [hB_eq]
-    exact q12 hn1 (q7 hn1 hX.1)
-  obtain ⟨p, hp_mem, hY_eq⟩ := q40 hn hC hC4 hB4
-  have hchk := q47
-  simp only [q50, List.all_eq_true, Bool.and_eq_true] at hchk
+    exact gn_iterate_two_mul_le_four hn1 (gn_mem_TnStar hn1 hX.1)
+  obtain ⟨p, hp_mem, hY_eq⟩ := gn_two_mem_initPairs hn hC hC4 hB4
+  have hchk := checkLargeN_true
+  simp only [checkLargeN, List.all_eq_true, Bool.and_eq_true] at hchk
   rcases hchk p hp_mem with ⟨hvals, hper⟩
-  have hval_lt : ∀ i < 6, q11 (q14 q1 i p) = true := by
+  have hval_lt : ∀ i < 6, validSmall (iterNat stepSmall i p) = true := by
     intro i hi
     exact hvals i (List.mem_range.mpr (by omega))
-  set q_pair := q14 q1 4 p
+  set q_pair := iterNat stepSmall 4 p
   have hiter4 : (gn n)^[4] (M n p.1 p.2) = M n q_pair.1 q_pair.2 :=
-    q52 hn 4 (fun i hi => hval_lt i (by omega))
+    gn_iter_M hn 4 (fun i hi => hval_lt i (by omega))
   have hbase : (gn n)^[2 * n + 6] X = M n q_pair.1 q_pair.2 := by
     calc (gn n)^[2 * n + 6] X
       _ = (gn n)^[4] ((gn n)^[2] ((gn n)^[2 * n] X)) := by
@@ -973,29 +973,29 @@ lemma q56 {n : ℕ} {X : Multiset ℕ} (hn : 9 ≤ n) (hX : q16 n X) :
           change (gn n)^[4] (gn n (gn n C)) = _
           rw [hY_eq]
       _ = M n q_pair.1 q_pair.2 := hiter4
-  simp only [Bool.or_eq_true, Bool.and_eq_true, q28, Nat.beq_eq] at hper
+  simp only [Bool.or_eq_true, Bool.and_eq_true, eqListNat_iff, Nat.beq_eq] at hper
   rcases hper with ⟨hq2, hq1⟩ | ⟨hq2, hq1⟩
-  · have hqp : q1 q_pair = q_pair := Prod.ext hq1 hq2
+  · have hqp : stepSmall q_pair = q_pair := Prod.ext hq1 hq2
     refine ⟨2 * n + 6, 1, by simp, ?_⟩
     rw [Nat.add_comm _ 1, Function.iterate_add_apply, Function.iterate_one, hbase,
         gn_M hn (hval_lt 4 (by omega)), hqp]
-  · have hqp : q1 (q1 q_pair) = q_pair := Prod.ext hq1 hq2
+  · have hqp : stepSmall (stepSmall q_pair) = q_pair := Prod.ext hq1 hq2
     refine ⟨2 * n + 6, 2, by simp, ?_⟩
     have heq2 : (gn n)^[(2 * n + 6) + 2] X = gn n (gn n ((gn n)^[2 * n + 6] X)) := by
       rw [Nat.add_comm _ 2, Function.iterate_add_apply]; rfl
-    have hv4 : q11 q_pair = true := hval_lt 4 (by omega)
-    have hv5 : q11 (q1 q_pair) = true := hval_lt 5 (by omega)
+    have hv4 : validSmall q_pair = true := hval_lt 4 (by omega)
+    have hv5 : validSmall (stepSmall q_pair) = true := hval_lt 5 (by omega)
     rw [heq2, hbase, gn_M hn hv4, gn_M hn hv5, hqp]
 
 lemma main_proof :
     ∀ f : ℕ →₀ ℕ, f ≠ 0 → 0 ∉ f.support →
       ∃ N : ℕ, ∃ q ∈ ({1, 2, 3} : Finset ℕ), step^[N + q] f = step^[N] f := by
   intro f hf h0
-  obtain ⟨N₀, _, hconst⟩ := q27 hf h0
+  obtain ⟨N₀, _, hconst⟩ := support_eventually_const hf h0
   set K := (step^[N₀] f).support
   set n := K.card
   have hn1 : 1 ≤ n :=
-    Finset.card_pos.mpr (Finsupp.support_nonempty_iff.mpr (q22 hf N₀))
+    Finset.card_pos.mpr (Finsupp.support_nonempty_iff.mpr (iterate_ne_zero hf N₀))
   let A : ℕ → Multiset ℕ := fun i => K.val.map (step^[N₀ + i] f)
   have hstep_A : ∀ i : ℕ,
       step^[N₀ + i + 1] f = Multiset.toFinsupp (K.val + A i) ∧
@@ -1007,7 +1007,7 @@ lemma main_proof :
     have hsupp_i1 : (step (step^[N₀ + i] f)).support = K := by
       rw [← hsucc_eq]
       exact hconst (N₀ + (i + 1)) (by omega)
-    have hcs := q37 hsupp_i hsupp_i1
+    have hcs := step_on_const_support hsupp_i hsupp_i1
     refine ⟨?_, ?_⟩
     · rw [Function.iterate_succ_apply']
       exact hcs.1
@@ -1023,14 +1023,14 @@ lemma main_proof :
   have hA0_card : (A 0).card = n := by
     dsimp [A, n]
     rw [Multiset.card_map, Finset.card_val]
-  have hA1_mem : q16 n (A 1) := by
+  have hA1_mem : TnStar n (A 1) := by
     rw [(hstep_A 0).2]
-    exact q7 hn1 hA0_card
+    exact gn_mem_TnStar hn1 hA0_card
   have hper_gn : ∃ m : ℕ, ∃ q ∈ ({1, 2, 3} : Finset ℕ),
       (gn n)^[m + q] (A 1) = (gn n)^[m] (A 1) := by
     by_cases hn8 : n ≤ 8
-    · exact q55 hn1 hn8 hA1_mem
-    · exact q56 (by omega) hA1_mem
+    · exact gn_small_n hn1 hn8 hA1_mem
+    · exact gn_large_n (by omega) hA1_mem
   rcases hper_gn with ⟨m, q, hq, hper⟩
   refine ⟨N₀ + (1 + m) + 1, q, hq, ?_⟩
   have hidx : N₀ + (1 + m) + 1 + q = N₀ + (1 + (m + q)) + 1 := by omega

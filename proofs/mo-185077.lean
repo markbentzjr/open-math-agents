@@ -1,9 +1,12 @@
 import OMAStatements.S_mo_185077
+import Mathlib
 
 open OMA.S_mo_185077
 
+namespace Proof_mo_185077
 
-theorem OMA.solution : type_of% @OMA.S_mo_185077.main := by
+theorem main : ∀ (P : Finset ℚ) (n : ℕ) (xs : List ℚ), (sums xs).Nodup →
+    ∏ j ∈ Finset.range n, (P.card - 4^(xs.length+j)) ≤ goodDraws P xs n := by
   intro P n
   induction n with
   | zero => intro xs h; simp [goodDraws,h]
@@ -46,3 +49,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_185077.main := by
         simpa [T,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using
           ih (x::xs) (safe x (Finset.mem_sdiff.mp hx).2)
       _ ≤ _ := Finset.sum_le_sum_of_subset Finset.sdiff_subset
+
+end Proof_mo_185077
+
+theorem OMA.solution : type_of% @OMA.S_mo_185077.main := Proof_mo_185077.main

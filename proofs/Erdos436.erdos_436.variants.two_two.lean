@@ -45,6 +45,7 @@ lemma OMA.nr {p q a : ℕ} [Fact p.Prime] [Fact q.Prime] (hp4 : p % 4 = 1) (hmod
 
 lemma OMA.low (p : ℕ) (hp : p.Prime) (h10 : 10 < p) (hpmod : p ≡ 437 [MOD 840]) : 9 ≤ r 2 2 p := by
   have := Fact.mk hp
+  let : Fact (Nat.Prime 3) := ⟨by decide⟩
   let : Fact (Nat.Prime 5) := ⟨by decide⟩
   let : Fact (Nat.Prime 7) := ⟨by decide⟩
   unfold Nat.ModEq at hpmod
@@ -71,11 +72,16 @@ lemma OMA.low (p : ℕ) (hp : p.Prime) (h10 : 10 < p) (hpmod : p ≡ 437 [MOD 84
   exact_mod_cast this
 
 theorem OMA.solution : type_of% @Erdos436.erdos_436.variants.two_two := by
-  rw [runLimsup, limsup_eq]
+  rw [Erdos436.runLimsup, Filter.limsup_eq]
   apply le_antisymm
-  · exact sInf_le (eventually_inf_principal.2 ((eventually_ge_atTop 11).mono fun p hp hq => OMA.up p hq (by omega)))
-  · refine le_sInf fun b hb => ?_
-    obtain ⟨B, hB⟩ := eventually_atTop.1 (eventually_inf_principal.1 hb)
+  · apply sInf_le
+    change ∀ᶠ p in (atTop ⊓ 𝓟 {p : ℕ | p.Prime}), r 2 2 p ≤ 9
+    apply eventually_inf_principal.mpr
+    filter_upwards [eventually_ge_atTop (11 : ℕ)] with p hp hprime
+    exact OMA.up p hprime (by omega)
+  · apply le_sInf
+    intro b hb
+    obtain ⟨B, hB⟩ := eventually_atTop.mp (eventually_inf_principal.mp (show ∀ᶠ p in (atTop ⊓ 𝓟 {p : ℕ | p.Prime}), r 2 2 p ≤ b from hb))
     obtain ⟨p, hp, hprime, hmod⟩ := Nat.forall_exists_prime_gt_and_modEq (max B 10)
       (q := 840) (a := 437) (by decide) (by decide)
     exact (OMA.low p hprime ((le_max_right B 10).trans_lt hp) hmod).trans

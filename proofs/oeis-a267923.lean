@@ -4,6 +4,9 @@ namespace OMA.S_oeis_a267923
 
 open PowerSeries
 
+
+
+
 lemma rule245 (l c x : Bool) : rule 245 l c x = (l || !x) := by
   cases l <;> cases c <;> cases x <;> decide
 
@@ -57,12 +60,18 @@ theorem recurrence (n : ℕ) (hn : 2 < n) :
   have h0 := nine_a (m + 3) (by omega)
   have h1 := nine_a (m + 2) (by omega)
   have h2 := nine_a (m + 1) (by omega)
-  simp only [pow_succ] at h0 h1 h2
+  have : 9 * (a (m + 3) : ℤ) = 9 * (101 * a (m + 2) - 100 * a (m + 1)) := by
+    rw [h0, mul_sub, mul_left_comm, h1, mul_left_comm, h2]; ring
   linarith
 
 lemma a0 : a 0 = 1 := by decide
-lemma a1 : a 1 = 11 := by decide
-lemma a2 : a 2 = 11011 := by decide
+
+/-- Control: the definition reproduces the listed a(3) and a(4) directly. -/
+example : a 3 = 1111011 ∧ a 4 = 111111011 := by decide +kernel
+lemma a1 : a 1 = 11 := by
+  have := nine_a 1 le_rfl; norm_num at this; omega
+lemma a2 : a 2 = 11011 := by
+  have := nine_a 2 (by norm_num); norm_num at this; omega
 
 /-- Barker's generating function, as an identity of formal power series. -/
 theorem gf : PowerSeries.mk (fun n => (a n : ℤ)) * ((1 - X) * (1 - 100 * X)) =

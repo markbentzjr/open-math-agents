@@ -1,10 +1,19 @@
 import OMAStatements.S_oeis_a289106
 import Mathlib
 
-open OMA.S_oeis_a289106 in
+namespace OMA.S_oeis_a289106
+
+lemma aval : a 4 = 17 := by
+  unfold a
+  rw [← show Nat.count (fun i => W i = 1) (17 - 1) = 4 - 1 by decide +kernel,
+    Nat.nth_count (p := fun i => W i = 1) (show W (17 - 1) = 1 by decide +kernel)]
+
+end OMA.S_oeis_a289106
+
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a289106.main) := by
   intro h
-  have e : Nat.nth (fun i => W i = 1) 3 = 16 :=
-    Nat.nth_count (p := fun i => W i = 1) (n := 16) (by decide +kernel)
-  have t := (h.2 4 le_rfl).2
-  norm_num [a,e] at t
+  have h1 := h.2 4 (by norm_num)
+  rw [OMA.S_oeis_a289106.aval] at h1
+  have h2 := h1.2
+  push_cast at h2
+  norm_num at h2

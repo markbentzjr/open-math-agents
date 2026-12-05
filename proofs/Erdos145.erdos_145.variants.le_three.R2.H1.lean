@@ -11,7 +11,7 @@ The conversion to squarefree gaps indexed by a real upper endpoint is new. -/
 namespace SquarefreeGapProof
 open Filter Finset Asymptotics Classical
 open scoped Topology BigOperators NNReal
-theorem q26
+theorem tendsto_tsum_nat_add_zero
     (f : ℕ → ℝ) (hf : Summable f) :
     Tendsto (fun R : ℕ => ∑' n : ℕ, f (n + R)) atTop (𝓝 0) := by
   have hpartial := hf.tendsto_sum_tsum_nat
@@ -27,12 +27,12 @@ theorem q26
     linarith
   simpa only [heq, sub_self] using hsub
 
-theorem q3
+theorem eventually_finset_tail_sum_le_of_summable
     (f : ℕ → ℝ) (hf : Summable f) (hf0 : ∀ n, 0 ≤ f n)
     (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ R : ℕ in atTop, ∀ T : Finset ℕ,
       (∀ r ∈ T, R ≤ r) → (∑ r ∈ T, f r) ≤ ε := by
-  have htend := q26 f hf
+  have htend := tendsto_tsum_nat_add_zero f hf
   have hev : ∀ᶠ R : ℕ in atTop, (∑' n : ℕ, f (n + R)) < ε :=
     (tendsto_order.1 htend).2 ε hε
   filter_upwards [hev] with R hR
@@ -58,7 +58,7 @@ theorem q3
   rw [hsum] at hle
   exact hle.trans hR.le
 
-lemma q49 (l : List ℕ) :
+lemma avoidList_periodic (l : List ℕ) :
     Function.Periodic (fun n : ℕ => ∀ a ∈ l, ¬ a ∣ n) l.prod := by
   intro n
   apply propext
@@ -70,51 +70,51 @@ lemma q49 (l : List ℕ) :
     apply hn a ha
     exact (Nat.dvd_add_iff_left (List.dvd_prod ha)).2 han
 
-noncomputable def q52 (p : ℕ → Prop) (n : ℕ) : ℕ := by
+noncomputable def divisorWitness (p : ℕ → Prop) (n : ℕ) : ℕ := by
   classical
   exact if h : ∃ a, p a ∧ a ∣ n then Classical.choose h else 0
 
-noncomputable def q48 (p : ℕ → Prop) [DecidablePred p]
+noncomputable def divisorWitnessRank (p : ℕ → Prop) [DecidablePred p]
     (n : ℕ) : ℕ :=
-  Nat.count p (q52 p n)
+  Nat.count p (divisorWitness p n)
 
-theorem q44 (p : ℕ → Prop) (n : ℕ)
+theorem divisorWitness_spec (p : ℕ → Prop) (n : ℕ)
     (h : ∃ a, p a ∧ a ∣ n) :
-    p (q52 p n) ∧ q52 p n ∣ n := by
-  rw [q52, dif_pos h]
+    p (divisorWitness p n) ∧ divisorWitness p n ∣ n := by
+  rw [divisorWitness, dif_pos h]
   exact Classical.choose_spec h
 
-theorem q39 (p : ℕ → Prop) [DecidablePred p]
+theorem nth_divisorWitnessRank (p : ℕ → Prop) [DecidablePred p]
     (n : ℕ) (h : ∃ a, p a ∧ a ∣ n) :
-    Nat.nth p (q48 p n) = q52 p n := by
-  exact Nat.nth_count (q44 p n h).1
+    Nat.nth p (divisorWitnessRank p n) = divisorWitness p n := by
+  exact Nat.nth_count (divisorWitness_spec p n h).1
 
-theorem q25 (p : ℕ → Prop) [DecidablePred p]
+theorem nth_divisorWitnessRank_dvd (p : ℕ → Prop) [DecidablePred p]
     (n : ℕ) (h : ∃ a, p a ∧ a ∣ n) :
-    Nat.nth p (q48 p n) ∣ n := by
-  rw [q39 p n h]
-  exact (q44 p n h).2
+    Nat.nth p (divisorWitnessRank p n) ∣ n := by
+  rw [nth_divisorWitnessRank p n h]
+  exact (divisorWitness_spec p n h).2
 
-theorem q7
+theorem le_divisorWitnessRank_of_avoid_prefix
     (p : ℕ → Prop) [DecidablePred p] (n R : ℕ)
     (hcov : ∃ a, p a ∧ a ∣ n)
     (havoid : ∀ a ∈ (List.range R).map (Nat.nth p), ¬a ∣ n) :
-    R ≤ q48 p n := by
+    R ≤ divisorWitnessRank p n := by
   by_contra hnot
-  have hr : q48 p n < R := by omega
-  apply havoid (Nat.nth p (q48 p n))
-  · exact List.mem_map.mpr ⟨q48 p n,
+  have hr : divisorWitnessRank p n < R := by omega
+  apply havoid (Nat.nth p (divisorWitnessRank p n))
+  · exact List.mem_map.mpr ⟨divisorWitnessRank p n,
       List.mem_range.mpr hr, rfl⟩
-  · exact q25 p n hcov
+  · exact nth_divisorWitnessRank_dvd p n hcov
 
-def q56 (S : Finset ℕ) (d : ℕ) : Finset ℕ :=
+def multiplesIn (S : Finset ℕ) (d : ℕ) : Finset ℕ :=
   S.filter fun n => d ∣ n
 
-theorem q18
+theorem multiplesIn_interval_card_le
     (S : Finset ℕ) (L G p : ℕ) (hp : 0 < p)
     (hinterval : ∀ n ∈ S, L ≤ n ∧ n ≤ L + G) :
-    (q56 S p).card ≤ G / p + 1 := by
-  let M := q56 S p
+    (multiplesIn S p).card ≤ G / p + 1 := by
+  let M := multiplesIn S p
   let f : ℕ → ℕ := fun n => (n - L) / p
   have hinj : Set.InjOn f (M : Set ℕ) := by
     intro x hx y hy heq
@@ -168,7 +168,7 @@ theorem q18
     _ ≤ (Finset.range (G / p + 1)).card := Finset.card_le_card himage
     _ = G / p + 1 := Finset.card_range _
 
-theorem q6
+theorem interval_label_card_le_reciprocal_mass
     (S : Finset ℕ) (L G : ℕ) (a label : ℕ → ℕ)
     (ha : ∀ r, 0 < a r)
     (hinterval : ∀ n ∈ S, L ≤ n ∧ n ≤ L + G)
@@ -184,7 +184,7 @@ theorem q6
       ((S.filter fun n => label n = r).card : ℝ) ≤
         (G : ℝ) * (a r : ℝ)⁻¹ + 1 := by
     intro r hr
-    have hsubset : (S.filter fun n => label n = r) ⊆ q56 S (a r) := by
+    have hsubset : (S.filter fun n => label n = r) ⊆ multiplesIn S (a r) := by
       intro n hn
       have hnS := (Finset.mem_filter.mp hn).1
       have hnr := (Finset.mem_filter.mp hn).2
@@ -192,7 +192,7 @@ theorem q6
       exact ⟨hnS, hnr ▸ hdiv n hnS⟩
     have hnat : (S.filter fun n => label n = r).card ≤ G / a r + 1 :=
       (Finset.card_le_card hsubset).trans
-        (q18 S L G (a r) (ha r) hinterval)
+        (multiplesIn_interval_card_le S L G (a r) (ha r) hinterval)
     have hcast : (((S.filter fun n => label n = r).card : ℕ) : ℝ) ≤
         ((G / a r + 1 : ℕ) : ℝ) := by exact_mod_cast hnat
     have hq : ((G / a r : ℕ) : ℝ) ≤ (G : ℝ) / (a r : ℝ) := Nat.cast_div_le
@@ -214,7 +214,43 @@ theorem q6
       rw [Finset.sum_add_distrib]
       simp [Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
 
-theorem q2
+theorem Finset.exists_subset_injOn_card_eq_image
+    {α β : Type*} [DecidableEq β]
+    (S : Finset α) (f : α → β) :
+    ∃ T : Finset α, T ⊆ S ∧ Set.InjOn f (T : Set α) ∧
+      T.card = (S.image f).card := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => exact ⟨∅, by simp⟩
+  | insert a s ha ih =>
+      obtain ⟨T, hTs, hinj, hcard⟩ := ih
+      by_cases him : f a ∈ s.image f
+      · refine ⟨T, hTs.trans (Finset.subset_insert a s), hinj, ?_⟩
+        rw [Finset.image_insert, Finset.card_insert_of_mem him]
+        exact hcard
+      · refine ⟨insert a T, ?_, ?_, ?_⟩
+        · intro y hy
+          rcases Finset.mem_insert.mp hy with rfl | hyT
+          · exact Finset.mem_insert_self _ _
+          · exact Finset.mem_insert_of_mem (hTs hyT)
+        · intro y hy z hz heq
+          rcases Finset.mem_insert.mp hy with rfl | hyT
+          · rcases Finset.mem_insert.mp hz with rfl | hzT
+            · rfl
+            · exfalso
+              apply him
+              exact Finset.mem_image.mpr ⟨z, hTs hzT, heq.symm⟩
+          · rcases Finset.mem_insert.mp hz with rfl | hzT
+            · exfalso
+              apply him
+              exact Finset.mem_image.mpr ⟨y, hTs hyT, heq⟩
+            · exact hinj hyT hzT heq
+        · rw [Finset.card_insert_of_notMem]
+          · rw [Finset.image_insert, Finset.card_insert_of_notMem him, hcard]
+          · intro haT
+            exact ha (hTs haT)
+
+theorem eventually_mul_count_le_of_isLittleO_sqrt
     (p : ℕ → Prop) [DecidablePred p]
     (h : (fun n : ℕ => (Nat.count p n : ℝ)) =o[atTop]
       (fun n : ℕ => Real.sqrt (n : ℝ)))
@@ -244,17 +280,20 @@ theorem q2
     nlinarith
   exact_mod_cast hcast
 
-def q54 (p : ℕ → Prop) (n : ℕ) : Prop :=
+def divisorSifted (p : ℕ → Prop) (n : ℕ) : Prop :=
   0 < n ∧ ∀ a, p a → ¬a ∣ n
 
-def q57 (q : ℕ → Prop) (d n : ℕ) : Prop :=
+noncomputable instance divisorSiftedDecidable (p : ℕ → Prop) :
+    DecidablePred (divisorSifted p) := Classical.decPred _
+
+def gapPattern (q : ℕ → Prop) (d n : ℕ) : Prop :=
   q n ∧ q (n + d) ∧ ∀ k, 0 < k → k < d → ¬q (n + k)
 
-noncomputable def q50 (q : ℕ → Prop) (H n : ℕ) : ℕ := by
+noncomputable def truncatedGapCost (q : ℕ → Prop) (H n : ℕ) : ℕ := by
   classical
-  exact ∑ d ∈ Finset.Ico 1 H, if q57 q d n then d ^ 2 else 0
+  exact ∑ d ∈ Finset.Ico 1 H, if gapPattern q d n then d ^ 2 else 0
 
-theorem q38
+theorem nth_consecutive_no_mem
     (q : ℕ → Prop) (hq : Set.Infinite {n | q n})
     (i n : ℕ) (hleft : Nat.nth q i < n)
     (hright : n < Nat.nth q (i + 1)) : ¬q n := by
@@ -268,10 +307,10 @@ theorem q38
   rw [hnth] at hmono
   exact (not_lt_of_ge hmono) hright
 
-theorem q30
+theorem gapPattern_nth_iff_gap_eq
     (q : ℕ → Prop) (hq : Set.Infinite {n | q n})
     (i d : ℕ) (hd : 0 < d) :
-    q57 q d (Nat.nth q i) ↔
+    gapPattern q d (Nat.nth q i) ↔
       Nat.nth q (i + 1) - Nat.nth q i = d := by
   classical
   have hbmono : StrictMono (Nat.nth q) := Nat.nth_strictMono hq
@@ -311,16 +350,16 @@ theorem q30
     · rw [← heq]
       exact hbi1
     · intro k hk0 hkd hkq
-      apply q38 q hq i (Nat.nth q i + k)
+      apply nth_consecutive_no_mem q hq i (Nat.nth q i + k)
       · omega
       · rw [heq]
         omega
       · exact hkq
 
-theorem q43
+theorem truncatedGapCost_nth
     (q : ℕ → Prop) (hq : Set.Infinite {n | q n})
     (H i : ℕ) :
-    q50 q H (Nat.nth q i) =
+    truncatedGapCost q H (Nat.nth q i) =
       if Nat.nth q (i + 1) - Nat.nth q i < H then
         (Nat.nth q (i + 1) - Nat.nth q i) ^ 2 else 0 := by
   classical
@@ -328,42 +367,42 @@ theorem q43
   have hg : 0 < g := Nat.sub_pos_of_lt (Nat.nth_strictMono hq (by omega))
   by_cases hgH : g < H
   · rw [if_pos hgH]
-    unfold q50
+    unfold truncatedGapCost
     have hgmem : g ∈ Finset.Ico 1 H := Finset.mem_Ico.mpr ⟨hg, hgH⟩
     rw [Finset.sum_eq_single g]
     · rw [if_pos]
-      exact q30 q hq i g hg |>.2 rfl
+      exact gapPattern_nth_iff_gap_eq q hq i g hg |>.2 rfl
     · intro d hdmem hdne
       rw [if_neg]
       intro hpat
-      have heq := (q30 q hq i d
+      have heq := (gapPattern_nth_iff_gap_eq q hq i d
         (by exact (Finset.mem_Ico.mp hdmem).1)).1 hpat
       exact hdne heq.symm
     · exact fun h => (h hgmem).elim
   · rw [if_neg hgH]
-    unfold q50
+    unfold truncatedGapCost
     apply Finset.sum_eq_zero
     intro d hdmem
     rw [if_neg]
     intro hpat
-    have heq := (q30 q hq i d
+    have heq := (gapPattern_nth_iff_gap_eq q hq i d
       (Finset.mem_Ico.mp hdmem).1).1 hpat
     have hdH := (Finset.mem_Ico.mp hdmem).2
     omega
 
-theorem q15
+theorem truncatedGapCost_eq_zero_of_not
     (q : ℕ → Prop) (H n : ℕ) (hn : ¬q n) :
-    q50 q H n = 0 := by
+    truncatedGapCost q H n = 0 := by
   classical
-  unfold q50
+  unfold truncatedGapCost
   apply Finset.sum_eq_zero
   intro d hd
   rw [if_neg]
   exact fun h => hn h.1
 
-theorem q45
+theorem gapPattern_periodic
     (q : ℕ → Prop) (P d : ℕ) (hq : Function.Periodic q P) :
-    Function.Periodic (q57 q d) P := by
+    Function.Periodic (gapPattern q d) P := by
   intro n
   apply propext
   constructor
@@ -389,22 +428,22 @@ theorem q45
       rw [show n + P + k = n + k + P by omega]
       exact hp.symm ▸ hint k hk0 hkd
 
-theorem q27
+theorem truncatedGapCost_periodic
     (q : ℕ → Prop) (H P : ℕ) (hq : Function.Periodic q P) :
-    Function.Periodic (q50 q H) P := by
+    Function.Periodic (truncatedGapCost q H) P := by
   intro n
-  unfold q50
+  unfold truncatedGapCost
   apply Finset.sum_congr rfl
   intro d hd
-  have hp := q45 q P d hq n
+  have hp := gapPattern_periodic q P d hq n
   rw [hp]
 
-theorem q10
+theorem truncatedGapCost_eq_of_window_agree
     (q r : ℕ → Prop) (H n : ℕ)
     (hagree : ∀ k, k ≤ H → (q (n + k) ↔ r (n + k))) :
-    q50 q H n = q50 r H n := by
+    truncatedGapCost q H n = truncatedGapCost r H n := by
   classical
-  unfold q50
+  unfold truncatedGapCost
   apply Finset.sum_congr rfl
   intro d hd
   have hdH := (Finset.mem_Ico.mp hd).2
@@ -422,12 +461,12 @@ theorem q10
     intro k hk0 hkd
     exact fun hk => hint k hk0 hkd ((hagree k (by omega)).mp hk)
 
-theorem q33 (q : ℕ → Prop) (H n : ℕ) :
-    q50 q H n ≤ H ^ 3 := by
+theorem truncatedGapCost_le_cube (q : ℕ → Prop) (H n : ℕ) :
+    truncatedGapCost q H n ≤ H ^ 3 := by
   classical
-  unfold q50
+  unfold truncatedGapCost
   calc
-    (∑ d ∈ Finset.Ico 1 H, if q57 q d n then d ^ 2 else 0) ≤
+    (∑ d ∈ Finset.Ico 1 H, if gapPattern q d n then d ^ 2 else 0) ≤
         ∑ d ∈ Finset.Ico 1 H, H ^ 2 := by
       apply Finset.sum_le_sum
       intro d hd
@@ -440,7 +479,7 @@ theorem q33 (q : ℕ → Prop) (H n : ℕ) :
       simp
     _ = H ^ 3 := by ring
 
-theorem q41
+theorem image_nth_range_count
     (q : ℕ → Prop) [DecidablePred q] (hq : Set.Infinite {n | q n}) (x : ℕ) :
     (Finset.range (Nat.count q x)).image (Nat.nth q) =
       (Finset.range x).filter q := by
@@ -459,54 +498,54 @@ theorem q41
     refine ⟨Nat.count q n, Finset.mem_range.mpr ?_, Nat.nth_count hnq⟩
     exact Nat.count_strict_mono hnq hnr
 
-theorem q16
+theorem sum_truncatedGapCost_eq_gap_sum
     (q : ℕ → Prop) [DecidablePred q] (hq : Set.Infinite {n | q n})
     (H x : ℕ) :
-    ∑ n ∈ Finset.range x, q50 q H n =
+    ∑ n ∈ Finset.range x, truncatedGapCost q H n =
       ∑ i ∈ (Finset.range (Nat.count q x)).filter
         (fun i => Nat.nth q (i + 1) - Nat.nth q i < H),
         (Nat.nth q (i + 1) - Nat.nth q i) ^ 2 := by
   classical
   let S := Finset.range (Nat.count q x)
   let B := (Finset.range x).filter q
-  have hfilter : (∑ n ∈ B, q50 q H n) =
-      ∑ n ∈ Finset.range x, q50 q H n := by
+  have hfilter : (∑ n ∈ B, truncatedGapCost q H n) =
+      ∑ n ∈ Finset.range x, truncatedGapCost q H n := by
     apply Finset.sum_subset (Finset.filter_subset _ _)
     intro n hnx hnB
-    apply q15 q H n
+    apply truncatedGapCost_eq_zero_of_not q H n
     intro hnq
     exact hnB (Finset.mem_filter.mpr ⟨hnx, hnq⟩)
   have himage : S.image (Nat.nth q) = B := by
-    simpa [S, B] using q41 q hq x
+    simpa [S, B] using image_nth_range_count q hq x
   rw [← hfilter, ← himage, Finset.sum_image]
   · rw [Finset.sum_filter]
-    change (∑ i ∈ S, q50 q H (Nat.nth q i)) =
+    change (∑ i ∈ S, truncatedGapCost q H (Nat.nth q i)) =
       ∑ i ∈ S, if Nat.nth q (i + 1) - Nat.nth q i < H then
         (Nat.nth q (i + 1) - Nat.nth q i) ^ 2 else 0
     apply Finset.sum_congr rfl
     intro i hi
-    rw [q43 q hq]
+    rw [truncatedGapCost_nth q hq]
   · exact (Nat.nth_injective hq).injOn
 
-def q47 (p : ℕ → Prop) (R n : ℕ) : Prop :=
+def finiteDivisorSifted (p : ℕ → Prop) (R n : ℕ) : Prop :=
   ∀ a ∈ (List.range R).map (Nat.nth p), ¬a ∣ n
 
-theorem q19 (p : ℕ → Prop) (R : ℕ) :
-    Function.Periodic (q47 p R)
+theorem finiteDivisorSifted_periodic (p : ℕ → Prop) (R : ℕ) :
+    Function.Periodic (finiteDivisorSifted p R)
       ((List.range R).map (Nat.nth p)).prod :=
-  q49 _
+  avoidList_periodic _
 
-theorem q31 (p : ℕ → Prop)
+theorem divisorSifted_imp_finite (p : ℕ → Prop)
     (hp : Set.Infinite {n | p n}) (R n : ℕ) :
-    q54 p n → q47 p R n := by
+    divisorSifted p n → finiteDivisorSifted p R n := by
   intro hn a ha
   rcases List.mem_map.mp ha with ⟨r, hr, rfl⟩
   exact hn.2 _ (Nat.nth_mem_of_infinite hp r)
 
-theorem q36
+theorem finiteDivisorSifted_pos
     (p : ℕ → Prop) (_hp : Set.Infinite {n | p n})
     (_hp2 : ∀ n, p n → 2 ≤ n) (R n : ℕ) (hR : 0 < R)
-    (hn : q47 p R n) : 0 < n := by
+    (hn : finiteDivisorSifted p R n) : 0 < n := by
   by_contra hn0
   have heq : n = 0 := by omega
   have hmem : Nat.nth p 0 ∈ (List.range R).map (Nat.nth p) :=
@@ -515,51 +554,51 @@ theorem q36
   rw [heq]
   exact dvd_zero _
 
-noncomputable def q53 (p : ℕ → Prop) (R M : ℕ) : Finset ℕ := by
+noncomputable def sieveMismatch (p : ℕ → Prop) (R M : ℕ) : Finset ℕ := by
   classical
   exact (Finset.range M).filter fun n =>
-    q47 p R n ∧ ¬q54 p n
+    finiteDivisorSifted p R n ∧ ¬divisorSifted p n
 
-theorem q23
+theorem sieveMismatch_card_cast_le
     (p : ℕ → Prop) [DecidablePred p] (hp : Set.Infinite {n | p n})
     (hp2 : ∀ n, p n → 2 ≤ n)
     (R M : ℕ) (hR : 0 < R) (ε : ℝ)
     (htail : ∀ T : Finset ℕ, (∀ r ∈ T, R ≤ r) →
       (∑ r ∈ T, ((Nat.nth p r : ℝ)⁻¹)) ≤ ε) :
-    ((q53 p R M).card : ℝ) ≤
+    ((sieveMismatch p R M).card : ℝ) ≤
       (M : ℝ) * ε + (Nat.count p M : ℝ) := by
   classical
-  let S := q53 p R M
-  let rank := q48 p
+  let S := sieveMismatch p R M
+  let rank := divisorWitnessRank p
   let a := Nat.nth p
   have hinterval : ∀ n ∈ S, 0 ≤ n ∧ n ≤ 0 + M := by
     intro n hn
-    have hh : n ∈ q53 p R M := by simpa [S] using hn
+    have hh : n ∈ sieveMismatch p R M := by simpa [S] using hn
     have hnr := Finset.mem_range.mp (Finset.mem_filter.mp hh).1
     omega
-  have hfinite : ∀ n ∈ S, q47 p R n := by
+  have hfinite : ∀ n ∈ S, finiteDivisorSifted p R n := by
     intro n hn
-    have hh : n ∈ q53 p R M := by simpa [S] using hn
+    have hh : n ∈ sieveMismatch p R M := by simpa [S] using hn
     exact (Finset.mem_filter.mp hh).2.1
-  have hnotfull : ∀ n ∈ S, ¬q54 p n := by
+  have hnotfull : ∀ n ∈ S, ¬divisorSifted p n := by
     intro n hn
-    have hh : n ∈ q53 p R M := by simpa [S] using hn
+    have hh : n ∈ sieveMismatch p R M := by simpa [S] using hn
     exact (Finset.mem_filter.mp hh).2.2
   have hpos : ∀ n ∈ S, 0 < n := by
     intro n hn
-    exact q36 p hp hp2 R n hR (hfinite n hn)
+    exact finiteDivisorSifted_pos p hp hp2 R n hR (hfinite n hn)
   have hcov : ∀ n ∈ S, ∃ d, p d ∧ d ∣ n := by
     intro n hn
     have hnf := hnotfull n hn
-    rw [q54] at hnf
+    rw [divisorSifted] at hnf
     push Not at hnf
     exact hnf (hpos n hn)
   have hdvd : ∀ n ∈ S, a (rank n) ∣ n := by
     intro n hn
-    exact q25 p n (hcov n hn)
+    exact nth_divisorWitnessRank_dvd p n (hcov n hn)
   have hrank : ∀ n ∈ S, R ≤ rank n := by
     intro n hn
-    apply q7 p n R (hcov n hn)
+    apply le_divisorWitnessRank_of_avoid_prefix p n R (hcov n hn)
     exact hfinite n hn
   have hmass : (∑ r ∈ S.image rank, ((a r : ℝ)⁻¹)) ≤ ε := by
     apply htail
@@ -571,7 +610,7 @@ theorem q23
     dsimp [a]
     have hh := hp2 _ (Nat.nth_mem_of_infinite hp r)
     exact lt_of_lt_of_le (by omega : 0 < 2) hh
-  have hcharge0 := q6
+  have hcharge0 := interval_label_card_le_reciprocal_mass
     S 0 M a rank ha hinterval hdvd
   have hcharge : (S.card : ℝ) ≤
       (M : ℝ) * ε + ((S.image rank).card : ℝ) := by
@@ -584,82 +623,82 @@ theorem q23
       intro r hr
       apply Finset.mem_range.mpr
       rcases Finset.mem_image.mp hr with ⟨n, hn, rfl⟩
-      have hh : n ∈ q53 p R M := by simpa [S] using hn
+      have hh : n ∈ sieveMismatch p R M := by simpa [S] using hn
       have hnM := Finset.mem_range.mp (Finset.mem_filter.mp hh).1
       have hale : a (rank n) ≤ n := Nat.le_of_dvd (hpos n hn) (hdvd n hn)
       exact (Nat.lt_nth_iff_count_lt hp).2 (lt_of_le_of_lt hale hnM)
     simpa using Finset.card_le_card hsubset
   dsimp [S] at hcharge ⊢
   calc
-    ((q53 p R M).card : ℝ) ≤
-        (M : ℝ) * ε + ((q53 p R M).image rank).card := by
+    ((sieveMismatch p R M).card : ℝ) ≤
+        (M : ℝ) * ε + ((sieveMismatch p R M).image rank).card := by
       simpa using hcharge
     _ ≤ (M : ℝ) * ε + (Nat.count p M : ℝ) := by
       gcongr
 
-noncomputable def q55 (p : ℕ → Prop) (R H x : ℕ) : Finset ℕ := by
+noncomputable def badGapStarts (p : ℕ → Prop) (R H x : ℕ) : Finset ℕ := by
   classical
   exact (Finset.range (H + 1)).biUnion fun k =>
-    (Finset.range x).filter fun n => n + k ∈ q53 p R (x + H + 1)
+    (Finset.range x).filter fun n => n + k ∈ sieveMismatch p R (x + H + 1)
 
-theorem q28 (p : ℕ → Prop) (R H x : ℕ) :
-    q55 p R H x ⊆ Finset.range x := by
+theorem badGapStarts_subset_range (p : ℕ → Prop) (R H x : ℕ) :
+    badGapStarts p R H x ⊆ Finset.range x := by
   classical
   intro n hn
   rcases Finset.mem_biUnion.mp hn with ⟨k, hk, hnk⟩
   exact (Finset.mem_filter.mp hnk).1
 
-theorem q42 (p : ℕ → Prop) (R H x : ℕ) :
-    (q55 p R H x).card ≤
-      (H + 1) * (q53 p R (x + H + 1)).card := by
+theorem badGapStarts_card_le (p : ℕ → Prop) (R H x : ℕ) :
+    (badGapStarts p R H x).card ≤
+      (H + 1) * (sieveMismatch p R (x + H + 1)).card := by
   classical
-  unfold q55
+  unfold badGapStarts
   have hfiber : ∀ k ∈ Finset.range (H + 1),
       ((Finset.range x).filter fun n =>
-        n + k ∈ q53 p R (x + H + 1)).card ≤
-          (q53 p R (x + H + 1)).card := by
+        n + k ∈ sieveMismatch p R (x + H + 1)).card ≤
+          (sieveMismatch p R (x + H + 1)).card := by
     intro k hk
     let T := (Finset.range x).filter fun n =>
-      n + k ∈ q53 p R (x + H + 1)
+      n + k ∈ sieveMismatch p R (x + H + 1)
     have himage : T.image (fun n => n + k) ⊆
-        q53 p R (x + H + 1) := by
+        sieveMismatch p R (x + H + 1) := by
       intro m hm
       rcases Finset.mem_image.mp hm with ⟨n, hn, rfl⟩
       exact (Finset.mem_filter.mp hn).2
     calc
       ((Finset.range x).filter fun n =>
-          n + k ∈ q53 p R (x + H + 1)).card = T.card := rfl
+          n + k ∈ sieveMismatch p R (x + H + 1)).card = T.card := rfl
       _ = (T.image (fun n => n + k)).card :=
         (Finset.card_image_of_injective T (add_left_injective k)).symm
-      _ ≤ (q53 p R (x + H + 1)).card :=
+      _ ≤ (sieveMismatch p R (x + H + 1)).card :=
         Finset.card_le_card himage
   have h := Finset.card_biUnion_le_card_mul (Finset.range (H + 1))
     (fun k => (Finset.range x).filter fun n =>
-      n + k ∈ q53 p R (x + H + 1))
-    (q53 p R (x + H + 1)).card hfiber
+      n + k ∈ sieveMismatch p R (x + H + 1))
+    (sieveMismatch p R (x + H + 1)).card hfiber
   simpa using h
 
-theorem q17
+theorem sieve_window_agree_of_not_bad
     (p : ℕ → Prop)
     (hp : Set.Infinite {n | p n}) (R H x n : ℕ)
-    (hnx : n < x) (hgood : n ∉ q55 p R H x) :
+    (hnx : n < x) (hgood : n ∉ badGapStarts p R H x) :
     ∀ k, k ≤ H →
-      (q54 p (n + k) ↔ q47 p R (n + k)) := by
+      (divisorSifted p (n + k) ↔ finiteDivisorSifted p R (n + k)) := by
   classical
   intro k hk
   have hkRange : k ∈ Finset.range (H + 1) := Finset.mem_range.mpr (by omega)
   constructor
-  · exact q31 p hp R (n + k)
+  · exact divisorSifted_imp_finite p hp R (n + k)
   · intro hfinite
     by_contra hfull
-    have hm : n + k ∈ q53 p R (x + H + 1) := by
+    have hm : n + k ∈ sieveMismatch p R (x + H + 1) := by
       apply Finset.mem_filter.mpr
       exact ⟨Finset.mem_range.mpr (by omega), hfinite, hfull⟩
     apply hgood
     apply Finset.mem_biUnion.mpr
     exact ⟨k, hkRange, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hnx, hm⟩⟩
 
-theorem q37
+theorem sum_range_mul_periodic
     (f : ℕ → ℕ) (P : ℕ) (hf : Function.Periodic f P) (q : ℕ) :
     ∑ n ∈ Finset.range (q * P), f n =
       q * ∑ n ∈ Finset.range P, f n := by
@@ -672,7 +711,7 @@ theorem q37
     intro n hn
     simpa [Nat.add_comm, Nat.mul_comm] using (hf.nat_mul q n)
 
-theorem q24
+theorem sum_range_periodic_div_mod
     (f : ℕ → ℕ) (P x : ℕ) (hf : Function.Periodic f P) :
     ∑ n ∈ Finset.range x, f n =
       (x / P) * (∑ n ∈ Finset.range P, f n) +
@@ -683,13 +722,13 @@ theorem q24
   · have hx : x = (x / P) * P + x % P := by
       simpa [Nat.mul_comm, Nat.add_comm] using (Nat.mod_add_div x P).symm
     conv_lhs => rw [hx]
-    rw [Finset.sum_range_add, q37 f P hf]
+    rw [Finset.sum_range_add, sum_range_mul_periodic f P hf]
     congr 1
     apply Finset.sum_congr rfl
     intro n hn
     simpa [Nat.mul_comm, Nat.add_comm] using (hf.nat_mul (x / P) n)
 
-theorem q32 (P : ℕ) (hP : 0 < P) :
+theorem tendsto_nat_div_cast_div (P : ℕ) (hP : 0 < P) :
     Tendsto (fun x : ℕ => ((x / P : ℕ) : ℝ) / (x : ℝ))
       atTop (𝓝 (1 / (P : ℝ))) := by
   have hm := tendsto_mod_div_atTop_nhds_zero_nat hP
@@ -710,7 +749,7 @@ theorem q32 (P : ℕ) (hP : 0 < P) :
   field_simp
   nlinarith
 
-theorem q21
+theorem tendsto_periodic_nat_average
     (f : ℕ → ℕ) (P : ℕ) (hP : 0 < P)
     (hf : Function.Periodic f P) :
     Tendsto (fun x : ℕ =>
@@ -732,20 +771,20 @@ theorem q21
     · exact Filter.Eventually.of_forall (fun x => by exact_mod_cast hrem0 x)
     · exact Filter.Eventually.of_forall (fun x => by exact_mod_cast hremS x)
     · exact tendsto_natCast_atTop_atTop
-  have hq := (q32 P hP).mul_const (S : ℝ)
+  have hq := (tendsto_nat_div_cast_div P hP).mul_const (S : ℝ)
   have hsum := hq.add hremT
   have hlim : (1 / (P : ℝ)) * (S : ℝ) + 0 = (S : ℝ) / (P : ℝ) := by ring
   rw [hlim] at hsum
   apply hsum.congr'
   filter_upwards [eventually_ge_atTop 1] with x hx
   have hxR : (0 : ℝ) < x := by exact_mod_cast hx
-  have hdecomp := q24 f P x hf
+  have hdecomp := sum_range_periodic_div_mod f P x hf
   dsimp [S, rem] at hdecomp ⊢
   rw [hdecomp]
   norm_num only [Nat.cast_add, Nat.cast_mul]
   field_simp
 
-theorem q40
+theorem tendsto_count_add_div
     (p : ℕ → Prop) [DecidablePred p]
     (h : (fun n : ℕ => (Nat.count p n : ℝ)) =o[atTop]
       (fun n : ℕ => Real.sqrt (n : ℝ)))
@@ -764,7 +803,7 @@ theorem q40
       have htwo : (0 : ℝ) < 2 / b := by positivity
       exact_mod_cast (lt_trans htwo hN)
     obtain ⟨N0, hN0⟩ := Filter.eventually_atTop.mp
-      (q2 p h N hNpos)
+      (eventually_mul_count_le_of_isLittleO_sqrt p h N hNpos)
     filter_upwards [eventually_ge_atTop (max N0 (max c 1))] with x hx
     have hxN0 : N0 ≤ x + c := le_trans (le_trans (le_max_left _ _) hx) (Nat.le_add_right x c)
     have hlin := hN0 (x + c) hxN0
@@ -784,7 +823,7 @@ theorem q40
     rw [div_lt_iff₀ hxpos]
     nlinarith
 
-theorem q4
+theorem exists_tendsto_of_uniform_eventual_approx
     (f : ℕ → ℝ) (approx : ℕ → ℕ → ℝ)
     (hclose : ∀ ε : ℝ, 0 < ε → ∃ H : ℕ,
       ∀ᶠ x : ℕ in atTop, |f x - approx H x| < ε)
@@ -820,7 +859,7 @@ theorem q4
     nlinarith
   exact cauchySeq_tendsto_of_complete hcauchy
 
-theorem q12
+theorem abs_cast_sum_sub_sum_le_card_mul
     (S B : Finset ℕ) (f g : ℕ → ℕ) (K : ℕ)
     (hBS : B ⊆ S)
     (hf : ∀ n ∈ B, f n ≤ K) (hg : ∀ n ∈ B, g n ≤ K)
@@ -859,28 +898,28 @@ theorem q12
   have hgn : (0 : ℝ) ≤ ((∑ n ∈ B, g n : ℕ) : ℝ) := by positivity
   constructor <;> linarith
 
-noncomputable def q35
+noncomputable def fullTruncatedGapAverage
     (p : ℕ → Prop) (H x : ℕ) : ℝ :=
-  ((∑ n ∈ Finset.range x, q50 (q54 p) H n : ℕ) : ℝ) /
+  ((∑ n ∈ Finset.range x, truncatedGapCost (divisorSifted p) H n : ℕ) : ℝ) /
     (x : ℝ)
 
-noncomputable def q29
+noncomputable def finiteTruncatedGapAverage
     (p : ℕ → Prop) (R H x : ℕ) : ℝ :=
-  ((∑ n ∈ Finset.range x, q50 (q47 p R) H n : ℕ) : ℝ) /
+  ((∑ n ∈ Finset.range x, truncatedGapCost (finiteDivisorSifted p R) H n : ℕ) : ℝ) /
     (x : ℝ)
 
-noncomputable def q34
+noncomputable def finiteTruncatedGapLimit
     (p : ℕ → Prop) (R H : ℕ) : ℝ :=
   let P := ((List.range R).map (Nat.nth p)).prod
   ((∑ n ∈ Finset.range P,
-      q50 (q47 p R) H n : ℕ) : ℝ) / (P : ℝ)
+      truncatedGapCost (finiteDivisorSifted p R) H n : ℕ) : ℝ) / (P : ℝ)
 
-theorem q11
+theorem finiteTruncatedGapAverage_tendsto
     (p : ℕ → Prop)
     (hp : Set.Infinite {n | p n}) (hp2 : ∀ n, p n → 2 ≤ n)
     (R H : ℕ) :
-    Tendsto (q29 p R H) atTop
-      (𝓝 (q34 p R H)) := by
+    Tendsto (finiteTruncatedGapAverage p R H) atTop
+      (𝓝 (finiteTruncatedGapLimit p R H)) := by
   let P := ((List.range R).map (Nat.nth p)).prod
   have hP : 0 < P := by
     apply List.prod_pos
@@ -888,39 +927,39 @@ theorem q11
     rcases List.mem_map.mp ha with ⟨r, hr, rfl⟩
     have hh := hp2 _ (Nat.nth_mem_of_infinite hp r)
     exact lt_of_lt_of_le (by omega : 0 < 2) hh
-  have hper := q27 (q47 p R) H P
-    (q19 p R)
+  have hper := truncatedGapCost_periodic (finiteDivisorSifted p R) H P
+    (finiteDivisorSifted_periodic p R)
   change Tendsto (fun x : ℕ =>
       ((∑ n ∈ Finset.range x,
-        q50 (q47 p R) H n : ℕ) : ℝ) / (x : ℝ))
+        truncatedGapCost (finiteDivisorSifted p R) H n : ℕ) : ℝ) / (x : ℝ))
     atTop (𝓝 (((∑ n ∈ Finset.range P,
-      q50 (q47 p R) H n : ℕ) : ℝ) / (P : ℝ)))
+      truncatedGapCost (finiteDivisorSifted p R) H n : ℕ) : ℝ) / (P : ℝ)))
   simpa only [Nat.cast_sum] using
-    q21
-      (q50 (q47 p R) H) P hP hper
+    tendsto_periodic_nat_average
+      (truncatedGapCost (finiteDivisorSifted p R) H) P hP hper
 
-theorem q9
+theorem full_finite_truncated_sum_difference
     (p : ℕ → Prop)
     (hp : Set.Infinite {n | p n}) (R H x : ℕ) :
     |((∑ n ∈ Finset.range x,
-        q50 (q54 p) H n : ℕ) : ℝ) -
+        truncatedGapCost (divisorSifted p) H n : ℕ) : ℝ) -
       ((∑ n ∈ Finset.range x,
-        q50 (q47 p R) H n : ℕ) : ℝ)| ≤
-      ((q55 p R H x).card : ℝ) * (H ^ 3 : ℕ) := by
+        truncatedGapCost (finiteDivisorSifted p R) H n : ℕ) : ℝ)| ≤
+      ((badGapStarts p R H x).card : ℝ) * (H ^ 3 : ℕ) := by
   classical
-  apply q12
-    (Finset.range x) (q55 p R H x)
-  · exact q28 p R H x
+  apply abs_cast_sum_sub_sum_le_card_mul
+    (Finset.range x) (badGapStarts p R H x)
+  · exact badGapStarts_subset_range p R H x
   · intro n hn
-    exact q33 _ H n
+    exact truncatedGapCost_le_cube _ H n
   · intro n hn
-    exact q33 _ H n
+    exact truncatedGapCost_le_cube _ H n
   · intro n hnx hgood
-    apply q10
-    exact q17 p hp R H x n
+    apply truncatedGapCost_eq_of_window_agree
+    exact sieve_window_agree_of_not_bad p hp R H x n
       (Finset.mem_range.mp hnx) hgood
 
-theorem q1
+theorem exists_prefix_eventually_full_finite_close
     (p : ℕ → Prop) [DecidablePred p]
     (hp : Set.Infinite {n | p n}) (hp2 : ∀ n, p n → 2 ≤ n)
     (hcount : (fun n : ℕ => (Nat.count p n : ℝ)) =o[atTop]
@@ -928,21 +967,21 @@ theorem q1
     (hsum : Summable fun r : ℕ => ((Nat.nth p r : ℝ)⁻¹))
     (H : ℕ) (ε : ℝ) (hε : 0 < ε) :
     ∃ R, ∀ᶠ x : ℕ in atTop,
-      |q35 p H x - q29 p R H x| < ε := by
+      |fullTruncatedGapAverage p H x - finiteTruncatedGapAverage p R H x| < ε := by
   classical
   by_cases hH : H = 0
   · subst H
     refine ⟨0, Filter.Eventually.of_forall ?_⟩
     intro x
-    simp [q35, q29,
-      q50, hε]
+    simp [fullTruncatedGapAverage, finiteTruncatedGapAverage,
+      truncatedGapCost, hε]
   · have hHpos : 0 < H := Nat.pos_of_ne_zero hH
     let K : ℕ := (H + 1) * H ^ 3
     have hK : 0 < K := by dsimp [K]; positivity
     have hKR : (0 : ℝ) < K := by exact_mod_cast hK
     let δ : ℝ := ε / (4 * (K : ℝ))
     have hδ : 0 < δ := by dsimp [δ]; positivity
-    have htailEv := q3
+    have htailEv := eventually_finset_tail_sum_le_of_summable
       (fun r : ℕ => ((Nat.nth p r : ℝ)⁻¹)) hsum
       (fun r => inv_nonneg.mpr (by positivity)) δ hδ
     obtain ⟨R, htail, hR⟩ :=
@@ -957,7 +996,7 @@ theorem q1
     have hM2 : ∀ᶠ x : ℕ in atTop,
         (((x + (H + 1) : ℕ) : ℝ) / (x : ℝ)) < 2 :=
       (tendsto_order.1 hMlim).2 2 (by norm_num)
-    have hClim := q40 p hcount (H + 1)
+    have hClim := tendsto_count_add_div p hcount (H + 1)
     have hsmallPos : 0 < ε / (2 * (K : ℝ)) := by positivity
     have hCsmall : ∀ᶠ x : ℕ in atTop,
         (Nat.count p (x + (H + 1)) : ℝ) / (x : ℝ) <
@@ -968,32 +1007,32 @@ theorem q1
     have hxR : (0 : ℝ) < x := by exact_mod_cast hx
     let M : ℕ := x + H + 1
     have hMeq : M = x + (H + 1) := by dsimp [M]; omega
-    have hbad := q42 p R H x
-    have hmis := q23 p hp hp2 R M hRpos δ htail
-    have hnum0 := q9 p hp R H x
-    have hbadR : ((q55 p R H x).card : ℝ) ≤
-        ((H + 1) : ℝ) * ((q53 p R M).card : ℝ) := by
+    have hbad := badGapStarts_card_le p R H x
+    have hmis := sieveMismatch_card_cast_le p hp hp2 R M hRpos δ htail
+    have hnum0 := full_finite_truncated_sum_difference p hp R H x
+    have hbadR : ((badGapStarts p R H x).card : ℝ) ≤
+        ((H + 1) : ℝ) * ((sieveMismatch p R M).card : ℝ) := by
       exact_mod_cast (by simpa [M] using hbad)
     have hnum :
         |((∑ n ∈ Finset.range x,
-            q50 (q54 p) H n : ℕ) : ℝ) -
+            truncatedGapCost (divisorSifted p) H n : ℕ) : ℝ) -
           ((∑ n ∈ Finset.range x,
-            q50 (q47 p R) H n : ℕ) : ℝ)| ≤
+            truncatedGapCost (finiteDivisorSifted p R) H n : ℕ) : ℝ)| ≤
         (K : ℝ) * ((M : ℝ) * δ + (Nat.count p M : ℝ)) := by
       calc
-        _ ≤ ((q55 p R H x).card : ℝ) * (H ^ 3 : ℕ) := hnum0
-        _ ≤ (((H + 1) : ℝ) * ((q53 p R M).card : ℝ)) *
+        _ ≤ ((badGapStarts p R H x).card : ℝ) * (H ^ 3 : ℕ) := hnum0
+        _ ≤ (((H + 1) : ℝ) * ((sieveMismatch p R M).card : ℝ)) *
               (H ^ 3 : ℕ) := by gcongr
-        _ = (K : ℝ) * ((q53 p R M).card : ℝ) := by
+        _ = (K : ℝ) * ((sieveMismatch p R M).card : ℝ) := by
           dsimp [K]
           norm_num only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_pow]
           ring
         _ ≤ (K : ℝ) * ((M : ℝ) * δ + (Nat.count p M : ℝ)) := by
           exact mul_le_mul_of_nonneg_left hmis hKR.le
     change |(((∑ n ∈ Finset.range x,
-        q50 (q54 p) H n : ℕ) : ℝ) / (x : ℝ)) -
+        truncatedGapCost (divisorSifted p) H n : ℕ) : ℝ) / (x : ℝ)) -
       (((∑ n ∈ Finset.range x,
-        q50 (q47 p R) H n : ℕ) : ℝ) / (x : ℝ))| < ε
+        truncatedGapCost (finiteDivisorSifted p R) H n : ℕ) : ℝ) / (x : ℝ))| < ε
     rw [← sub_div, abs_div, abs_of_pos hxR]
     calc
       _ ≤ ((K : ℝ) * ((M : ℝ) * δ + (Nat.count p M : ℝ))) / (x : ℝ) :=
@@ -1021,25 +1060,25 @@ theorem q1
             _ = ε / 2 := by field_simp
         nlinarith
 
-theorem q8
+theorem exists_fullTruncatedGapAverage_limit
     (p : ℕ → Prop) [DecidablePred p]
     (hp : Set.Infinite {n | p n}) (hp2 : ∀ n, p n → 2 ≤ n)
     (hcount : (fun n : ℕ => (Nat.count p n : ℝ)) =o[atTop]
       (fun n : ℕ => Real.sqrt (n : ℝ)))
     (hsum : Summable fun r : ℕ => ((Nat.nth p r : ℝ)⁻¹))
     (H : ℕ) :
-    ∃ L : ℝ, Tendsto (q35 p H) atTop (𝓝 L) := by
-  apply q4
-    (q35 p H)
-    (fun R => q29 p R H)
+    ∃ L : ℝ, Tendsto (fullTruncatedGapAverage p H) atTop (𝓝 L) := by
+  apply exists_tendsto_of_uniform_eventual_approx
+    (fullTruncatedGapAverage p H)
+    (fun R => finiteTruncatedGapAverage p R H)
   · intro ε hε
-    exact q1
+    exact exists_prefix_eventually_full_finite_close
       p hp hp2 hcount hsum H ε hε
   · intro R
-    exact ⟨q34 p R H,
-      q11 p hp hp2 R H⟩
+    exact ⟨finiteTruncatedGapLimit p R H,
+      finiteTruncatedGapAverage_tendsto p hp hp2 R H⟩
 
-theorem q13 (a : ℕ → ℕ)
+theorem summable_inv_of_eventually_sq_le (a : ℕ → ℕ)
     (h : ∀ᶠ n in atTop, (n + 1) ^ 2 ≤ a n) :
     Summable (fun n : ℕ => ((a n : ℝ)⁻¹)) := by
   have hs : Summable (fun n : ℕ => ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
@@ -1056,12 +1095,12 @@ theorem q13 (a : ℕ → ℕ)
   rw [inv_le_inv₀ ha hb]
   exact_mod_cast hn
 
-theorem q5 (p : ℕ → Prop) [DecidablePred p]
+theorem summable_inv_nth_of_count_isLittleO_sqrt (p : ℕ → Prop) [DecidablePred p]
     (hp : Set.Infinite {n | p n})
     (hcount : (fun x : ℕ => (Nat.count p x : ℝ)) =o[atTop]
       (fun x : ℕ => Real.sqrt (x : ℝ))) :
     Summable (fun n : ℕ => ((Nat.nth p n : ℝ)⁻¹)) := by
-  apply q13
+  apply summable_inv_of_eventually_sq_le
   have ht : Tendsto (Nat.nth p) atTop atTop :=
     (Nat.nth_injective hp).nat_tendsto_atTop
   have hb := hcount.bound (by norm_num : (0 : ℝ) < 1 / 2)
@@ -1087,10 +1126,13 @@ theorem q5 (p : ℕ → Prop) [DecidablePred p]
     nlinarith
   exact_mod_cast hcast
 
-def q46 (A : Set ℕ) (n : ℕ) : Prop := n ∈ A ∧ 2 ≤ n
+def restrictedForbidden (A : Set ℕ) (n : ℕ) : Prop := n ∈ A ∧ 2 ≤ n
 
-theorem q14 (A : Set ℕ) (x : ℕ) :
-    Nat.count (q46 A) x ≤
+noncomputable instance restrictedForbiddenDecidable (A : Set ℕ) :
+    DecidablePred (restrictedForbidden A) := Classical.decPred _
+
+theorem restricted_count_le_original_Icc (A : Set ℕ) (x : ℕ) :
+    Nat.count (restrictedForbidden A) x ≤
       ((Finset.Icc 1 x).filter (· ∈ A)).card := by
   rw [Nat.count_eq_card_filter_range]
   apply Finset.card_le_card
@@ -1100,19 +1142,19 @@ theorem q14 (A : Set ℕ) (x : ℕ) :
   apply Finset.mem_filter.mpr
   exact ⟨Finset.mem_Icc.mpr ⟨le_trans (by omega : 1 ≤ 2) hnp.2, hnr.le⟩, hnp.1⟩
 
-theorem q22
+theorem restricted_count_isLittleO
     (A : Set ℕ)
     (hA : (fun x : ℕ => (((Finset.Icc 1 x).filter (· ∈ A)).card : ℝ))
       =o[atTop] (fun x : ℕ => Real.sqrt (x : ℝ))) :
-    (fun x : ℕ => (Nat.count (q46 A) x : ℝ))
+    (fun x : ℕ => (Nat.count (restrictedForbidden A) x : ℝ))
       =o[atTop] (fun x : ℕ => Real.sqrt (x : ℝ)) := by
   apply Asymptotics.IsLittleO.of_bound
   intro c hc
   have hb := hA.bound hc
   filter_upwards [hb] with x hx
-  have hleR : (Nat.count (q46 A) x : ℝ) ≤
+  have hleR : (Nat.count (restrictedForbidden A) x : ℝ) ≤
       (((Finset.Icc 1 x).filter (· ∈ A)).card : ℝ) := by
-    exact_mod_cast q14 A x
+    exact_mod_cast restricted_count_le_original_Icc A x
   have hx' : (((Finset.Icc 1 x).filter (· ∈ A)).card : ℝ) ≤
       c * Real.sqrt (x : ℝ) := by
     simpa only [Real.norm_natCast, Real.norm_eq_abs,
@@ -1120,14 +1162,14 @@ theorem q22
         (((Finset.Icc 1 x).filter (· ∈ A)).card : ℝ) by positivity),
       abs_of_nonneg (Real.sqrt_nonneg _)] using hx
   simpa only [Real.norm_natCast, Real.norm_eq_abs,
-    abs_of_nonneg (show (0 : ℝ) ≤ (Nat.count (q46 A) x : ℝ) by positivity),
+    abs_of_nonneg (show (0 : ℝ) ≤ (Nat.count (restrictedForbidden A) x : ℝ) by positivity),
     abs_of_nonneg (Real.sqrt_nonneg _)] using hleR.trans hx'
 
-theorem q20 (A : Set ℕ) (hA : A.Infinite) :
-    Set.Infinite {n | q46 A n} := by
+theorem restrictedForbidden_infinite (A : Set ℕ) (hA : A.Infinite) :
+    Set.Infinite {n | restrictedForbidden A n} := by
   by_contra hnot
   rw [Set.not_infinite] at hnot
-  have hsub : A ⊆ {n | q46 A n} ∪ Set.Iio 2 := by
+  have hsub : A ⊆ {n | restrictedForbidden A n} ∪ Set.Iio 2 := by
     intro n hn
     by_cases hn2 : 2 ≤ n
     · exact Set.mem_union_left _ ⟨hn, hn2⟩
@@ -1140,7 +1182,7 @@ open Filter Finset Asymptotics
 namespace PrimeSquareGaps
 private def A : Set ℕ := {n | ∃ p, Nat.Prime p ∧ n=p^2}
 
-private theorem q58 (N : ℕ) [DecidablePred (· ∈ A)] :
+private theorem card_le (N : ℕ) [DecidablePred (· ∈ A)] :
     ((Icc 1 N).filter (· ∈ A)).card ≤ N.sqrt.primeCounting := by
   rw [←Nat.primesLE_card_eq_primeCounting]
   apply le_trans (b := ((Nat.primesLE N.sqrt).image (·^2)).card) _ (card_image_le)
@@ -1162,7 +1204,7 @@ private theorem thin : (fun x : ℕ => (((Icc 1 x).filter (· ∈ A)).card : ℝ
   simp only [Real.nat_floor_real_sqrt_eq_nat_sqrt] at h
   simp only [Real.norm_eq_abs,Nat.abs_cast,
     abs_of_nonneg (Real.sqrt_nonneg _)]
-  apply (show ((((Icc 1 N).filter (· ∈ A)).card : ℕ):ℝ) ≤ N.sqrt.primeCounting by exact_mod_cast q58 N).trans
+  apply (show ((((Icc 1 N).filter (· ∈ A)).card : ℕ):ℝ) ≤ N.sqrt.primeCounting by exact_mod_cast card_le N).trans
   apply h.trans
   apply (div_le_iff₀ (Real.log_pos hpos)).mpr
   have h1 : Real.log 4+1 ≤ Real.log (Real.sqrt N) * c := (div_le_iff₀ hc).mp hlog
@@ -1173,20 +1215,20 @@ end PrimeSquareGaps
 namespace SquarefreeGapBridge
 open Filter Finset Erdos145 SquarefreeGapProof
 open scoped Topology
-private lemma q51 (K : ℕ) : ∃ L : ℝ, Tendsto (fun x : ℝ => 1/x *
+private lemma frequency_input (K : ℕ) : ∃ L : ℝ, Tendsto (fun x : ℝ => 1/x *
   ∑ n ∈ (A x).filter (fun n => s (n+1) - s n < K), ((s (n+1) - s n : ℕ) : ℝ)^2) atTop (𝓝 L) := by
   classical
-  let P := q46 PrimeSquareGaps.A
+  let P := restrictedForbidden PrimeSquareGaps.A
   have hinf : PrimeSquareGaps.A.Infinite := by
     apply Set.infinite_of_forall_exists_gt
     intro a
     obtain ⟨p,hp,hprime⟩ := Nat.exists_infinite_primes (a+1)
     exact ⟨p^2,⟨p,hprime,rfl⟩,by nlinarith [hprime.two_le]⟩
-  have hP : Set.Infinite {n | P n} := q20 _ hinf
-  have hthin := q22 _ PrimeSquareGaps.thin
-  have hsum := q5 P hP hthin
-  obtain ⟨L,hL⟩ := q8 P hP (fun n hn => hn.2) hthin hsum K
-  have heq : q54 P = Squarefree := by
+  have hP : Set.Infinite {n | P n} := restrictedForbidden_infinite _ hinf
+  have hthin := restricted_count_isLittleO _ PrimeSquareGaps.thin
+  have hsum := summable_inv_nth_of_count_isLittleO_sqrt P hP hthin
+  obtain ⟨L,hL⟩ := exists_fullTruncatedGapAverage_limit P hP (fun n hn => hn.2) hthin hsum K
+  have heq : divisorSifted P = Squarefree := by
     funext n
     apply propext
     constructor
@@ -1204,7 +1246,7 @@ private lemma q51 (K : ℕ) : ∃ L : ℝ, Tendsto (fun x : ℝ => 1/x *
   have hF : Tendsto F atTop (𝓝 L) := by
     apply hL.congr'
     filter_upwards with N
-    rw [q35,heq,q16 Squarefree Nat.squarefree_infinite K N]
+    rw [fullTruncatedGapAverage,heq,sum_truncatedGapCost_eq_gap_sum Squarefree Nat.squarefree_infinite K N]
     simp [F,s]
   let b (x : ℝ) := ⌊x⌋₊ + 1
   have hb : Tendsto b atTop atTop := tendsto_atTop_mono (fun x => Nat.le_succ ⌊x⌋₊) tendsto_nat_floor_atTop
@@ -1237,8 +1279,8 @@ private lemma frequencies (k : ℕ) :
       simp [(hpos n).ne']
     change Tendsto (fun x : ℝ => 1/x * ((A x).filter fun n => g n = 0).card) _ _
     simp [he]
-  obtain ⟨u,hu⟩ := q51 (k+1)
-  obtain ⟨v,hv⟩ := q51 k
+  obtain ⟨u,hu⟩ := frequency_input (k+1)
+  obtain ⟨v,hv⟩ := frequency_input k
   refine ⟨(u-v)/(k:ℝ)^2, ((hu.sub hv).div_const ((k:ℝ)^2)).congr' ?_⟩
   filter_upwards with x
   let D := A x

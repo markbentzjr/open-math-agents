@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R1
+import Mathlib
 
 -- Step Erdos396.erdos_396.R2.H2.R3.H2.R3.H2.R1.H1: hypothesis H1 of reduction Erdos396.erdos_396.R2.H2.R3.H2.R3.H2.R1
 -- Credit: @weed1231
@@ -15,7 +16,9 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R1.H1 := by
   have hp1 : 0 < p - 1 := by have := hp.two_le; omega
   rw [dvd_iff_padicValNat_ne_zero hne, hc, two_mul, two_mul]
   constructor
-  · grind
+  · intro hlt hv
+    rw [hv, mul_zero] at hk
+    omega
   · intro hv
     have hpos : 0 < (p - 1) * padicValNat p ((n + n).choose n) :=
       Nat.mul_pos hp1 (Nat.pos_of_ne_zero hv)

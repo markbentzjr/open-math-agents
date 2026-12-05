@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos687_erdos_687_variants_maier_pomerance_R2_H1_R1_H1_R1_H2_R1_H3_R1_H1_R1_H2_R1
+import Mathlib
 
 /-! # Prefix admission and residual gap under disjoint extension -/
 
@@ -29,13 +30,15 @@ theorem OMA.solution : OMA.R_Erdos687_erdos_687_variants_maier_pomerance_R2_H1_R
     · rintro ⟨hq,hpq⟩
       refine ⟨hq.resolve_right (fun h => (not_lt_of_ge hpq)
         ((hsu q h).trans_le (u.min'_le p hpu))),hpq⟩
-    · grind
+    · exact fun h => ⟨Or.inl h.1,h.2⟩
   have lower (p : ℕ) (hps : p∈s) :
       (u∪s).filter (p ≤ ·) = u ∪ s.filter (p ≤ ·) := by
     ext q
     simp only [Finset.mem_filter,Finset.mem_union]
     constructor
-    · grind
+    · rintro ⟨hu' | hs',hle⟩
+      · exact Or.inl hu'
+      · exact Or.inr ⟨hs',hle⟩
     · rintro (hu' | ⟨hs',hle⟩)
       · exact ⟨Or.inl hu',((hsu p hps).trans_le (u.min'_le q hu')).le⟩
       · exact ⟨Or.inr hs',hle⟩
@@ -63,5 +66,10 @@ theorem OMA.solution : OMA.R_Erdos687_erdos_687_variants_maier_pomerance_R2_H1_R
     refine ⟨Finset.union_subset hus hsP,?_⟩
     intro p hp
     rcases Finset.mem_union.mp hp with hup | hsp
-    · grind
-    · aesop
+    · rw [upper p hup]
+      exact (Finset.mem_filter.mp hu).2 p hup
+    · rw [lower p hsp]
+      intro hev
+      have hs' := Finset.filter_subset (p ≤ ·) s
+      rw [gap _ hs']
+      exact hh p hsp ((hEven _ hs').mp hev)

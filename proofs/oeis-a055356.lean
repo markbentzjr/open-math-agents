@@ -1,6 +1,5 @@
 import OMAStatements.S_oeis_a055356
 import Mathlib
-open Finset
 
 namespace OMA.A055356Proof
 
@@ -46,18 +45,18 @@ private lemma coeff_rowPoly (n m : ℕ) :
   rw [finsetSum_coeff]
   simp only [coeff_C_mul_X_pow]
   by_cases hle : m + 1 ≤ n
-  · rw [sum_eq_single (m + 1)]
+  · rw [Finset.sum_eq_single (m + 1)]
     · simp
     · intro k hk hne
-      have hk' := mem_Icc.mp hk
+      have hk' := Finset.mem_Icc.mp hk
       have : ¬(m = k - 1) := by omega
       simp [this]
     · intro hnot
       exfalso; apply hnot
-      exact mem_Icc.mpr ⟨by omega, hle⟩
+      exact Finset.mem_Icc.mpr ⟨by omega, hle⟩
   · rw [T_eq_zero_of_gt (by omega)]
-    refine sum_eq_zero fun k hk => ?_
-    have hk' := mem_Icc.mp hk
+    refine Finset.sum_eq_zero fun k hk => ?_
+    have hk' := Finset.mem_Icc.mp hk
     have : ¬(m = k - 1) := by omega
     simp [this]
 
@@ -111,15 +110,15 @@ private lemma diff_step_term (a i j k : ℕ) (hjk : j ≤ k) :
 
 private lemma Q_rec (n : ℕ) : ∀ k : ℕ,
     Q (n + 1) k = Q n (k + 1) +
-      X * ∑ i ∈ range (n + 1),
-            ∑ j ∈ range (k + 1),
+      X * ∑ i ∈ Finset.range (n + 1),
+            ∑ j ∈ Finset.range (k + 1),
               C (Nat.choose n i) * Q (n - i) j * Q i (k - j) := by
   induction n with
   | zero =>
     intro k
     simp only [Q, zero_add, derivative_one, mul_zero, add_zero, mul_one,
-      range_one, sum_singleton, Nat.sub_zero, Nat.choose_zero_right, map_one,
-      sum_const, card_range, nsmul_eq_mul]
+      Finset.range_one, Finset.sum_singleton, Nat.sub_zero, Nat.choose_zero_right, map_one,
+      Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     rw [← map_natCast C (k + 1), Nat.cast_id]
     ring
   | succ n ih =>
@@ -134,21 +133,21 @@ private lemma Q_rec (n : ℕ) : ∀ k : ℕ,
     congr 1
     set c : ℕ := n + k + 2
     have hS : (1 + C c * X) *
-        (X * ∑ i ∈ range (n + 1), ∑ j ∈ range (k + 1),
+        (X * ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (k + 1),
           C (Nat.choose n i) * Q (n - i) j * Q i (k - j)) +
-      X * derivative (X * ∑ i ∈ range (n + 1), ∑ j ∈ range (k + 1),
+      X * derivative (X * ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (k + 1),
           C (Nat.choose n i) * Q (n - i) j * Q i (k - j)) =
-      X * ∑ i ∈ range (n + 1), ∑ j ∈ range (k + 1),
+      X * ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (k + 1),
           C (Nat.choose n i) *
             (Q (n - i + 1) j * Q i (k - j) + Q (n - i) j * Q (i + 1) (k - j)) := by
-      rw [mul_sum, mul_sum, map_sum, mul_sum, mul_sum,
-        ← sum_add_distrib]
-      refine sum_congr rfl fun i hi => ?_
-      have hin : i ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hi)
-      rw [mul_sum, mul_sum, map_sum, mul_sum,
-        mul_sum, ← sum_add_distrib]
-      refine sum_congr rfl fun j hj => ?_
-      have hjk : j ≤ k := Nat.lt_succ_iff.mp (mem_range.mp hj)
+      rw [Finset.mul_sum, Finset.mul_sum, map_sum, Finset.mul_sum, Finset.mul_sum,
+        ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i hi => ?_
+      have hin : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+      rw [Finset.mul_sum, Finset.mul_sum, map_sum, Finset.mul_sum,
+        Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      have hjk : j ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
       have hc : c = (n - i) + i + k + 2 := by dsimp [c]; omega
       have hterm := diff_step_term (n - i) i j k hjk
       rw [← hc] at hterm
@@ -171,35 +170,35 @@ private lemma Q_rec (n : ℕ) : ∀ k : ℕ,
             ring
     rw [hS]
     congr 1
-    rw [sum_comm]
+    rw [Finset.sum_comm]
     symm
-    rw [sum_comm]
-    refine sum_congr rfl fun j _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun j _ => ?_
     simp_rw [mul_add, ← mul_assoc]
-    rw [sum_add_distrib, sum_range_succ']
+    rw [Finset.sum_add_distrib, Finset.sum_range_succ']
     simp only [Nat.choose_zero_right, Nat.sub_zero]
     have hsplit :
-        ∑ i ∈ range (n + 1),
+        ∑ i ∈ Finset.range (n + 1),
           C (Nat.choose (n + 1) (i + 1)) * Q (n + 1 - (i + 1)) j * Q (i + 1) (k - j) =
-        (∑ i ∈ range (n + 1), C (Nat.choose n i) * Q (n - i) j * Q (i + 1) (k - j)) +
-        (∑ i ∈ range (n + 1), C (Nat.choose n (i + 1)) * Q (n - i) j * Q (i + 1) (k - j)) := by
-      rw [← sum_add_distrib]
-      refine sum_congr rfl fun i _ => ?_
+        (∑ i ∈ Finset.range (n + 1), C (Nat.choose n i) * Q (n - i) j * Q (i + 1) (k - j)) +
+        (∑ i ∈ Finset.range (n + 1), C (Nat.choose n (i + 1)) * Q (n - i) j * Q (i + 1) (k - j)) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
       rw [Nat.choose_succ_succ, map_add, Nat.succ_sub_succ_eq_sub]
       ring
     rw [hsplit]
     have hshift :
-        ∑ i ∈ range (n + 1), C (Nat.choose n i) * Q (n - i + 1) j * Q i (k - j) =
+        ∑ i ∈ Finset.range (n + 1), C (Nat.choose n i) * Q (n - i + 1) j * Q i (k - j) =
         C 1 * Q (n + 1) j * Q 0 (k - j) +
-        ∑ i ∈ range (n + 1), C (Nat.choose n (i + 1)) * Q (n - i) j * Q (i + 1) (k - j) := by
-      rw [sum_range_succ']
+        ∑ i ∈ Finset.range (n + 1), C (Nat.choose n (i + 1)) * Q (n - i) j * Q (i + 1) (k - j) := by
+      rw [Finset.sum_range_succ']
       simp only [Nat.choose_zero_right, Nat.sub_zero]
       rw [add_comm]
       congr 1
-      rw [sum_range_succ]
+      rw [Finset.sum_range_succ]
       simp only [Nat.choose_succ_self, map_zero, zero_mul, add_zero]
-      refine sum_congr rfl fun i hi => ?_
-      have hin : i < n := mem_range.mp hi
+      refine Finset.sum_congr rfl fun i hi => ?_
+      have hin : i < n := Finset.mem_range.mp hi
       rw [show n - (i + 1) + 1 = n - i by omega]
     rw [hshift]
     ring
@@ -213,13 +212,13 @@ private lemma R_eq_Q : ∀ n k : ℕ, R n k = Q n k := by
     | zero => unfold R Q; rfl
     | succ m =>
       rw [R, Q_rec m k, Fin.sum_univ_eq_sum_range (fun i =>
-        ∑ j ∈ range (k + 1), C (Nat.choose m i) * R (m - i) j * R i (k - j))]
+        ∑ j ∈ Finset.range (k + 1), C (Nat.choose m i) * R (m - i) j * R i (k - j))]
       congr 1
       · exact ih m (by omega) (k + 1)
       · congr 1
-        refine sum_congr rfl fun i hi => ?_
-        have him : i ≤ m := Nat.lt_succ_iff.mp (mem_range.mp hi)
-        refine sum_congr rfl fun j _ => ?_
+        refine Finset.sum_congr rfl fun i hi => ?_
+        have him : i ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+        refine Finset.sum_congr rfl fun j _ => ?_
         rw [ih (m - i) (by omega) j, ih i (by omega) (k - j)]
 
 theorem solve : ∀ n : ℕ, 1 < n → rowPoly n = R (n - 2) 0 := by

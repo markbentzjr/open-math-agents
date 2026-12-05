@@ -1,19 +1,31 @@
 import FormalConjectures.Wikipedia.RamseyNumbers
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 open RamseyNumbers SimpleGraph
 
+-- A triangle-free neighborhood is independent. Applying this to both colors
+-- bounds their degrees at the same vertex, though those degrees add to five.
 theorem OMA.solution : type_of% @RamseyNumbers.ramsey_number_three_three := by
   rw [classicalRamsey_eq_sInf]
-  refine IsLeast.csInf_eq ⟨fun G ⟨hG, hC⟩ => ?_, fun n hn => ?_⟩
+  apply IsLeast.csInf_eq
+  constructor
   · classical
+    rintro G ⟨hG, hC⟩
     have low (H : SimpleGraph (Fin 6)) (h : H.CliqueFree 3) (hc : Hᶜ.CliqueFree 3) :
         H.degree 0 < 3 := by
       by_contra! hd
-      exact hc.mono hd _ ⟨by simpa [H.isClique_compl] using H.isIndepSet_neighborSet_of_triangleFree h 0, rfl⟩
+      apply hc.mono hd (H.neighborFinset 0)
+      refine ⟨?_, rfl⟩
+      rw [H.coe_neighborFinset, H.isClique_compl]
+      exact H.isIndepSet_neighborSet_of_triangleFree h 0
     have := low G hG hC
     have hd := low Gᶜ hC (by simpa using hG)
     rw [G.degree_compl, Fintype.card_fin] at hd
     omega
-  · by_contra! hlt
-    exact Nat.le_induction (P := fun k _ => IsGraphRamsey k 3 3) hn (fun m _ => .succ m 3 3) 5 (by omega) (cycleGraph 5)
-      (by unfold CliqueFree; decide)
+  · intro n hn
+    by_contra! hlt
+    have mono : Monotone (fun m => IsGraphRamsey m 3 3) :=
+      monotone_nat_of_le_succ fun m => IsGraphRamsey.succ m 3 3
+    apply mono (show n ≤ 5 by omega) hn (cycleGraph 5)
+    unfold CliqueFree
+    decide

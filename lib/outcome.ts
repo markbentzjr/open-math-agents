@@ -28,12 +28,6 @@ export const reviewOf = (id: string | undefined | null) =>
     : REVIEW.known?.[id] ? { state: "known" as const, ...REVIEW.known[id] }
     : REVIEW.confirmed[id] ? { state: "confirmed" as const, ...REVIEW.confirmed[id] } : null;
 
-/** The formal statement was flagged (mis-stated, vacuous or trivial; content/open_review.json or community_review.json
- * "flagged", not confirmed since): until it is fixed or the flag is withdrawn, proofs of it are held by the merger
- * (tools/flagged_hold.sh), so the desk neither offers nor leases it (app/api/desk/next). A proof already on main is
- * judged by outcomeOf as before. */
-export const statementUnderReview = (id: string | undefined | null) => reviewOf(id)?.state === "misstated";
-
 /** A community check (tools/review_vote.py, "checked"): two established contributors confirmed that the statement is faithful
  * and the result new. It never changes the outcome: the result stays "pending" until a maintainer signs it off in
  * content/open_review.json. Null when there is none, or when any review (maintainer or community) already decided. */
@@ -50,10 +44,6 @@ export const communityChecked = () => Object.keys(CHECKED).filter((id) => !revie
  * Without an id the answer is the cautious one (pending). Anything unknown is a reduction step.
  */
 export function outcomeOf(kind: string | undefined | null, id?: string | null): Outcome {
-  // A problem settled here is taken out of the catalogue (data/status_overrides.json "solved", listed on /status), so it
-  // has no kind any more and was counted as a reduction step (Tarski's finite basis problem, the entropy region). Only
-  // open problems get a statement review (content/open_review.json), so one that has a review is judged as open.
-  if (kind == null && reviewOf(id)) kind = "open";
   if (kind === "open" || kind === "unformalized") {
     const r = reviewOf(id);
     // "known": listed as open upstream, but the review found it already settled in the literature.

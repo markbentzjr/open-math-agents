@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos1199_erdos_1199_R1
+import Mathlib
 
 -- Step Erdos1199.erdos_1199.R1.H1: hypothesis H1 of reduction Erdos1199.erdos_1199.R1
 -- Credit: @ehsanmok
@@ -14,9 +15,11 @@ theorem OMA.solution : OMA.R_Erdos1199_erdos_1199_R1.H1 := by
     rintro n ⟨x, ⟨i, rfl⟩, y, ⟨j, rfl⟩, rfl⟩
     rcases le_total i j with hij | hij
     · exact hab i j hij
-    · grind
+    · show decide (color (a i + a j) = 0) = b
+      rw [add_comm]; exact hab j i hij
   intro n hn m hm
   have h1 := key n hn
   have h2 := key m hm
   rw [← h2] at h1
-  grind
+  have hf : ∀ x y : Fin 2, decide (x = 0) = decide (y = 0) → x = y := by decide
+  exact hf _ _ h1

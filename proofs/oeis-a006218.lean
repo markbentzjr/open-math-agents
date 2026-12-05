@@ -44,7 +44,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a006218.main := by
         omega
       · simp
     _ = ∑ m ∈ range n, a m := by
-      rw [← Ico_succ_right_eq_Icc]
-      change (∑ x ∈ Ico 1 (n + 1), a (n - x)) = _
-      rw [sum_Ico_reflect _ _ le_rfl]
-      simp [Nat.Ico_zero_eq_range]
+      apply sum_bij (fun x _ => n-x)
+      · intro x hx
+        simp only [mem_Icc, mem_range] at *
+        omega
+      · intro x hx y hy h
+        simp only [mem_Icc] at *
+        omega
+      · intro m hm
+        refine ⟨n-m, ?_, ?_⟩ <;> simp only [mem_range, mem_Icc] at * <;> omega
+      · simp

@@ -17,7 +17,7 @@ def angularGridBump (x : ℝ) : ℝ :=
 theorem contDiff_angularGridBump : ContDiff ℝ ∞ angularGridBump :=
   (Real.smoothTransition.contDiff.comp (contDiff_id.add contDiff_const)).sub
     Real.smoothTransition.contDiff
-theorem q56 {x : ℝ} (hx : x ≤ -1 ∨ 1 ≤ x) :
+theorem angularGridBump_eq_zero {x : ℝ} (hx : x ≤ -1 ∨ 1 ≤ x) :
     angularGridBump x = 0 := by
   rcases hx with hx | hx
   · simp only [angularGridBump,
@@ -26,15 +26,15 @@ theorem q56 {x : ℝ} (hx : x ≤ -1 ∨ 1 ≤ x) :
   · simp only [angularGridBump,
       Real.smoothTransition.one_of_one_le (show 1 ≤ x + 1 by linarith),
       Real.smoothTransition.one_of_one_le hx, sub_self]
-theorem q57 {x : ℝ} (hx : angularGridBump x ≠ 0) :
+theorem angularGridBump_ne_zero {x : ℝ} (hx : angularGridBump x ≠ 0) :
     |x| < 1 := by
   by_contra hn
   have hn := le_of_not_gt hn
-  exact hx (q56 (by
+  exact hx (angularGridBump_eq_zero (by
     rcases le_abs.mp hn with h | h
     · exact Or.inr h
     · exact Or.inl (by linarith)))
-theorem q51 (N : ℕ) (x : ℝ) :
+theorem sum_angularGridBump_range (N : ℕ) (x : ℝ) :
     ∑ j ∈ Finset.range N, angularGridBump (x - j) =
       Real.smoothTransition (x + 1) - Real.smoothTransition (x - N + 1) := by
   induction N with
@@ -46,12 +46,12 @@ theorem q51 (N : ℕ) (x : ℝ) :
     ring
 /-- The finite interval of translates already sums to one throughout
 `[-M,M]`. -/
-theorem q58 (M : ℕ) {x : ℝ} (hx : |x| ≤ M) :
+theorem sum_angularGridBump_fin (M : ℕ) {x : ℝ} (hx : |x| ≤ M) :
     ∑ j : Fin (2 * M + 1), angularGridBump (x - ((j : ℕ) - (M : ℝ))) = 1 := by
   have he (j : ℕ) : x - (j - (M : ℝ)) = (x + M) - j := by ring
   simp_rw [he]
   rw [← Finset.sum_range (fun j : ℕ => angularGridBump (x + M - j)),
-    q51]
+    sum_angularGridBump_range]
   have hlo : 1 ≤ x + M + 1 := by have := (abs_le.mp hx).1; linarith
   have hhi : x + M - (↑(2 * M + 1) : ℝ) + 1 ≤ 0 := by
     have := (abs_le.mp hx).2
@@ -61,41 +61,41 @@ theorem q58 (M : ℕ) {x : ℝ} (hx : |x| ≤ M) :
   norm_num
 /-- Tensor-product grid bump. We keep the coordinates as a finite real
 product so that chart rescalings can be inserted by composition. -/
-def q6 {d : ℕ} (x : Fin d → ℝ) : ℝ :=
+def angularGridProduct {d : ℕ} (x : Fin d → ℝ) : ℝ :=
   ∏ i, angularGridBump (x i)
-theorem q44 (d : ℕ) :
-    ContDiff ℝ ∞ (q6 (d := d)) := by
+theorem contDiff_angularGridProduct (d : ℕ) :
+    ContDiff ℝ ∞ (angularGridProduct (d := d)) := by
   apply contDiff_prod
   intro i _
   exact contDiff_angularGridBump.comp (contDiff_apply ℝ ℝ i)
-theorem q23 {d : ℕ} {x : Fin d → ℝ}
-    (hx : q6 x ≠ 0) (i : Fin d) : |x i| < 1 := by
-  apply q57
+theorem angularGridProduct_ne_zero {d : ℕ} {x : Fin d → ℝ}
+    (hx : angularGridProduct x ≠ 0) (i : Fin d) : |x i| < 1 := by
+  apply angularGridBump_ne_zero
   intro hz
   exact hx (Finset.prod_eq_zero (Finset.mem_univ i) hz)
-theorem q62 (d M : ℕ) {x : Fin d → ℝ}
+theorem sum_angularGridProduct (d M : ℕ) {x : Fin d → ℝ}
     (hx : ∀ i, |x i| ≤ M) :
     ∑ k : Fin d → Fin (2 * M + 1),
-      q6 (fun i => x i - ((k i : ℕ) - (M : ℝ))) = 1 := by
-  unfold q6
+      angularGridProduct (fun i => x i - ((k i : ℕ) - (M : ℝ))) = 1 := by
+  unfold angularGridProduct
   dsimp only
   rw [← Fintype.prod_sum (fun i (j : Fin (2 * M + 1)) =>
     angularGridBump (x i - ((j : ℕ) - (M : ℝ))))]
-  simp_rw [q58 M (hx _)]
+  simp_rw [sum_angularGridBump_fin M (hx _)]
   simp
-def q3 (R γ : ℝ) : ℕ := ⌈R / γ⌉₊
-def q2 {d : ℕ} (R γ : ℝ)
-    (k : Fin d → Fin (2 * q3 R γ + 1)) (i : Fin d) : ℝ :=
-  γ * ((k i : ℕ) - (q3 R γ : ℝ))
+def angularGridSize (R γ : ℝ) : ℕ := ⌈R / γ⌉₊
+def angularGridCenter {d : ℕ} (R γ : ℝ)
+    (k : Fin d → Fin (2 * angularGridSize R γ + 1)) (i : Fin d) : ℝ :=
+  γ * ((k i : ℕ) - (angularGridSize R γ : ℝ))
 /-- A grid in a fixed `d`-dimensional chart has the sharp `γ⁻ᵈ`
 cardinality, including the endpoint and rounding costs. -/
-theorem q63 (d : ℕ) {R γ : ℝ} (hR : 0 ≤ R)
+theorem angularGrid_card_bound (d : ℕ) {R γ : ℝ} (hR : 0 ≤ R)
     (hγ : 0 < γ) (hγ1 : γ ≤ 1) :
-    (Fintype.card (Fin d → Fin (2 * q3 R γ + 1)) : ℝ) ≤
+    (Fintype.card (Fin d → Fin (2 * angularGridSize R γ + 1)) : ℝ) ≤
       ((2 * R + 3) / γ) ^ d := by
   have hM := (Nat.ceil_lt_add_one (div_nonneg hR hγ.le)).le
-  change (q3 R γ : ℝ) ≤ R / γ + 1 at hM
-  have hb : (2 * q3 R γ + 1 : ℝ) ≤ (2 * R + 3) / γ := by
+  change (angularGridSize R γ : ℝ) ≤ R / γ + 1 at hM
+  have hb : (2 * angularGridSize R γ + 1 : ℝ) ≤ (2 * R + 3) / γ := by
     apply (le_div_iff₀ hγ).mpr
     have hm := (mul_le_mul_of_nonneg_right hM hγ.le)
     rw [add_mul, div_mul_cancel₀ _ hγ.ne'] at hm
@@ -103,33 +103,33 @@ theorem q63 (d : ℕ) {R γ : ℝ} (hR : 0 ≤ R)
   simp only [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Nat.cast_add, Nat.cast_mul,
     Nat.cast_ofNat, Nat.cast_one]
   exact pow_le_pow_left₀ (by positivity) hb d
-theorem q59 {d : ℕ} {R γ : ℝ} (hR : 0 ≤ R)
+theorem angularGridCenter_bound {d : ℕ} {R γ : ℝ} (hR : 0 ≤ R)
     (hγ : 0 < γ) (hγ1 : γ ≤ 1)
-    (k : Fin d → Fin (2 * q3 R γ + 1)) (i : Fin d) :
-    |q2 R γ k i| ≤ R + 1 := by
-  have hk : (k i : ℕ) ≤ 2 * q3 R γ := Nat.le_of_lt_succ (k i).isLt
-  have hk' : ((k i : ℕ) : ℝ) ≤ 2 * (q3 R γ : ℝ) := by exact_mod_cast hk
+    (k : Fin d → Fin (2 * angularGridSize R γ + 1)) (i : Fin d) :
+    |angularGridCenter R γ k i| ≤ R + 1 := by
+  have hk : (k i : ℕ) ≤ 2 * angularGridSize R γ := Nat.le_of_lt_succ (k i).isLt
+  have hk' : ((k i : ℕ) : ℝ) ≤ 2 * (angularGridSize R γ : ℝ) := by exact_mod_cast hk
   have hk0 : 0 ≤ ((k i : ℕ) : ℝ) := by positivity
-  have hd : |((k i : ℕ) : ℝ) - q3 R γ| ≤ q3 R γ :=
+  have hd : |((k i : ℕ) : ℝ) - angularGridSize R γ| ≤ angularGridSize R γ :=
     abs_le.mpr ⟨by linarith, by linarith⟩
   have hM := (Nat.ceil_lt_add_one (div_nonneg hR hγ.le)).le
-  change (q3 R γ : ℝ) ≤ R / γ + 1 at hM
+  change (angularGridSize R γ : ℝ) ≤ R / γ + 1 at hM
   have hm := mul_le_mul_of_nonneg_left hM hγ.le
   rw [mul_add, mul_div_cancel₀ _ hγ.ne', mul_one] at hm
-  dsimp [q2]
+  dsimp [angularGridCenter]
   rw [abs_mul, abs_of_pos hγ]
   exact (mul_le_mul_of_nonneg_left hd hγ.le).trans (by linarith)
-theorem q38 {d : ℕ} {R γ : ℝ} (hγ : 0 < γ)
+theorem sum_scaled_angularGridProduct {d : ℕ} {R γ : ℝ} (hγ : 0 < γ)
     {x : Fin d → ℝ} (hx : ∀ i, |x i| ≤ R) :
-    ∑ k : Fin d → Fin (2 * q3 R γ + 1),
-      q6 (fun i => (x i - q2 R γ k i) / γ) = 1 := by
-  have he (k : Fin d → Fin (2 * q3 R γ + 1)) (i : Fin d) :
-      (x i - q2 R γ k i) / γ =
-        x i / γ - ((k i : ℕ) - (q3 R γ : ℝ)) := by
-    dsimp [q2]
+    ∑ k : Fin d → Fin (2 * angularGridSize R γ + 1),
+      angularGridProduct (fun i => (x i - angularGridCenter R γ k i) / γ) = 1 := by
+  have he (k : Fin d → Fin (2 * angularGridSize R γ + 1)) (i : Fin d) :
+      (x i - angularGridCenter R γ k i) / γ =
+        x i / γ - ((k i : ℕ) - (angularGridSize R γ : ℝ)) := by
+    dsimp [angularGridCenter]
     field_simp
   simp_rw [he]
-  apply q62
+  apply sum_angularGridProduct
   intro i
   rw [abs_div, abs_of_pos hγ]
   exact (div_le_div_of_nonneg_right (hx i) hγ.le).trans (Nat.le_ceil _)
@@ -147,10 +147,10 @@ theorem continuous_oscillation {E : Type*} [TopologicalSpace E]
     {φ : E → ℝ} (hφ : Continuous φ) (h : ℝ) : Continuous (oscillation φ h) := by
   unfold oscillation
   fun_prop
-theorem q67 {E : Type*} (φ : E → ℝ) (h : ℝ) (x : E) :
+theorem norm_oscillation {E : Type*} (φ : E → ℝ) (h : ℝ) (x : E) :
     ‖oscillation φ h x‖ = 1 := by
   simp [oscillation, Complex.norm_exp]
-theorem q50 {E : Type*} [NormedAddCommGroup E]
+theorem hasLineDerivAt_oscillation {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {φ : E → ℝ} {d h : ℝ} {x v : E}
     (hφ : HasLineDerivAt ℝ φ d x v) :
     HasLineDerivAt ℝ (oscillation φ h)
@@ -165,7 +165,7 @@ theorem q50 {E : Type*} [NormedAddCommGroup E]
 /-- One integration by parts in a fixed direction, with the amplitude written
 as the directional phase derivative times `b`. This is the division by the
 nonstationary phase gradient used in the off-cone argument. -/
-theorem q31
+theorem oscillatory_integration_by_parts
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {μ : Measure E} [Measure.IsAddHaarMeasure μ]
@@ -184,7 +184,7 @@ theorem q31
     ring
   have hi := integral_bilinear_hasLineDerivAt_right_eq_neg_left_of_integrable
     (B := ContinuousLinearMap.mul ℝ ℂ) hleft hint' hintb
-    (fun x hx => q50 (hφ x hx)) (fun x _ => hb x)
+    (fun x hx => hasLineDerivAt_oscillation (hφ x hx)) (fun x _ => hb x)
   change (∫ x, oscillation φ h x * b' x ∂μ) =
     -(∫ x, ((Complex.I / (h : ℂ)) * (d x : ℂ) * oscillation φ h x) * b x ∂μ) at hi
   have hi' : (∫ x, oscillation φ h x * b' x ∂μ) =
@@ -200,7 +200,7 @@ theorem q31
   simp [Complex.I_sq]
 /-- Repeated integration by parts with explicit amplitude recursion. At each
 stage `a k = d * b k` and `a (k+1)` is the derivative of `b k`. -/
-theorem q18
+theorem iterated_oscillatory_integration_by_parts
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {μ : Measure E} [Measure.IsAddHaarMeasure μ]
@@ -215,7 +215,7 @@ theorem q18
   have step (k : ℕ) (hk : k < N) :
       (∫ x, oscillation φ h x * a k x ∂μ) =
         Complex.I * (h : ℂ) * ∫ x, oscillation φ h x * a (k + 1) x ∂μ := by
-    have hi := q31 hh v (hφ k hk) (hb k hk)
+    have hi := oscillatory_integration_by_parts hh v (hφ k hk) (hb k hk)
       (by simpa only [← ha k hk] using hinta k hk.le)
       (hinta (k + 1) hk) (hintb k hk)
     simpa only [← ha k hk] using hi
@@ -242,11 +242,11 @@ theorem norm_integral_oscillation_mul_le
     (hinta : ∀ k ≤ N, Integrable (fun x => oscillation φ h x * a k x) μ)
     (hintb : ∀ k < N, Integrable (fun x => oscillation φ h x * b k x) μ) :
     ‖∫ x, oscillation φ h x * a 0 x ∂μ‖ ≤ h ^ N * ∫ x, ‖a N x‖ ∂μ := by
-  rw [q18 hh.ne' v N hφ hb ha hinta hintb]
+  rw [iterated_oscillatory_integration_by_parts hh.ne' v N hφ hb ha hinta hintb]
   simp only [norm_mul, norm_pow, Complex.norm_I, one_mul, Complex.norm_real,
     Real.norm_eq_abs, abs_of_pos hh]
   apply mul_le_mul_of_nonneg_left _ (pow_nonneg hh.le _)
-  simpa only [norm_mul, q67, one_mul] using
+  simpa only [norm_mul, norm_oscillation, one_mul] using
     norm_integral_le_integral_norm (fun x => oscillation φ h x * a N x)
 noncomputable def quotientAmplitude {E : Type*} (d : E → ℂ) (a : E → ℂ) : E → ℂ :=
   fun ξ => a ξ / d ξ
@@ -269,7 +269,7 @@ variable {P E : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 noncomputable def jointAmplitudeStep (d : P × E → ℂ) (v : P → E)
     (a : P × E → ℂ) (q : P × E) : ℂ :=
   fderiv ℝ (quotientAmplitude d a) q (0, v q.1)
-theorem q27 (d : P × E → ℂ) (v : P → E)
+theorem tsupport_jointAmplitudeStep_subset (d : P × E → ℂ) (v : P → E)
     (a : P × E → ℂ) : tsupport (jointAmplitudeStep d v a) ⊆ tsupport a := by
   apply (show tsupport (jointAmplitudeStep d v a) ⊆ tsupport (quotientAmplitude d a) from ?_).trans
     (tsupport_quotientAmplitude_subset d a)
@@ -296,7 +296,7 @@ theorem joint_quotient_contDiffOn {U : Set P} (hU : IsOpen U)
       intro h
       exact hqs (hs (tsupport_quotientAmplitude_subset d a h)).2
     exact contDiffAt_const.congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.mp hqz)
-theorem q39 {U : Set P} (hU : IsOpen U)
+theorem jointAmplitudeStep_contDiffOn {U : Set P} (hU : IsOpen U)
     {S : Set E} {a d : P × E → ℂ} {v : P → E}
     (ha : ContDiffOn ℝ ∞ a (U ×ˢ Set.univ)) (hv : ContDiff ℝ ∞ v)
     (hs : tsupport a ⊆ Set.univ ×ˢ S)
@@ -321,8 +321,8 @@ theorem jointAmplitude_regular {U : Set P} (hU : IsOpen U)
   induction k with
   | zero => exact ⟨ha, hs⟩
   | succ k ih =>
-    exact ⟨q39 hU ih.1 hv ih.2 hd hd₀,
-      (q27 d v _).trans ih.2⟩
+    exact ⟨jointAmplitudeStep_contDiffOn hU ih.1 hv ih.2 hd hd₀,
+      (tsupport_jointAmplitudeStep_subset d v _).trans ih.2⟩
 theorem contDiff_slice {U : Set P} (hU : IsOpen U) {a : P × E → ℂ}
     (ha : ContDiffOn ℝ ∞ a (U ×ˢ Set.univ)) {p : P} (hp : p ∈ U) :
     ContDiff ℝ ∞ (fun ξ => a (p, ξ)) := by
@@ -369,7 +369,7 @@ section
 namespace OAI.Analysis.Fourier.WavePackets
 open _root_.MeasureTheory
 open scoped ENNReal FourierTransform RealInnerProductSpace
-theorem q68 {n : ℕ} (A : EuclideanSpace ℝ (Fin n) →ₗ[ℝ]
+theorem det_adjoint_real {n : ℕ} (A : EuclideanSpace ℝ (Fin n) →ₗ[ℝ]
     EuclideanSpace ℝ (Fin n)) : LinearMap.det A.adjoint = LinearMap.det A := by
   let b := EuclideanSpace.basisFun (Fin n) ℝ
   rw [← LinearMap.det_toMatrix b.toBasis, LinearMap.toMatrix_adjoint b b,
@@ -377,7 +377,7 @@ theorem q68 {n : ℕ} (A : EuclideanSpace ℝ (Fin n) →ₗ[ℝ]
   simp
 /-- Exact change of variables for the Fourier kernel under an arbitrary
 invertible linear frequency transformation, including anisotropic ones. -/
-theorem q45 {n : ℕ}
+theorem fourierInv_comp_linearEquiv {n : ℕ}
     (A : EuclideanSpace ℝ (Fin n) ≃L[ℝ] EuclideanSpace ℝ (Fin n))
     (φ : EuclideanSpace ℝ (Fin n) → ℂ) (x : EuclideanSpace ℝ (Fin n)) :
     𝓕⁻ (φ ∘ A) x = |(LinearMap.det A.toLinearEquiv.toLinearMap)⁻¹| •
@@ -405,7 +405,7 @@ theorem q45 {n : ℕ}
       rfl
 /-- Jacobian-normalized spatial changes of variables preserve kernel L1
 norms. The transpose determinant is what cancels the frequency Jacobian. -/
-theorem q32 {n : ℕ}
+theorem eLpNorm_normalized_linear_kernel {n : ℕ}
     (A : EuclideanSpace ℝ (Fin n) ≃L[ℝ] EuclideanSpace ℝ (Fin n))
     {K : EuclideanSpace ℝ (Fin n) → ℂ} (hK : Measurable K) :
     eLpNorm (fun x => |(LinearMap.det A.toLinearEquiv.toLinearMap)⁻¹| •
@@ -414,7 +414,7 @@ theorem q32 {n : ℕ}
   let d := LinearMap.det A.toLinearEquiv.toLinearMap
   have hd : d ≠ 0 := A.toLinearEquiv.isUnit_det'.ne_zero
   have hB : LinearMap.det B = d⁻¹ := by
-    rw [q68]
+    rw [det_adjoint_real]
     exact A.toLinearEquiv.det_coe_symm
   have hBm : Measurable B := B.continuous_of_finiteDimensional.measurable
   have hmap : Measure.map B volume = ENNReal.ofReal |d| • volume := by
@@ -429,13 +429,13 @@ theorem q32 {n : ℕ}
   simp [hd]
 /-- In particular, rotating and anisotropically rescaling a multiplier
 does not change the L1 norm of its inverse-Fourier kernel. -/
-theorem q11 {n : ℕ}
+theorem eLpNorm_fourierInv_comp_linearEquiv {n : ℕ}
     (A : EuclideanSpace ℝ (Fin n) ≃L[ℝ] EuclideanSpace ℝ (Fin n))
     (φ : EuclideanSpace ℝ (Fin n) → ℂ) (hφ : Measurable (𝓕⁻ φ)) :
     eLpNorm (𝓕⁻ (φ ∘ A)) 1 volume = eLpNorm (𝓕⁻ φ) 1 volume := by
-  have he := funext (q45 A φ)
+  have he := funext (fourierInv_comp_linearEquiv A φ)
   rw [he]
-  exact q32 A hφ
+  exact eLpNorm_normalized_linear_kernel A hφ
 end OAI.Analysis.Fourier.WavePackets
 end
 
@@ -466,7 +466,7 @@ open OAI.Analysis.Fourier.Wave
 open _root_.MeasureTheory
 open scoped RealInnerProductSpace ENNReal
 namespace OAI.Analysis.Fourier.BochnerRiesz
-theorem q69 {n : ℕ} (f : Space n → ℂ) (hf : Measurable f) (p : ℝ≥0∞)
+theorem eLpNorm_dilate {n : ℕ} (f : Space n → ℂ) (hf : Measurable f) (p : ℝ≥0∞)
     {r : ℝ} (hr : 0 < r) :
     eLpNorm (fun x ↦ f (r • x)) p (volume : Measure (Space n)) =
       ENNReal.ofReal ((r ^ n)⁻¹) ^ (1 / p.toReal) * eLpNorm f p (volume : Measure (Space n)) := by
@@ -491,7 +491,7 @@ namespace OAI.Analysis.Fourier.BochnerRiesz
 open OAI.Analysis.Fourier.WavePackets
 /-- Uniform nonstationary phase with a smoothly varying amplitude.
 This form applies to compact families of annular Sobolev multipliers. -/
-theorem q26
+theorem uniform_rapid_decay_joint_amplitude
     {P E : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [Measure.IsAddHaarMeasure μ]
@@ -562,7 +562,7 @@ theorem q26
 /-- Compact smooth families with a common compact support have uniform
 Fourier decay. The direction of the Fourier variable is another compact
 parameter; integration by parts differentiates in that direction. -/
-theorem q34
+theorem uniform_fourier_integral_decay
     {Q E : Type*} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [Measure.IsAddHaarMeasure μ]
@@ -587,7 +587,7 @@ theorem q34
     intro z hz
     refine ⟨trivial, ?_⟩
     exact (hs (tsupport_comp_subset_preimage a (continuous_fst.snd.prodMk continuous_snd) hz)).2
-  obtain ⟨C, hC, hb⟩ := q26 (μ := μ) hU hK' hKU hS
+  obtain ⟨C, hC, hb⟩ := uniform_rapid_decay_joint_amplitude (μ := μ) hU hK' hKU hS
     (φ := fun p ξ ↦ inner ℝ p.1 ξ) (d := fun z ↦ inner ℝ z.1.1 z.1.1)
     (v := fun p ↦ p.1) (a := a')
     (fun _ _ ↦ continuous_const.inner continuous_id) contDiff_fst
@@ -620,7 +620,7 @@ theorem q34
     congr 1
     ring
   simpa only [heq, a'] using hbound
-theorem q60 {a F B D : ℝ} (ha : 0 ≤ a) (_ : 0 ≤ F)
+theorem bounded_and_power_decay {a F B D : ℝ} (ha : 0 ≤ a) (_ : 0 ≤ F)
     (hB : 0 ≤ B) (hD : 0 ≤ D) (N : ℕ) (hsmall : F ≤ B)
     (hlarge : 0 < a → F ≤ (a⁻¹) ^ N * D) :
     F ≤ (2 ^ N * (B + D)) * (1 + a) ^ (-(N : ℝ)) := by
@@ -640,7 +640,7 @@ theorem q60 {a F B D : ℝ} (ha : 0 ≤ a) (_ : 0 ≤ F)
         _ ≤ 2 ^ N * (B + D) := by nlinarith
   rw [Real.rpow_neg (by linarith : 0 ≤ 1 + a), Real.rpow_natCast, ← div_eq_mul_inv]
   exact (le_div_iff₀ (pow_pos (by linarith) N)).mpr hmul
-theorem q35
+theorem uniform_fourier_integral_bound
     {Q E : Type*} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [Measure.IsAddHaarMeasure μ]
@@ -663,7 +663,7 @@ theorem q35
         ((subset_tsupport _).trans (OAI.Analysis.Fourier.WavePackets.tsupport_slice_subset hS.isClosed hs q))
       intro ξ hξ
       exact hb _ ⟨(q, ξ), ⟨hq, hξ⟩, rfl⟩
-theorem q19
+theorem uniform_fourier_integral_polynomial_decay
     {Q E : Type*} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [Measure.IsAddHaarMeasure μ]
@@ -672,13 +672,13 @@ theorem q19
     ∃ C : ℝ, 0 ≤ C ∧ ∀ q ∈ K, ∀ x : E,
       ‖∫ ξ, Complex.exp (Complex.I * (inner ℝ x ξ : ℂ)) * a (q, ξ) ∂μ‖ ≤
         C * (1 + ‖x‖) ^ (-(N : ℝ)) := by
-  obtain ⟨B, hB, hb⟩ := q35 (μ := μ) hK hS ha.continuous hs
-  obtain ⟨D, hD, hd⟩ := q34 (μ := μ) hK hS ha hs N
+  obtain ⟨B, hB, hb⟩ := uniform_fourier_integral_bound (μ := μ) hK hS ha.continuous hs
+  obtain ⟨D, hD, hd⟩ := uniform_fourier_integral_decay (μ := μ) hK hS ha hs N
   refine ⟨2 ^ N * (B + D), by positivity, ?_⟩
   intro q hq x
-  exact q60 (norm_nonneg _) (norm_nonneg _) hB hD N (hb q hq x)
+  exact bounded_and_power_decay (norm_nonneg _) (norm_nonneg _) hB hD N (hb q hq x)
     (fun hx ↦ hd q hq x (norm_pos_iff.mp hx))
-theorem q9
+theorem continuous_positive_fourier_integral
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {g : E → ℂ}
     (hg : Integrable g μ) :
@@ -698,14 +698,14 @@ theorem q9
   · exact Filter.Eventually.of_forall fun ξ ↦ Continuous.tendsto (by fun_prop) x
 /-- A compact smooth family of compactly supported symbols has inverse
 Fourier kernels with uniformly bounded L¹ norms. -/
-theorem q46
+theorem uniform_fourier_integral_L1
     {Q : Type*} [NormedAddCommGroup Q] [NormedSpace ℝ Q] {n : ℕ}
     {K : Set Q} {S : Set (Space n)} (hK : IsCompact K) (hS : IsCompact S)
     {a : Q × Space n → ℂ} (ha : ContDiff ℝ ∞ a) (hs : tsupport a ⊆ Set.univ ×ˢ S) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ q ∈ K,
       Integrable (fun x : Space n ↦ ∫ ξ, Complex.exp (Complex.I * (inner ℝ x ξ : ℂ)) * a (q, ξ)) ∧
       (∫ x : Space n, ‖∫ ξ, Complex.exp (Complex.I * (inner ℝ x ξ : ℂ)) * a (q, ξ)‖) ≤ C := by
-  obtain ⟨D, hD, hb⟩ := q19 (μ := (volume : Measure (Space n)))
+  obtain ⟨D, hD, hb⟩ := uniform_fourier_integral_polynomial_decay (μ := (volume : Measure (Space n)))
     hK hS ha hs (n + 1)
   let w : Space n → ℝ := fun x ↦ D * (1 + ‖x‖) ^ (-((n + 1 : ℕ) : ℝ))
   have hw : Integrable w := by
@@ -719,7 +719,7 @@ theorem q46
   have hqa : Integrable (fun ξ ↦ a (q, ξ)) :=
     (ha.continuous.comp (continuous_const.prodMk continuous_id)).integrable_of_hasCompactSupport hslice
   have hi : Integrable (fun x : Space n ↦ ∫ ξ, Complex.exp (Complex.I * (inner ℝ x ξ : ℂ)) * a (q, ξ)) :=
-    hw.mono' (q9 hqa).aestronglyMeasurable
+    hw.mono' (continuous_positive_fourier_integral hqa).aestronglyMeasurable
       (Filter.Eventually.of_forall fun x ↦ hb q hq x)
   exact ⟨hi, integral_mono_ae hi.norm hw (Filter.Eventually.of_forall fun x ↦ hb q hq x)⟩
 end OAI.Analysis.Fourier.BochnerRiesz
@@ -735,7 +735,7 @@ theorem eLpNorm_normalized_dilate_one {n : ℕ} (K : Space n → ℂ) (hK : Meas
     {h : ℝ} (hh : 0 < h) :
     eLpNorm (fun x ↦ (h ^ n)⁻¹ • K (h⁻¹ • x)) 1 volume = eLpNorm K 1 volume := by
   change eLpNorm ((h ^ n)⁻¹ • (fun x ↦ K (h⁻¹ • x))) 1 volume = _
-  rw [eLpNorm_const_smul, q69 K hK 1 (inv_pos.mpr hh)]
+  rw [eLpNorm_const_smul, eLpNorm_dilate K hK 1 (inv_pos.mpr hh)]
   simp only [ENNReal.toReal_one, div_one, ENNReal.rpow_one, inv_pow, inv_inv]
   rw [Real.enorm_eq_ofReal (inv_nonneg.mpr (pow_nonneg hh.le n)), ← mul_assoc,
     ← ENNReal.ofReal_mul (inv_nonneg.mpr (pow_nonneg hh.le n))]
@@ -744,7 +744,7 @@ theorem continuous_angularInverse {n : ℕ} {g : Space n → ℂ} (hg : Integrab
     Continuous (OAI.Analysis.Fourier.LocalSmoothing.angularInverse g) := by
   change Continuous ((((2 * Real.pi) ^ n)⁻¹ : ℝ) •
     (fun x : Space n ↦ ∫ ξ, Complex.exp (Complex.I * (inner ℝ x ξ : ℂ)) * g ξ))
-  exact (q9 hg).const_smul _
+  exact (continuous_positive_fourier_integral hg).const_smul _
 theorem uniform_angularInverse_L1 {Q : Type*} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
     {n : ℕ} {K : Set Q} {S : Set (Space n)} (hK : IsCompact K) (hS : IsCompact S)
     {a : Q × Space n → ℂ} (ha : ContDiff ℝ ∞ a)
@@ -752,7 +752,7 @@ theorem uniform_angularInverse_L1 {Q : Type*} [NormedAddCommGroup Q] [NormedSpac
     ∃ C : ℝ, 0 ≤ C ∧ ∀ q ∈ K,
       Integrable (OAI.Analysis.Fourier.LocalSmoothing.angularInverse (fun ξ ↦ a (q, ξ))) ∧
       eLpNorm (OAI.Analysis.Fourier.LocalSmoothing.angularInverse (fun ξ ↦ a (q, ξ))) 1 volume ≤ ENNReal.ofReal C := by
-  obtain ⟨B, hB, hb⟩ := q46 hK hS ha hs
+  obtain ⟨B, hB, hb⟩ := uniform_fourier_integral_L1 hK hS ha hs
   let κ : ℝ := ((2 * Real.pi) ^ n)⁻¹
   have hκ : 0 ≤ κ := by dsimp [κ]; positivity
   refine ⟨κ * B, mul_nonneg hκ hB, ?_⟩
@@ -774,7 +774,7 @@ open OAI.Analysis.Fourier.Wave
 namespace OAI.Analysis.Fourier.WavePackets
 open _root_.MeasureTheory
 open scoped ENNReal FourierTransform ContDiff RealInnerProductSpace
-theorem q21 {n : ℕ} (φ : Space n → ℂ) (x : Space n) :
+theorem fourierInv_eq_normalized_angularInverse {n : ℕ} (φ : Space n → ℂ) (x : Space n) :
     𝓕⁻ φ x = ((2 * Real.pi) ^ n) • OAI.Analysis.Fourier.LocalSmoothing.angularInverse φ ((2 * Real.pi) • x) := by
   rw [OAI.Analysis.Fourier.LocalSmoothing.angularInverse, smul_smul, mul_inv_cancel₀ (pow_ne_zero n (by positivity)), one_smul,
     Real.fourierInv_eq']
@@ -785,13 +785,13 @@ theorem q21 {n : ℕ} (φ : Space n → ℂ) (x : Space n) :
   congr 2
   ring
 /-- The two Fourier conventions have the same inverse-kernel L1 norm. -/
-theorem q25 {n : ℕ} {φ : Space n → ℂ}
+theorem eLpNorm_fourierInv_eq_angularInverse {n : ℕ} {φ : Space n → ℂ}
     (hφ : Integrable φ) : eLpNorm (𝓕⁻ φ) 1 volume = eLpNorm (OAI.Analysis.Fourier.LocalSmoothing.angularInverse φ) 1 volume := by
   let h : ℝ := (2 * Real.pi)⁻¹
   have hh : 0 < h := by dsimp [h]; positivity
   have he : 𝓕⁻ φ = fun x => (h ^ n)⁻¹ • OAI.Analysis.Fourier.LocalSmoothing.angularInverse φ (h⁻¹ • x) := by
     funext x
-    rw [q21]
+    rw [fourierInv_eq_normalized_angularInverse]
     simp only [h, inv_pow, inv_inv]
   rw [he]
   exact OAI.Analysis.Fourier.BochnerRiesz.eLpNorm_normalized_dilate_one _
@@ -799,7 +799,7 @@ theorem q25 {n : ℕ} {φ : Space n → ℂ}
 /-- Compact smooth families of fixed-support rescaled symbols retain a
 uniform L1 kernel bound after *arbitrary* invertible linear distortions.
 No condition number or Jacobian bound on the distortion is needed. -/
-theorem q14 {Q : Type*}
+theorem uniform_linearly_rescaled_inverse_kernel_bound {Q : Type*}
     [NormedAddCommGroup Q] [NormedSpace ℝ Q] {n : ℕ}
     {K : Set Q} {S : Set (Space n)} (hK : IsCompact K) (hS : IsCompact S)
     {a : Q × Space n → ℂ} (ha : ContDiff ℝ ∞ a) (hs : tsupport a ⊆ Set.univ ×ˢ S) :
@@ -821,7 +821,7 @@ theorem q14 {Q : Type*}
     rw [← he]
     exact (𝓕⁻ (hcompact.toSchwartzMap hcont)).continuous.measurable
   change eLpNorm (𝓕⁻ (φ ∘ A)) 1 volume ≤ ENNReal.ofReal C
-  rw [q11 A φ hmeas, q25 hφint]
+  rw [eLpNorm_fourierInv_comp_linearEquiv A φ hmeas, eLpNorm_fourierInv_eq_angularInverse hφint]
   exact (hc q hq).2
 section Periodic
 end Periodic
@@ -834,19 +834,19 @@ open OAI.Analysis.Fourier.Wave
 namespace OAI.Analysis.Fourier.WavePackets
 open Set Filter
 open scoped ContDiff Topology ENNReal FourierTransform
-def q5 {d : ℕ} (γ : ℝ) (c : Fin d → ℝ)
+def angularChartRescale {d : ℕ} (γ : ℝ) (c : Fin d → ℝ)
     (ξ : Space (d + 1)) : Space (d + 1) :=
   WithLp.toLp 2 (Fin.cases (ξ 0) (fun i => γ * ξ i.succ + c i * ξ 0))
 @[simp] theorem angularChartRescale_zero {d : ℕ} (γ : ℝ) (c : Fin d → ℝ)
-    (ξ : Space (d + 1)) : q5 γ c ξ 0 = ξ 0 := rfl
+    (ξ : Space (d + 1)) : angularChartRescale γ c ξ 0 = ξ 0 := rfl
 
 @[simp] theorem angularChartRescale_succ {d : ℕ} (γ : ℝ) (c : Fin d → ℝ)
     (ξ : Space (d + 1)) (i : Fin d) :
-    q5 γ c ξ i.succ = γ * ξ i.succ + c i * ξ 0 := by
-  simp [q5]
-theorem q20 (d : ℕ) :
+    angularChartRescale γ c ξ i.succ = γ * ξ i.succ + c i * ξ 0 := by
+  simp [angularChartRescale]
+theorem contDiff_angularChartRescale (d : ℕ) :
     ContDiff ℝ ∞ (fun q : (ℝ × (Fin d → ℝ)) × Space (d + 1) =>
-      q5 q.1.1 q.1.2 q.2) := by
+      angularChartRescale q.1.1 q.1.2 q.2) := by
   have heval (j : Fin (d + 1)) : ContDiff ℝ ∞ (fun ξ : Space (d + 1) => ξ j) := by
     fun_prop
   apply (contDiff_piLp 2).mpr
@@ -859,11 +859,11 @@ theorem q20 (d : ℕ) :
     exact (contDiff_fst.fst.mul ((heval j.succ).comp contDiff_snd)).add
       (((contDiff_apply ℝ ℝ j).comp contDiff_fst.snd).mul
         ((heval 0).comp contDiff_snd))
-def q16 {d : ℕ} (γ : ℝ) (hγ : γ ≠ 0) (c : Fin d → ℝ) :
+def angularChartLinearEquiv {d : ℕ} (γ : ℝ) (hγ : γ ≠ 0) (c : Fin d → ℝ) :
     Space (d + 1) ≃L[ℝ] Space (d + 1) :=
   LinearEquiv.toContinuousLinearEquiv {
-    toFun := q5 γ c
-    invFun := q5 γ⁻¹ (fun i => -γ⁻¹ * c i)
+    toFun := angularChartRescale γ c
+    invFun := angularChartRescale γ⁻¹ (fun i => -γ⁻¹ * c i)
     map_add' := by
       intro x y
       ext i
@@ -894,21 +894,21 @@ def q16 {d : ℕ} (γ : ℝ) (hγ : γ ≠ 0) (c : Fin d → ℝ) :
       · simp only [angularChartRescale_succ, angularChartRescale_zero]
         field_simp
         ring }
-def q7 {d : ℕ} (b : Space (d + 1) → ℂ)
+def angularChartFamily {d : ℕ} (b : Space (d + 1) → ℂ)
     (q : (ℝ × (Fin d → ℝ)) × Space (d + 1)) : ℂ :=
-  b (q5 q.1.1 q.1.2 q.2) *
-    (q6 (fun i => q.2 i.succ / q.2 0) : ℂ)
-def q4 {d : ℕ} (b : Space (d + 1) → ℂ)
+  b (angularChartRescale q.1.1 q.1.2 q.2) *
+    (angularGridProduct (fun i => q.2 i.succ / q.2 0) : ℂ)
+def angularChartSymbol {d : ℕ} (b : Space (d + 1) → ℂ)
     (γ : ℝ) (c : Fin d → ℝ) (ξ : Space (d + 1)) : ℂ :=
-  b ξ * (q6 (fun i => (ξ i.succ / ξ 0 - c i) / γ) : ℂ)
-theorem q22 {d : ℕ} {b : Space (d + 1) → ℂ}
+  b ξ * (angularGridProduct (fun i => (ξ i.succ / ξ 0 - c i) / γ) : ℂ)
+theorem contDiff_angularChartFamily {d : ℕ} {b : Space (d + 1) → ℂ}
     (hb : ContDiff ℝ ∞ b) {a : ℝ} (ha : 0 < a)
     (hs : ∀ ξ ∈ tsupport b, a ≤ ξ 0) :
-    ContDiff ℝ ∞ (q7 b) := by
+    ContDiff ℝ ∞ (angularChartFamily b) := by
   rw [contDiff_iff_contDiffAt]
   intro q
   by_cases hq : q.2 0 = 0
-  · have hnot : q5 q.1.1 q.1.2 q.2 ∉ tsupport b := by
+  · have hnot : angularChartRescale q.1.1 q.1.2 q.2 ∉ tsupport b := by
       intro hm
       have := hs _ hm
       simp only [angularChartRescale_zero, hq] at this
@@ -916,12 +916,12 @@ theorem q22 {d : ℕ} {b : Space (d + 1) → ℂ}
     apply (contDiffAt_const : ContDiffAt ℝ ∞
       (fun _ : (ℝ × (Fin d → ℝ)) × Space (d + 1) => (0 : ℂ)) q).congr_of_eventuallyEq
     filter_upwards [(notMem_tsupport_iff_eventuallyEq.mp hnot).comp_tendsto
-      (q20 d).continuous.continuousAt] with p hp
-    change b (q5 p.1.1 p.1.2 p.2) = 0 at hp
-    simp only [q7, hp, zero_mul]
-  · apply (hb.comp (q20 d)).contDiffAt.mul
+      (contDiff_angularChartRescale d).continuous.continuousAt] with p hp
+    change b (angularChartRescale p.1.1 p.1.2 p.2) = 0 at hp
+    simp only [angularChartFamily, hp, zero_mul]
+  · apply (hb.comp (contDiff_angularChartRescale d)).contDiffAt.mul
     apply Complex.ofRealCLM.contDiff.contDiffAt.comp
-    apply (q44 d).contDiffAt.comp
+    apply (contDiff_angularGridProduct d).contDiffAt.comp
     apply contDiffAt_pi.mpr
     intro i
     have hi : ContDiffAt ℝ ∞ (fun p : (ℝ × (Fin d → ℝ)) × Space (d + 1) =>
@@ -931,39 +931,39 @@ theorem q22 {d : ℕ} {b : Space (d + 1) → ℂ}
     exact hi.div h0 hq
 /-- All rescaled chart symbols have one common compact support, even
 when the shear and scale parameters range over all real values. -/
-theorem q28 {d : ℕ} {b : Space (d + 1) → ℂ}
+theorem angularChartFamily_common_support {d : ℕ} {b : Space (d + 1) → ℂ}
     {B : ℝ} (hs : ∀ ξ ∈ tsupport b, ξ 0 ≠ 0 ∧ |ξ 0| ≤ B) :
-    tsupport (q7 b) ⊆ Set.univ ×ˢ
+    tsupport (angularChartFamily b) ⊆ Set.univ ×ˢ
       (WithLp.toLp 2 '' Set.Icc (fun _ : Fin (d + 1) => -B) (fun _ => B)) := by
   have hc : IsClosed (WithLp.toLp 2 ''
       Set.Icc (fun _ : Fin (d + 1) => -B) (fun _ => B)) :=
     (isCompact_Icc.image (PiLp.continuous_toLp 2 (fun _ : Fin (d + 1) => ℝ))).isClosed
   apply closure_minimal _ (isClosed_univ.prod hc)
   rintro ⟨q, ξ⟩ hξ
-  have hb : b (q5 q.1 q.2 ξ) ≠ 0 := by
+  have hb : b (angularChartRescale q.1 q.2 ξ) ≠ 0 := by
     intro hz
-    exact hξ (by simp [q7, hz])
-  have hg : q6 (fun i => ξ i.succ / ξ 0) ≠ 0 := by
+    exact hξ (by simp [angularChartFamily, hz])
+  have hg : angularGridProduct (fun i => ξ i.succ / ξ 0) ≠ 0 := by
     intro hz
-    exact hξ (by simp [q7, hz])
+    exact hξ (by simp [angularChartFamily, hz])
   have hslab : ξ 0 ≠ 0 ∧ |ξ 0| ≤ B := by simpa using hs _ (subset_tsupport b hb)
   have h0 : |ξ 0| ≤ B := hslab.2
   refine ⟨Set.mem_univ _, ξ.ofLp, ?_, by simp⟩
   have hall (i : Fin (d + 1)) : |ξ i| ≤ B := by
     refine Fin.cases h0 (fun j => ?_) i
-    have hratio := (q23 hg j).le
+    have hratio := (angularGridProduct_ne_zero hg j).le
     rw [abs_div] at hratio
     have habs : 0 < |ξ 0| := abs_pos.mpr hslab.1
     exact ((div_le_iff₀ habs).mp hratio).trans (by simpa using h0)
   exact ⟨fun i => (abs_le.mp (hall i)).1, fun i => (abs_le.mp (hall i)).2⟩
-theorem q15 {d : ℕ} {b : Space (d + 1) → ℂ}
+theorem angularChartSymbol_eq_rescaled {d : ℕ} {b : Space (d + 1) → ℂ}
     (hb0 : ∀ ξ, ξ 0 = 0 → b ξ = 0) {γ : ℝ} (hγ : γ ≠ 0) (c : Fin d → ℝ) :
-    q4 b γ c = fun ξ =>
-      q7 b ((γ, c), (q16 γ hγ c).symm ξ) := by
+    angularChartSymbol b γ c = fun ξ =>
+      angularChartFamily b ((γ, c), (angularChartLinearEquiv γ hγ c).symm ξ) := by
   funext ξ
-  let A := q16 γ hγ c
-  have hA : q5 γ c (A.symm ξ) = ξ := A.apply_symm_apply ξ
-  change b ξ * _ = b (q5 γ c (A.symm ξ)) * _
+  let A := angularChartLinearEquiv γ hγ c
+  have hA : angularChartRescale γ c (A.symm ξ) = ξ := A.apply_symm_apply ξ
+  change b ξ * _ = b (angularChartRescale γ c (A.symm ξ)) * _
   rw [hA]
   by_cases hξ : ξ 0 = 0
   · simp [hb0 ξ hξ]
@@ -976,12 +976,12 @@ theorem q15 {d : ℕ} {b : Space (d + 1) → ℂ}
     ring
 /-- Uniform inverse-kernel bounds for the actual translated projective
 grid pieces. The centers need only stay in a fixed coordinate box. -/
-theorem q29 {d : ℕ} {b : Space (d + 1) → ℂ}
+theorem uniform_angularChartSymbol_kernel {d : ℕ} {b : Space (d + 1) → ℂ}
     (hb : ContDiff ℝ ∞ b) (hc : HasCompactSupport b) {a : ℝ} (ha : 0 < a)
     (hs : ∀ ξ ∈ tsupport b, a ≤ ξ 0) (R : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ γ : ℝ, 0 < γ → γ ≤ 1 →
       ∀ c : Fin d → ℝ, (∀ i, |c i| ≤ R) →
-      MeasureTheory.eLpNorm (𝓕⁻ (q4 b γ c)) 1 MeasureTheory.volume ≤
+      MeasureTheory.eLpNorm (𝓕⁻ (angularChartSymbol b γ c)) 1 MeasureTheory.volume ≤
         ENNReal.ofReal C := by
   obtain ⟨B, hB, hbound⟩ := hc.isBounded.exists_pos_norm_le
   have hslab : ∀ ξ ∈ tsupport b, ξ 0 ≠ 0 ∧ |ξ 0| ≤ B := by
@@ -995,8 +995,8 @@ theorem q29 {d : ℕ} {b : Space (d + 1) → ℂ}
     WithLp.toLp 2 '' Icc (fun _ : Fin (d + 1) => -B) (fun _ => B)
   have hK : IsCompact K := isCompact_Icc.prod isCompact_Icc
   have hS : IsCompact S := isCompact_Icc.image (PiLp.continuous_toLp 2 _)
-  obtain ⟨C, hC, hkernel⟩ := q14 hK hS
-    (q22 hb ha hs) (q28 hslab)
+  obtain ⟨C, hC, hkernel⟩ := uniform_linearly_rescaled_inverse_kernel_bound hK hS
+    (contDiff_angularChartFamily hb ha hs) (angularChartFamily_common_support hslab)
   refine ⟨C, hC, ?_⟩
   intro γ hγ hγ1 c hcR
   have hb0 : ∀ ξ, ξ 0 = 0 → b ξ = 0 := by
@@ -1005,7 +1005,7 @@ theorem q29 {d : ℕ} {b : Space (d + 1) → ℂ}
     have hh := hs ξ (subset_tsupport b hn)
     rw [hξ] at hh
     linarith
-  rw [q15 hb0 hγ.ne' c]
+  rw [angularChartSymbol_eq_rescaled hb0 hγ.ne' c]
   apply hkernel (γ, c)
   exact ⟨⟨hγ.le, hγ1⟩, ⟨fun i => (abs_le.mp (hcR i)).1, fun i => (abs_le.mp (hcR i)).2⟩⟩
 end OAI.Analysis.Fourier.WavePackets
@@ -1017,42 +1017,42 @@ open OAI.Analysis.Fourier.Wave
 namespace OAI.Analysis.Fourier.WavePackets
 open Set Filter
 open scoped ContDiff Topology ENNReal FourierTransform
-theorem q13 {d : ℕ}
+theorem tsupport_angularChartSymbol_subset {d : ℕ}
     (b : Space (d + 1) → ℂ) (γ : ℝ) (c : Fin d → ℝ) :
-    tsupport (q4 b γ c) ⊆ tsupport b := by
+    tsupport (angularChartSymbol b γ c) ⊆ tsupport b := by
   apply closure_minimal _ (isClosed_tsupport b)
   intro ξ hξ
   apply subset_tsupport b
   intro hz
-  exact hξ (by simp [q4, hz])
-theorem q47 {d : ℕ} {b : Space (d + 1) → ℂ}
+  exact hξ (by simp [angularChartSymbol, hz])
+theorem contDiff_angularChartSymbol {d : ℕ} {b : Space (d + 1) → ℂ}
     (hb : ContDiff ℝ ∞ b) {a : ℝ} (ha : 0 < a)
     (hs : ∀ ξ ∈ tsupport b, a ≤ ξ 0) {γ : ℝ} (hγ : γ ≠ 0) (c : Fin d → ℝ) :
-    ContDiff ℝ ∞ (q4 b γ c) := by
+    ContDiff ℝ ∞ (angularChartSymbol b γ c) := by
   have hb0 : ∀ ξ, ξ 0 = 0 → b ξ = 0 := by
     intro ξ hξ
     by_contra hn
     have h := hs ξ (subset_tsupport b hn)
     rw [hξ] at h
     linarith
-  rw [q15 hb0 hγ c]
-  exact (q22 hb ha hs).comp
-    (contDiff_const.prodMk (q16 γ hγ c).symm.contDiff)
-theorem q52 {d : ℕ} {b : Space (d + 1) → ℂ}
+  rw [angularChartSymbol_eq_rescaled hb0 hγ c]
+  exact (contDiff_angularChartFamily hb ha hs).comp
+    (contDiff_const.prodMk (angularChartLinearEquiv γ hγ c).symm.contDiff)
+theorem angularChartSymbol_narrow {d : ℕ} {b : Space (d + 1) → ℂ}
     {a : ℝ} (ha : 0 < a) (hs : ∀ ξ ∈ tsupport b, a ≤ ξ 0)
     {γ : ℝ} (hγ : 0 < γ) (c : Fin d → ℝ) {ξ : Space (d + 1)}
-    (hξ : ξ ∈ tsupport (q4 b γ c)) (i : Fin d) :
+    (hξ : ξ ∈ tsupport (angularChartSymbol b γ c)) (i : Fin d) :
     |ξ i.succ - c i * ξ 0| ≤ γ * ξ 0 := by
   have hclosed : IsClosed {η : Space (d + 1) | |η i.succ - c i * η 0| ≤ γ * η 0} := by
     apply isClosed_le <;> fun_prop
   apply closure_minimal ?_ hclosed hξ
   intro η hη
-  have hb : b η ≠ 0 := by intro hz; exact hη (by simp [q4, hz])
+  have hb : b η ≠ 0 := by intro hz; exact hη (by simp [angularChartSymbol, hz])
   have h0 : 0 < η 0 := ha.trans_le (hs η (subset_tsupport b hb))
-  have hg : q6 (fun j => (η j.succ / η 0 - c j) / γ) ≠ 0 := by
+  have hg : angularGridProduct (fun j => (η j.succ / η 0 - c j) / γ) ≠ 0 := by
     intro hz
-    exact hη (by simp [q4, hz])
-  have hi := (q23 hg i).le
+    exact hη (by simp [angularChartSymbol, hz])
+  have hi := (angularGridProduct_ne_zero hg i).le
   rw [abs_div, abs_of_pos hγ] at hi
   have hi' : |η i.succ / η 0 - c i| ≤ γ := by
     simpa only [one_mul] using (div_le_iff₀ hγ).mp hi
@@ -1061,34 +1061,34 @@ theorem q52 {d : ℕ} {b : Space (d + 1) → ℂ}
   change |η i.succ - c i * η 0| ≤ γ * η 0
   rw [he, abs_mul, abs_of_pos h0]
   exact mul_le_mul_of_nonneg_right hi' h0.le
-theorem q64 {d : ℕ} {b : Space (d + 1) → ℂ}
+theorem sum_angularChartSymbol {d : ℕ} {b : Space (d + 1) → ℂ}
     {R γ : ℝ} (hγ : 0 < γ)
     (hR : ∀ ξ ∈ tsupport b, ∀ i : Fin d, |ξ i.succ / ξ 0| ≤ R) :
-    (fun ξ => ∑ k : Fin d → Fin (2 * q3 R γ + 1),
-      q4 b γ (q2 R γ k) ξ) = b := by
+    (fun ξ => ∑ k : Fin d → Fin (2 * angularGridSize R γ + 1),
+      angularChartSymbol b γ (angularGridCenter R γ k) ξ) = b := by
   funext ξ
   by_cases hb : b ξ = 0
-  · simp [q4, hb]
-  · have hp := q38 hγ (hR ξ (subset_tsupport b hb))
-    simp only [q4, ← Finset.mul_sum, ← Complex.ofReal_sum]
+  · simp [angularChartSymbol, hb]
+  · have hp := sum_scaled_angularGridProduct hγ (hR ξ (subset_tsupport b hb))
+    simp only [angularChartSymbol, ← Finset.mul_sum, ← Complex.ofReal_sum]
     rw [hp]
     simp
 /-- A fixed positive projective chart admits the sharp finite grid
 decomposition, with uniform inverse-kernel norms and explicit sector
 width. No family of multiplier bounds is assumed. -/
-theorem q61 {d : ℕ} {b : Space (d + 1) → ℂ}
+theorem angular_chart_partition {d : ℕ} {b : Space (d + 1) → ℂ}
     (hb : ContDiff ℝ ∞ b) (hc : HasCompactSupport b) {a : ℝ} (ha : 0 < a)
     (hs : ∀ ξ ∈ tsupport b, a ≤ ξ 0) :
     ∃ R C : ℝ, 0 ≤ R ∧ 0 ≤ C ∧ ∀ γ : ℝ, 0 < γ → γ ≤ 1 →
-      let I := Fin d → Fin (2 * q3 R γ + 1)
-      let φ := fun k : I => q4 b γ (q2 R γ k)
+      let I := Fin d → Fin (2 * angularGridSize R γ + 1)
+      let φ := fun k : I => angularChartSymbol b γ (angularGridCenter R γ k)
       (Fintype.card I : ℝ) ≤ ((2 * R + 3) / γ) ^ d ∧
       (fun ξ => ∑ k : I, φ k ξ) = b ∧
       ∀ k : I, ContDiff ℝ ∞ (φ k) ∧ HasCompactSupport (φ k) ∧
         tsupport (φ k) ⊆ tsupport b ∧
         MeasureTheory.eLpNorm (𝓕⁻ (φ k)) 1 MeasureTheory.volume ≤ ENNReal.ofReal C ∧
         ∀ ξ ∈ tsupport (φ k), ∀ i : Fin d,
-          |ξ i.succ - q2 R γ k i * ξ 0| ≤ γ * ξ 0 := by
+          |ξ i.succ - angularGridCenter R γ k i * ξ 0| ≤ γ * ξ 0 := by
   obtain ⟨B, hB, hbound⟩ := hc.isBounded.exists_pos_norm_le
   let R := B / a
   have hR : 0 ≤ R := div_nonneg hB.le ha.le
@@ -1101,17 +1101,17 @@ theorem q61 {d : ℕ} {b : Space (d + 1) → ℂ}
       exact hh.trans (hbound ξ hξ)
     rw [abs_div, abs_of_pos h0]
     exact div_le_div₀ hB.le hi ha (hs ξ hξ)
-  obtain ⟨C, hC, hk⟩ := q29 hb hc ha hs (R + 1)
+  obtain ⟨C, hC, hk⟩ := uniform_angularChartSymbol_kernel hb hc ha hs (R + 1)
   refine ⟨R, C, hR, hC, ?_⟩
   intro γ hγ hγ1
   dsimp only
-  refine ⟨q63 d hR hγ hγ1, q64 hγ hratio, ?_⟩
+  refine ⟨angularGrid_card_bound d hR hγ hγ1, sum_angularChartSymbol hγ hratio, ?_⟩
   intro k
-  refine ⟨q47 hb ha hs hγ.ne' _, ?_,
-    q13 _ _ _, ?_, ?_⟩
-  · exact hc.of_isClosed_subset (isClosed_tsupport _) (q13 _ _ _)
-  · exact hk γ hγ hγ1 _ (q59 hR hγ hγ1 k)
-  · exact fun ξ hξ i => q52 ha hs hγ _ hξ i
+  refine ⟨contDiff_angularChartSymbol hb ha hs hγ.ne' _, ?_,
+    tsupport_angularChartSymbol_subset _ _ _, ?_, ?_⟩
+  · exact hc.of_isClosed_subset (isClosed_tsupport _) (tsupport_angularChartSymbol_subset _ _ _)
+  · exact hk γ hγ hγ1 _ (angularGridCenter_bound hR hγ hγ1 k)
+  · exact fun ξ hξ i => angularChartSymbol_narrow ha hs hγ _ hξ i
 end OAI.Analysis.Fourier.WavePackets
 end
 
@@ -1121,7 +1121,7 @@ open OAI.Analysis.Fourier.Wave
 namespace OAI.Analysis.Fourier.WavePackets
 open Set
 open scoped ContDiff Manifold
-theorem q40 {d : ℕ} {ξ : Space (d + 1)} (hξ : ξ ≠ 0) :
+theorem exists_positive_axis_rotation {d : ℕ} {ξ : Space (d + 1)} (hξ : ξ ≠ 0) :
     ∃ R : Space (d + 1) ≃ₗᵢ[ℝ] Space (d + 1), 0 < R ξ 0 := by
   let e : Space (d + 1) := EuclideanSpace.single 0 1
   have he : ‖e‖ = 1 := by simp [e]
@@ -1132,7 +1132,7 @@ theorem q40 {d : ℕ} {ξ : Space (d + 1)} (hξ : ξ ≠ 0) :
   refine ⟨R, ?_⟩
   rw [hR]
   simpa [e] using norm_pos_iff.mpr hξ
-theorem q30 {d : ℕ} {b : Space (d + 1) → ℂ}
+theorem compact_positive_axis_lower_bound {d : ℕ} {b : Space (d + 1) → ℂ}
     (hc : HasCompactSupport b) (hp : ∀ ξ ∈ tsupport b, 0 < ξ 0) :
     ∃ a : ℝ, 0 < a ∧ ∀ ξ ∈ tsupport b, a ≤ ξ 0 := by
   by_cases hne : (tsupport b).Nonempty
@@ -1144,7 +1144,7 @@ theorem q30 {d : ℕ} {b : Space (d + 1) → ℂ}
 /-- Any compact annular symbol has a fixed finite smooth atlas of
 positive projective charts. Each chart comes with a genuine positive
 lower bound for its longitudinal coordinate. -/
-theorem q66 {d : ℕ} {φ : Space (d + 1) → ℂ}
+theorem finite_angular_atlas {d : ℕ} {φ : Space (d + 1) → ℂ}
     (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ) (hz : 0 ∉ tsupport φ) :
     ∃ s : Finset (Space (d + 1) ≃ₗᵢ[ℝ] Space (d + 1)),
       ∃ b : s → Space (d + 1) → ℂ, ∃ a : s → ℝ,
@@ -1162,7 +1162,7 @@ theorem q66 {d : ℕ} {φ : Space (d + 1) → ℂ}
   have hcover : tsupport φ ⊆ ⋃ R, U R := by
     intro ξ hξ
     have hξ0 : ξ ≠ 0 := by intro he; subst ξ; exact hz hξ
-    obtain ⟨R, hR⟩ := q40 hξ0
+    obtain ⟨R, hR⟩ := exists_positive_axis_rotation hξ0
     exact mem_iUnion.mpr ⟨R, hR⟩
   obtain ⟨s, hs⟩ := hc.elim_finite_subcover U hU hcover
   have hcover' : tsupport φ ⊆ ⋃ i : s, U i.val := by
@@ -1196,7 +1196,7 @@ theorem q66 {d : ℕ} {φ : Space (d + 1) → ℂ}
     have ht := hgU i hgξ
     change 0 < i.val (i.val.symm ξ) 0 at ht
     simpa using ht
-  choose a ha hamin using fun i => q30 (hbc i) (hbp i)
+  choose a ha hamin using fun i => compact_positive_axis_lower_bound (hbc i) (hbp i)
   refine ⟨s, b, a, ?_, ?_⟩
   · intro i
     refine ⟨(hg i).comp i.val.symm.contDiff, hbc i, ha i, hamin i, ?_⟩
@@ -1233,14 +1233,14 @@ namespace OAI.Analysis.PDE.Concentration
 open Set Filter Metric
 open scoped ContDiff Topology
 open OAI.Analysis.Calculus.Current
-abbrev q65 (d : ℕ) := EuclideanSpace ℂ (Fin d)
+abbrev TransverseSpace (d : ℕ) := EuclideanSpace ℂ (Fin d)
 /-- The dimensionless positive null frequency in the manuscript. -/
 def gaussianFrequencyK {d : ℕ} (η : OAI.Analysis.Calculus.Current.SpatialSpace d) : ℝ :=
   (η none + ‖η‖) / Real.sqrt 2
-def transverseFrequency {d : ℕ} : OAI.Analysis.Calculus.Current.SpatialSpace d →L[ℝ] q65 d :=
+def transverseFrequency {d : ℕ} : OAI.Analysis.Calculus.Current.SpatialSpace d →L[ℝ] TransverseSpace d :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin d => ℂ)).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi fun i => Complex.ofRealCLM.comp (EuclideanSpace.proj (some i)))
-def gaussianVelocity {d : ℕ} (η : OAI.Analysis.Calculus.Current.SpatialSpace d) : q65 d :=
+def gaussianVelocity {d : ℕ} (η : OAI.Analysis.Calculus.Current.SpatialSpace d) : TransverseSpace d :=
   (gaussianFrequencyK η)⁻¹ • transverseFrequency η
 theorem continuous_gaussianFrequencyK {d : ℕ} :
     Continuous (gaussianFrequencyK : OAI.Analysis.Calculus.Current.SpatialSpace d → ℝ) := by
@@ -1267,26 +1267,26 @@ open OAI.Analysis.Fourier.Wave
 namespace OAI.Analysis.Fourier.WavePackets
 open Set OAI.Analysis.Calculus.Current OAI.Analysis.PDE.Concentration
 open scoped RealInnerProductSpace
-def q1 {d : ℕ} (c : Fin d → ℝ) : Space (d + 1) :=
+def angularChartAxis {d : ℕ} (c : Fin d → ℝ) : Space (d + 1) :=
   WithLp.toLp 2 (Fin.cases 1 c)
 @[simp] theorem angularChartAxis_zero {d : ℕ} (c : Fin d → ℝ) :
-    q1 c 0 = 1 := rfl
+    angularChartAxis c 0 = 1 := rfl
 
 @[simp] theorem angularChartAxis_succ {d : ℕ} (c : Fin d → ℝ) (i : Fin d) :
-    q1 c i.succ = c i := by simp [q1]
-theorem q42 {d : ℕ} (c : Fin d → ℝ) :
-    1 ≤ ‖q1 c‖ := by
-  simpa using PiLp.norm_apply_le (q1 c) 0
-def q0 {d : ℕ} (c : Fin d → ℝ) :
+    angularChartAxis c i.succ = c i := by simp [angularChartAxis]
+theorem angularChartAxis_norm_ge_one {d : ℕ} (c : Fin d → ℝ) :
+    1 ≤ ‖angularChartAxis c‖ := by
+  simpa using PiLp.norm_apply_le (angularChartAxis c) 0
+def angularChartRotation {d : ℕ} (c : Fin d → ℝ) :
     Space (d + 1) ≃ₗᵢ[ℝ] Space (d + 1) :=
-  Submodule.reflection (ℝ ∙ (q1 c -
-    ‖q1 c‖ • EuclideanSpace.single 0 1))ᗮ
-theorem q53 {d : ℕ} (c : Fin d → ℝ) :
-    q0 c (q1 c) =
-      ‖q1 c‖ • EuclideanSpace.single 0 1 := by
+  Submodule.reflection (ℝ ∙ (angularChartAxis c -
+    ‖angularChartAxis c‖ • EuclideanSpace.single 0 1))ᗮ
+theorem angularChartRotation_axis {d : ℕ} (c : Fin d → ℝ) :
+    angularChartRotation c (angularChartAxis c) =
+      ‖angularChartAxis c‖ • EuclideanSpace.single 0 1 := by
   apply Submodule.reflection_sub
   simp [norm_smul]
-theorem q54 {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem euclidean_norm_le_sum_abs {ι : Type*} [Fintype ι] [DecidableEq ι]
     (x : EuclideanSpace ℝ ι) : ‖x‖ ≤ ∑ i, |x i| := by
   have he : (∑ i, EuclideanSpace.single i (x i)) = x := by
     ext j
@@ -1295,49 +1295,49 @@ theorem q54 {ι : Type*} [Fintype ι] [DecidableEq ι]
     ‖x‖ = ‖∑ i, EuclideanSpace.single i (x i)‖ := congrArg norm he.symm
     _ ≤ ∑ i, ‖EuclideanSpace.single i (x i)‖ := norm_sum_le _ _
     _ = ∑ i, |x i| := by simp
-theorem q43 {d : ℕ} {γ : ℝ} (_ : 0 ≤ γ)
+theorem angular_chart_residual_bound {d : ℕ} {γ : ℝ} (_ : 0 ≤ γ)
     (c : Fin d → ℝ) {ξ : Space (d + 1)} (_ : 0 ≤ ξ 0)
     (hw : ∀ i : Fin d, |ξ i.succ - c i * ξ 0| ≤ γ * ξ 0) :
-    ‖ξ - ξ 0 • q1 c‖ ≤ (d : ℝ) * γ * ξ 0 := by
+    ‖ξ - ξ 0 • angularChartAxis c‖ ≤ (d : ℝ) * γ * ξ 0 := by
   calc
-    ‖ξ - ξ 0 • q1 c‖ ≤
-        ∑ i : Fin (d + 1), |(ξ - ξ 0 • q1 c) i| :=
-      q54 _
+    ‖ξ - ξ 0 • angularChartAxis c‖ ≤
+        ∑ i : Fin (d + 1), |(ξ - ξ 0 • angularChartAxis c) i| :=
+      euclidean_norm_le_sum_abs _
     _ = ∑ i : Fin d, |ξ i.succ - c i * ξ 0| := by
       rw [Fin.sum_univ_succ]
       simp [mul_comm]
     _ ≤ ∑ _ : Fin d, γ * ξ 0 := Finset.sum_le_sum (fun i _ => hw i)
     _ = (d : ℝ) * γ * ξ 0 := by simp; ring
-theorem q10 {d : ℕ} {γ : ℝ} (hγ : 0 ≤ γ)
+theorem angular_chart_rotated_residual_bound {d : ℕ} {γ : ℝ} (hγ : 0 ≤ γ)
     (c : Fin d → ℝ) {ξ : Space (d + 1)} (hξ : 0 ≤ ξ 0)
     (hw : ∀ i : Fin d, |ξ i.succ - c i * ξ 0| ≤ γ * ξ 0) :
-    ‖q0 c ξ -
-      (ξ 0 * ‖q1 c‖) • EuclideanSpace.single 0 1‖ ≤
+    ‖angularChartRotation c ξ -
+      (ξ 0 * ‖angularChartAxis c‖) • EuclideanSpace.single 0 1‖ ≤
         (d : ℝ) * γ * ξ 0 := by
-  have he : q0 c (ξ - ξ 0 • q1 c) =
-      q0 c ξ -
-        (ξ 0 * ‖q1 c‖) • EuclideanSpace.single 0 1 := by
-    rw [map_sub, map_smul, q53, smul_smul]
-  rw [← he, (q0 c).norm_map]
-  exact q43 hγ c hξ hw
-theorem q12 {d : ℕ} {γ : ℝ} (hγ : 0 ≤ γ)
+  have he : angularChartRotation c (ξ - ξ 0 • angularChartAxis c) =
+      angularChartRotation c ξ -
+        (ξ 0 * ‖angularChartAxis c‖) • EuclideanSpace.single 0 1 := by
+    rw [map_sub, map_smul, angularChartRotation_axis, smul_smul]
+  rw [← he, (angularChartRotation c).norm_map]
+  exact angular_chart_residual_bound hγ c hξ hw
+theorem angular_chart_positive_rotated_axis {d : ℕ} {γ : ℝ} (hγ : 0 ≤ γ)
     (hsmall : (d : ℝ) * γ ≤ 1 / 2)
     (c : Fin d → ℝ) {ξ : Space (d + 1)} (hξ : 0 ≤ ξ 0)
     (hw : ∀ i : Fin d, |ξ i.succ - c i * ξ 0| ≤ γ * ξ 0) :
-    ξ 0 / 2 ≤ q0 c ξ 0 := by
-  have hr := q10 hγ c hξ hw
-  have hc := PiLp.norm_apply_le (q0 c ξ -
-      (ξ 0 * ‖q1 c‖) • EuclideanSpace.single 0 1) 0
-  have hc' : |q0 c ξ 0 - ξ 0 * ‖q1 c‖| ≤
+    ξ 0 / 2 ≤ angularChartRotation c ξ 0 := by
+  have hr := angular_chart_rotated_residual_bound hγ c hξ hw
+  have hc := PiLp.norm_apply_le (angularChartRotation c ξ -
+      (ξ 0 * ‖angularChartAxis c‖) • EuclideanSpace.single 0 1) 0
+  have hc' : |angularChartRotation c ξ 0 - ξ 0 * ‖angularChartAxis c‖| ≤
       (d : ℝ) * γ * ξ 0 := by
     simpa using hc.trans hr
-  have haxis := mul_le_mul_of_nonneg_left (q42 c) hξ
+  have haxis := mul_le_mul_of_nonneg_left (angularChartAxis_norm_ge_one c) hξ
   have hsize := mul_le_mul_of_nonneg_right hsmall hξ
   have hlo := (abs_le.mp hc').1
   nlinarith
 /-- Dropping the real longitudinal coordinate is a contraction into the
 complex transverse space. -/
-theorem q48 {d : ℕ} (η : OAI.Analysis.Calculus.Current.SpatialSpace d) :
+theorem norm_transverseFrequency_le {d : ℕ} (η : OAI.Analysis.Calculus.Current.SpatialSpace d) :
     ‖OAI.Analysis.PDE.Concentration.transverseFrequency η‖ ≤ ‖η‖ := by
   have ht : ‖OAI.Analysis.PDE.Concentration.transverseFrequency η‖ ^ 2 = ∑ i : Fin d, η (some i) ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq]
@@ -1348,34 +1348,34 @@ theorem q48 {d : ℕ} (η : OAI.Analysis.Calculus.Current.SpatialSpace d) :
     rw [EuclideanSpace.norm_sq_eq, Fintype.sum_option]
     simp
   nlinarith [sq_nonneg (η none), norm_nonneg η, norm_nonneg (OAI.Analysis.PDE.Concentration.transverseFrequency η)]
-theorem q33 {d : ℕ} {γ : ℝ} (hγ : 0 ≤ γ)
+theorem norm_transverse_rotated_chart_le {d : ℕ} {γ : ℝ} (hγ : 0 ≤ γ)
     (c : Fin d → ℝ) {ξ : Space (d + 1)} (hξ : 0 ≤ ξ 0)
     (hw : ∀ i : Fin d, |ξ i.succ - c i * ξ 0| ≤ γ * ξ 0) :
-    ‖OAI.Analysis.PDE.Concentration.transverseFrequency ((OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm (q0 c ξ))‖ ≤
+    ‖OAI.Analysis.PDE.Concentration.transverseFrequency ((OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm (angularChartRotation c ξ))‖ ≤
       (d : ℝ) * γ * ξ 0 := by
-  let v := q0 c ξ -
-      (ξ 0 * ‖q1 c‖) • EuclideanSpace.single 0 1
+  let v := angularChartRotation c ξ -
+      (ξ 0 * ‖angularChartAxis c‖) • EuclideanSpace.single 0 1
   have he : OAI.Analysis.PDE.Concentration.transverseFrequency ((OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm v) =
-      OAI.Analysis.PDE.Concentration.transverseFrequency ((OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm (q0 c ξ)) := by
+      OAI.Analysis.PDE.Concentration.transverseFrequency ((OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm (angularChartRotation c ξ)) := by
     ext i
     simp [OAI.Analysis.PDE.Concentration.transverseFrequency, OAI.Analysis.PDE.Concentration.spatialFinIsometry_symm_apply, v]
   rw [← he]
-  exact (q48 _).trans
+  exact (norm_transverseFrequency_le _).trans
     (by rw [(OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm.norm_map];
-        exact q10 hγ c hξ hw)
+        exact angular_chart_rotated_residual_bound hγ c hξ hw)
 /-- The projective-grid width gives the genuine Gaussian velocity
 bound in the orthogonal packet frame. -/
-theorem q24 {d : ℕ} {γ : ℝ} (hγ : 0 ≤ γ)
+theorem angular_chart_gaussian_velocity_bound {d : ℕ} {γ : ℝ} (hγ : 0 ≤ γ)
     (hsmall : (d : ℝ) * γ ≤ 1 / 2)
     (c : Fin d → ℝ) {ξ : Space (d + 1)} (hξ : 0 < ξ 0)
     (hw : ∀ i : Fin d, |ξ i.succ - c i * ξ 0| ≤ γ * ξ 0) :
-    let η := (OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm (q0 c ξ)
+    let η := (OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm (angularChartRotation c ξ)
     0 < OAI.Analysis.PDE.Concentration.gaussianFrequencyK η ∧ ‖OAI.Analysis.PDE.Concentration.gaussianVelocity η‖ ≤ 4 * d * γ := by
   dsimp only
-  let η := (OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm (q0 c ξ)
+  let η := (OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm (angularChartRotation c ξ)
   have hη0 : ξ 0 / 2 ≤ η none := by
     simpa [η, OAI.Analysis.PDE.Concentration.spatialFinIsometry_symm_apply] using
-      q12 hγ hsmall c hξ.le hw
+      angular_chart_positive_rotated_axis hγ hsmall c hξ.le hw
   have hsqrt0 : 0 < Real.sqrt 2 := by positivity
   have hsqrt2 : Real.sqrt 2 ≤ 2 := by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   have hk : ξ 0 / 4 ≤ OAI.Analysis.PDE.Concentration.gaussianFrequencyK η := by
@@ -1387,7 +1387,7 @@ theorem q24 {d : ℕ} {γ : ℝ} (hγ : 0 ≤ γ)
   change ‖(OAI.Analysis.PDE.Concentration.gaussianFrequencyK η)⁻¹ • OAI.Analysis.PDE.Concentration.transverseFrequency η‖ ≤ _
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hk0), ← div_eq_inv_mul]
   apply (div_le_iff₀ hk0).mpr
-  have ht := q33 hγ c hξ.le hw
+  have ht := norm_transverse_rotated_chart_le hγ c hξ.le hw
   change ‖OAI.Analysis.PDE.Concentration.transverseFrequency η‖ ≤ (d : ℝ) * γ * ξ 0 at ht
   have hh := mul_le_mul_of_nonneg_left hk (show 0 ≤ 4 * (d : ℝ) * γ by positivity)
   nlinarith
@@ -1400,15 +1400,15 @@ open OAI.Analysis.Fourier.Wave
 namespace OAI.Analysis.Fourier.WavePackets
 open Set _root_.MeasureTheory OAI.Analysis.Calculus.Current OAI.Analysis.PDE.Concentration
 open scoped ContDiff ENNReal FourierTransform
-theorem q36 {n : ℕ} {φ : Space n → ℂ}
+theorem eLpNorm_fourierInv_comp_smooth {n : ℕ} {φ : Space n → ℂ}
     (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ) (R : Space n ≃L[ℝ] Space n) :
     eLpNorm (𝓕⁻ (φ ∘ R)) 1 volume = eLpNorm (𝓕⁻ φ) 1 volume := by
-  apply q11 R φ
+  apply eLpNorm_fourierInv_comp_linearEquiv R φ
   have he : ((𝓕⁻ (hc.toSchwartzMap hφ) : SchwartzMap (Space n) ℂ) : Space n → ℂ) =
       𝓕⁻ φ := by rw [SchwartzMap.fourierInv_coe]; rfl
   rw [← he]
   exact (𝓕⁻ (hc.toSchwartzMap hφ)).continuous.measurable
-theorem q49 {ι : Type*} [Fintype ι] (a : ι → ℝ)
+theorem finite_positive_lower_bound {ι : Type*} [Fintype ι] (a : ι → ℝ)
     (ha : ∀ i, 0 < a i) : ∃ ε : ℝ, 0 < ε ∧ ∀ i, ε ≤ a i := by
   classical
   have h (s : Finset ι) : ∃ ε : ℝ, 0 < ε ∧ ∀ i ∈ s, ε ≤ a i := by
@@ -1425,11 +1425,11 @@ theorem q49 {ι : Type*} [Fintype ι] (a : ι → ℝ)
   exact ⟨ε, hε, fun i => hεall i (Finset.mem_univ i)⟩
 /-- One fixed compact packet-frequency set will contain all the rotated
 grid sectors, independently of the grid scale. -/
-def q8 (d : ℕ) (ε B : ℝ) : Set (OAI.Analysis.Calculus.Current.SpatialSpace d) :=
+def angularPacketCompact (d : ℕ) (ε B : ℝ) : Set (OAI.Analysis.Calculus.Current.SpatialSpace d) :=
   {η | ‖η‖ ≤ B ∧ ε ≤ η none ∧
     ‖OAI.Analysis.PDE.Concentration.transverseFrequency η‖ ≤ OAI.Analysis.PDE.Concentration.gaussianFrequencyK η / 40}
-theorem q37 (d : ℕ) (ε B : ℝ) :
-    IsCompact (q8 d ε B) := by
+theorem isCompact_angularPacketCompact (d : ℕ) (ε B : ℝ) :
+    IsCompact (angularPacketCompact d ε B) := by
   apply (isCompact_closedBall (0 : OAI.Analysis.Calculus.Current.SpatialSpace d) B).of_isClosed_subset
   · exact (isClosed_le continuous_norm continuous_const).inter
       ((isClosed_le continuous_const (EuclideanSpace.proj none).continuous).inter
@@ -1437,23 +1437,23 @@ theorem q37 (d : ℕ) (ε B : ℝ) :
           (OAI.Analysis.PDE.Concentration.continuous_gaussianFrequencyK.div_const 40)))
   · intro η hη
     simpa only [Metric.mem_closedBall, dist_zero_right] using hη.1
-theorem q17 {d : ℕ} {ε B : ℝ} (hε : 0 < ε)
-    {η : OAI.Analysis.Calculus.Current.SpatialSpace d} (hη : η ∈ q8 d ε B) :
+theorem angularPacketCompact_positive {d : ℕ} {ε B : ℝ} (hε : 0 < ε)
+    {η : OAI.Analysis.Calculus.Current.SpatialSpace d} (hη : η ∈ angularPacketCompact d ε B) :
     0 < OAI.Analysis.PDE.Concentration.gaussianFrequencyK η := by
   change 0 < (η none + ‖η‖) / Real.sqrt 2
   exact div_pos (add_pos_of_pos_of_nonneg (hε.trans_le hη.2.1) (norm_nonneg _)) (by positivity)
-theorem q41 {d : ℕ} {ε B : ℝ} (hε : 0 < ε)
-    {η : OAI.Analysis.Calculus.Current.SpatialSpace d} (hη : η ∈ q8 d ε B) :
+theorem angularPacketCompact_velocity {d : ℕ} {ε B : ℝ} (hε : 0 < ε)
+    {η : OAI.Analysis.Calculus.Current.SpatialSpace d} (hη : η ∈ angularPacketCompact d ε B) :
     ‖OAI.Analysis.PDE.Concentration.gaussianVelocity η‖ ≤ 1 / 40 := by
-  have hk := q17 hε hη
+  have hk := angularPacketCompact_positive hε hη
   rw [OAI.Analysis.PDE.Concentration.gaussianVelocity, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hk),
     ← div_eq_inv_mul]
   apply (div_le_iff₀ hk).mpr
   simpa only [div_eq_mul_inv, one_mul, mul_comm] using hη.2.2
-theorem q55 {d : ℕ} {ε B : ℝ} {η : OAI.Analysis.Calculus.Current.SpatialSpace d}
+theorem mem_angularPacketCompact {d : ℕ} {ε B : ℝ} {η : OAI.Analysis.Calculus.Current.SpatialSpace d}
     (hB : ‖η‖ ≤ B) (hε : ε ≤ η none) (hk : 0 < OAI.Analysis.PDE.Concentration.gaussianFrequencyK η)
     (hv : ‖OAI.Analysis.PDE.Concentration.gaussianVelocity η‖ ≤ 1 / 40) :
-    η ∈ q8 d ε B := by
+    η ∈ angularPacketCompact d ε B := by
   refine ⟨hB, hε, ?_⟩
   rw [OAI.Analysis.PDE.Concentration.gaussianVelocity, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hk),
     ← div_eq_inv_mul] at hv
@@ -1488,23 +1488,23 @@ theorem uniform_angular_partition {d : ℕ} {φ : Space (d + 1) → ℂ}
               (OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm (R i ξ) ∈ K ∧
               ‖OAI.Analysis.PDE.Concentration.gaussianVelocity ((OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm (R i ξ))‖ ≤ 4 * d * γ := by
   classical
-  obtain ⟨s, b, a, hb, hsum⟩ := q66 hφ hc hz
-  obtain ⟨a₀, ha₀, ha₀le⟩ := q49 a (fun i => (hb i).2.2.1)
+  obtain ⟨s, b, a, hb, hsum⟩ := finite_angular_atlas hφ hc hz
+  obtain ⟨a₀, ha₀, ha₀le⟩ := finite_positive_lower_bound a (fun i => (hb i).2.2.1)
   obtain ⟨B, hB, hbound⟩ := hc.isBounded.exists_pos_norm_le
   choose r C hr hC hpart using fun i : s =>
-    q61 (hb i).1 (hb i).2.1 (hb i).2.2.1 (hb i).2.2.2.1
+    angular_chart_partition (hb i).1 (hb i).2.1 (hb i).2.2.1 (hb i).2.2.2.1
   let Ccount : ℝ := 1 + ∑ i : s, (2 * r i + 3) ^ d
   let Ckernel : ℝ := ∑ i : s, C i
   let γ₀ : ℝ := (160 * ((d : ℝ) + 1))⁻¹
-  let K := q8 d (a₀ / 2) B
+  let K := angularPacketCompact d (a₀ / 2) B
   have hcount : 0 < Ccount := by
     have hh : 0 ≤ ∑ i : s, (2 * r i + 3) ^ d :=
       Finset.sum_nonneg (fun i _ => pow_nonneg (by linarith [hr i]) d)
     exact add_pos_of_pos_of_nonneg zero_lt_one hh
   refine ⟨Ccount, Ckernel, γ₀, K, hcount, Finset.sum_nonneg (fun i _ => hC i),
-    by dsimp [γ₀]; positivity, q37 _ _ _,
-    fun η hη => q17 (by positivity) hη,
-    fun η hη => q41 (by positivity) hη, ?_⟩
+    by dsimp [γ₀]; positivity, isCompact_angularPacketCompact _ _ _,
+    fun η hη => angularPacketCompact_positive (by positivity) hη,
+    fun η hη => angularPacketCompact_velocity (by positivity) hη, ?_⟩
   intro γ hγ hγ₀
   have hd0 : 0 ≤ (d : ℝ) := by positivity
   have hden : 0 < 160 * ((d : ℝ) + 1) := by positivity
@@ -1514,12 +1514,12 @@ theorem uniform_angular_partition {d : ℕ} {φ : Space (d + 1) → ℂ}
   have hγ1 : γ ≤ 1 := by nlinarith
   have hsmall : (d : ℝ) * γ ≤ 1 / 2 := by nlinarith
   have hvelsmall : 4 * (d : ℝ) * γ ≤ 1 / 40 := by nlinarith
-  let J := fun i : s => Fin d → Fin (2 * q3 (r i) γ + 1)
+  let J := fun i : s => Fin d → Fin (2 * angularGridSize (r i) γ + 1)
   let I := (i : s) × J i
-  let χ := fun (i : s) (k : J i) => q4 (b i) γ (q2 (r i) γ k)
+  let χ := fun (i : s) (k : J i) => angularChartSymbol (b i) γ (angularGridCenter (r i) γ k)
   let ψ : I → Space (d + 1) → ℂ := fun j ξ => χ j.1 j.2 (j.1.val ξ)
   let R : I → Space (d + 1) ≃ₗᵢ[ℝ] Space (d + 1) := fun j =>
-    j.1.val.trans (q0 (q2 (r j.1) γ j.2))
+    j.1.val.trans (angularChartRotation (angularGridCenter (r j.1) γ j.2))
   have hj (i : s) := hpart i γ hγ hγ1
   change ∀ i : s,
     (Fintype.card (J i) : ℝ) ≤ ((2 * r i + 3) / γ) ^ d ∧
@@ -1528,7 +1528,7 @@ theorem uniform_angular_partition {d : ℕ} {φ : Space (d + 1) → ℂ}
         tsupport (χ i k) ⊆ tsupport (b i) ∧
         eLpNorm (𝓕⁻ (χ i k)) 1 volume ≤ ENNReal.ofReal (C i) ∧
         ∀ ξ ∈ tsupport (χ i k), ∀ l : Fin d,
-          |ξ l.succ - q2 (r i) γ k l * ξ 0| ≤ γ * ξ 0 at hj
+          |ξ l.succ - angularGridCenter (r i) γ k l * ξ 0| ≤ γ * ξ 0 at hj
   refine ⟨I, inferInstance, ψ, R, ?_, ?_, ?_⟩
   · have he : (Fintype.card I : ℝ) = ∑ i : s, (Fintype.card (J i) : ℝ) := by
       simp [I, Fintype.card_sigma]
@@ -1567,7 +1567,7 @@ theorem uniform_angular_partition {d : ℕ} {φ : Space (d + 1) → ℂ}
       hdata.2.1.comp_homeomorph i.val.toHomeomorph, hsψ, ?_, ?_⟩
     · have he : eLpNorm (𝓕⁻ (ψ ⟨i, k⟩)) 1 volume =
           eLpNorm (𝓕⁻ (χ i k)) 1 volume :=
-        q36 hdata.1 hdata.2.1 i.val.toContinuousLinearEquiv
+        eLpNorm_fourierInv_comp_smooth hdata.1 hdata.2.1 i.val.toContinuousLinearEquiv
       rw [he]
       apply hdata.2.2.2.1.trans
       apply ENNReal.ofReal_le_ofReal
@@ -1578,18 +1578,18 @@ theorem uniform_angular_partition {d : ℕ} {φ : Space (d + 1) → ℂ}
       have hxi : a i ≤ i.val ξ 0 := (hb i).2.2.2.1 _ (hdata.2.2.1 hx)
       have hx0 : 0 < i.val ξ 0 := lt_of_lt_of_le (hb i).2.2.1 hxi
       have hw := hdata.2.2.2.2 (i.val ξ) hx
-      have hv := q24 hγ.le hsmall
-        (q2 (r i) γ k) hx0 hw
-      have hpos := q12 hγ.le hsmall
-        (q2 (r i) γ k) hx0.le hw
+      have hv := angular_chart_gaussian_velocity_bound hγ.le hsmall
+        (angularGridCenter (r i) γ k) hx0 hw
+      have hpos := angular_chart_positive_rotated_axis hγ.le hsmall
+        (angularGridCenter (r i) γ k) hx0.le hw
       change (OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm
-          (q0 (q2 (r i) γ k) (i.val ξ)) ∈ K ∧ _
-      refine ⟨q55 ?_ ?_ hv.1 (hv.2.trans hvelsmall), hv.2⟩
-      · rw [(OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm.norm_map, (q0 _).norm_map,
+          (angularChartRotation (angularGridCenter (r i) γ k) (i.val ξ)) ∈ K ∧ _
+      refine ⟨mem_angularPacketCompact ?_ ?_ hv.1 (hv.2.trans hvelsmall), hv.2⟩
+      · rw [(OAI.Analysis.PDE.Concentration.spatialFinIsometry d).symm.norm_map, (angularChartRotation _).norm_map,
           i.val.norm_map]
         exact hbound ξ (hsψ hξ)
       · simp only [OAI.Analysis.PDE.Concentration.spatialFinIsometry_symm_apply]
-        change a₀ / 2 ≤ q0 (q2 (r i) γ k) (i.val ξ) 0
+        change a₀ / 2 ≤ angularChartRotation (angularGridCenter (r i) γ k) (i.val ξ) 0
         have := ha₀le i
         linarith
 end OAI.Analysis.Fourier.WavePackets

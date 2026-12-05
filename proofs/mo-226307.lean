@@ -46,13 +46,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_226307.main := by
     apply squeeze_zero' _ _ ht
     · filter_upwards [eventually_ge_atTop 2] with n hn
       rw [tailFormula, succFormula hn]
-      split_ifs <;> positivity
+      split_ifs
+      · exact div_nonneg (Real.log_nonneg (by exact_mod_cast Nat.le_add_left 1 n)) (by positivity)
+      · simp
     · filter_upwards [eventually_ge_atTop 2] with n hn
       rw [tailFormula, succFormula hn]
       split_ifs
       · exact le_rfl
-      · simp only [zero_div]
-        positivity
+      · simpa using div_nonneg (Real.log_nonneg (show (1:ℝ) ≤ (n+1 : ℕ) by exact_mod_cast Nat.le_add_left 1 n)) (show (0:ℝ) ≤ n by positivity)
   · intro n _
     rw [tsum_eq_sum (s := Finset.range (n+2)), Finset.sum_range_succ, tailFormula, add_div]
     intro p hp

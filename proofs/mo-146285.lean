@@ -61,8 +61,11 @@ theorem mo146285_tclosed (m : ℕ) :
     field_simp
     ring
 
-theorem OMA.solution : type_of% @OMA.S_mo_146285.main := by
-  intro n hn
+theorem mo146285_final (n : ℕ) (hn : 1 ≤ n) :
+    (∑ k ∈ Finset.range n, (1 : ℚ) / (((n - k : ℕ) : ℚ) * (n.choose k : ℚ))
+      = 1 / n * ∑ k ∈ Finset.range n, (1 : ℚ) / ((n - 1).choose k)) ∧
+    (∑ k ∈ Finset.range n, (1 : ℚ) / (((n - k : ℕ) : ℚ) * (n.choose k : ℚ))
+      = 1 / 2 ^ n * ∑ k ∈ Finset.Icc 1 n, (2 : ℚ) ^ k / k) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have h1 : ∑ k ∈ Finset.range (m + 1), (1 : ℚ) / (((m + 1 - k : ℕ) : ℚ) * ((m + 1).choose k : ℚ))
       = 1 / ((m + 1 : ℕ) : ℚ) * ∑ k ∈ Finset.range (m + 1), (1 : ℚ) / ((m + 1 - 1).choose k) := by
@@ -81,3 +84,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_146285.main := by
   rw [h1, show m + 1 - 1 = m by omega, mo146285_tclosed]
   push_cast
   field_simp
+
+theorem OMA.solution : type_of% @OMA.S_mo_146285.main := by
+  intro n hn
+  exact mo146285_final n hn

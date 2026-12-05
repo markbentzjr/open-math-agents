@@ -1,7 +1,4 @@
 import OMAReductions.R_wp_regularity_of_solutions_of_vlasov_maxwell_equations_R1_H1_R1_H1_R1_H1_R1
-open Set Filter MeasureTheory Metric ODE Asymptotics
-open scoped Topology ContDiff Interval RealInnerProductSpace Pointwise NNReal Convex
-noncomputable section
 /- Physical finite-prefix adaptation of OpenAI, openai/math@3344da59991ed94f9ba711217b29c1d760badfa6. Modified for SI units and finitely many species.
 Credit: @my-other-github-account
 Apache License
@@ -207,7 +204,9 @@ Apache License
    limitations under the License.
 -/
 /- Modified: closed-slab multispecies pasting and recovery of spatial jets from joint smoothness. -/
+open Set Filter MeasureTheory Metric
 noncomputable local instance pasteMS {A : Type*} [MeasureSpace A] {p : A → Prop} : MeasureSpace (Subtype p) := Measure.Subtype.measureSpace
+open scoped Topology ContDiff Interval
 section
 -- generalized from OpenAI OAI.RVM, openai/math@3344da5
 
@@ -215,7 +214,9 @@ namespace OAI
 
 /-! The multispecies relativistic Vlasov–Maxwell system on three-dimensional Euclidean space. -/
 
-section
+noncomputable section
+open MeasureTheory Set
+open scoped ContDiff
 
 namespace RVMS
 
@@ -290,7 +291,9 @@ namespace OAI
 
 /-! The one-species relativistic Vlasov–Maxwell system on three-dimensional Euclidean space. -/
 
-section
+noncomputable section
+open MeasureTheory Set
+open scoped ContDiff
 
 namespace RVM
 
@@ -348,7 +351,9 @@ namespace OAI
 
 /-! Elementary relativistic geometry needed by the retarded-force identity. -/
 
-section
+noncomputable section
+open MeasureTheory Set
+open scoped ContDiff
 
 namespace RVM
 
@@ -406,6 +411,7 @@ lemma dot_self (a : Vec) : dot a a = ‖a‖ ^ 2 := by
 
 
 
+open scoped Topology
 
 end RVM
 end
@@ -418,9 +424,12 @@ section
 
 namespace OAI
 
-section
+noncomputable section
+open MeasureTheory Set
+open scoped ContDiff
 
 namespace RVM
+open scoped Topology
 
 
 
@@ -490,8 +499,20 @@ section
 
 namespace OAI
 
-section
+noncomputable section
 
+open MeasureTheory Set
+open Filter Set
+open scoped Topology
+open scoped Topology ContDiff
+open scoped Topology ContDiff RealInnerProductSpace
+open Set MeasureTheory Metric
+open scoped Topology Pointwise
+open Set MeasureTheory Filter
+open Set MeasureTheory Metric ODE
+open scoped Topology NNReal
+open Set MeasureTheory
+open scoped ContDiff
 
 namespace RVM
 
@@ -504,6 +525,7 @@ def lorentzPhase (E B : Vec → Vec) (z : Phase) : Phase :=
 
 end RVM
 
+open scoped Topology ContDiff NNReal
 
 namespace RVM
 
@@ -526,8 +548,21 @@ section
 
 namespace OAI
 
-section
+noncomputable section
 
+open MeasureTheory Set
+open Filter Set
+open scoped Topology
+open scoped Topology ContDiff
+open scoped Topology ContDiff RealInnerProductSpace
+open scoped Topology Pointwise
+open Set MeasureTheory Filter
+open Set MeasureTheory Metric ODE
+open scoped Topology NNReal
+open scoped ContDiff
+open Set MeasureTheory Metric
+open scoped Topology ContDiff NNReal
+open Set MeasureTheory
 
 namespace RVM
 
@@ -569,10 +604,25 @@ section
 
 namespace OAI
 
-section
+noncomputable section
 
 namespace RVM
 
+open MeasureTheory Set
+open Filter Set
+open scoped Topology
+open scoped Topology ContDiff RealInnerProductSpace
+open scoped Topology Pointwise
+open Set MeasureTheory Metric ODE
+open scoped Topology NNReal
+open scoped ContDiff
+open Set MeasureTheory Metric
+open scoped Topology ContDiff NNReal
+open Set MeasureTheory
+open Set MeasureTheory Filter
+open scoped Topology ContDiff
+open Set MeasureTheory Metric Filter ODE
+open scoped Topology NNReal ContDiff
 
 section WithinFlow
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -605,6 +655,7 @@ lemma cross_smul_right (a b : Vec) (c : ℝ) : cross a (c • b) = c • cross a
 
 
 
+open Set MeasureTheory Filter Metric ODE
 
 section SlabUniqueness
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -615,6 +666,7 @@ end SlabUniqueness
 
 
 
+open Set MeasureTheory Filter Metric
 
 section
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -652,6 +704,7 @@ end HaarFlow
 
 
 
+open Set Filter Metric MeasureTheory
 
 
 
@@ -679,11 +732,33 @@ section
 
 namespace OAI
 
-section
+noncomputable section
 
 namespace RVM
 
+open MeasureTheory Set
+open Filter Set
+open scoped Topology
+open scoped Topology Pointwise
+open Set MeasureTheory Metric ODE
+open scoped Topology NNReal
+open scoped ContDiff
+open Set MeasureTheory Metric
+open Set MeasureTheory
+open Set MeasureTheory Metric Filter ODE
+open Set MeasureTheory Filter Metric ODE
+open Set MeasureTheory Filter Metric
+open scoped Topology NNReal ContDiff
+open Set MeasureTheory Filter
+open scoped Topology ContDiff RealInnerProductSpace NNReal
+open Set Filter MeasureTheory Metric
+open scoped Topology ContDiff RealInnerProductSpace
+open scoped Topology ContDiff NNReal RealInnerProductSpace
+open scoped Topology ContDiff NNReal
 open scoped Topology ContDiff ENNReal
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
+open Set
 
 
 
@@ -833,8 +908,30 @@ section
 
 namespace OAI
 
-section
+noncomputable section
+open MeasureTheory Set
+open Filter Set
+open scoped Topology
+open scoped Topology Pointwise
+open Set MeasureTheory Metric ODE
+open scoped Topology NNReal
+open scoped ContDiff
+open Set MeasureTheory Metric
+open Set MeasureTheory
+open Set MeasureTheory Metric Filter ODE
+open Set MeasureTheory Filter Metric ODE
+open Set MeasureTheory Filter Metric
+open scoped Topology NNReal ContDiff
+open Set MeasureTheory Filter
+open scoped Topology ContDiff RealInnerProductSpace NNReal
+open Set Filter MeasureTheory Metric
+open scoped Topology ContDiff RealInnerProductSpace
+open scoped Topology ContDiff NNReal RealInnerProductSpace
+open scoped Topology ContDiff NNReal
 open scoped Topology ContDiff ENNReal
+open Set
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 
 namespace RVM
 
@@ -868,7 +965,9 @@ section
 
 namespace OAI
 
-section
+noncomputable section
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 
 namespace RVM
 universe u v
@@ -996,10 +1095,12 @@ section
 
 namespace OAI
 
-section
+noncomputable section
 
 section
 
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 
 namespace RVM
 
@@ -1065,7 +1166,9 @@ section
 
 namespace OAI
 
-section
+noncomputable section
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 
 namespace RVM
 
@@ -1087,10 +1190,12 @@ section
 
 namespace OAI
 
-section
+noncomputable section
 
 section
 
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 
 namespace RVM
 
@@ -1130,12 +1235,14 @@ section
 
 namespace OAI
 
-section
+noncomputable section
 
 namespace RVM
 
 section
 
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 
 section
 
@@ -1328,6 +1435,7 @@ lemma SpatialJetRegular.clm_apply {F : ℝ × U → (V →L[ℝ] W)} {G : ℝ ×
 end
 
 
+open scoped Topology
 
 lemma hasFDerivWithinAt_integral_dominated
     {A H E : Type*} [MeasurableSpace A] {μ : Measure A}
@@ -1653,7 +1761,9 @@ section
 
 namespace OAI
 
-section
+noncomputable section
+open Set Filter Metric MeasureTheory Asymptotics
+open scoped Topology ContDiff Convex
 
 namespace RVM
 
@@ -1730,7 +1840,9 @@ section
 
 namespace OAI
 
-section
+noncomputable section
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 
 namespace RVM
 universe u
@@ -1811,7 +1923,9 @@ section
 
 namespace OAI
 
-section
+noncomputable section
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 
 namespace RVM
 
@@ -1886,10 +2000,12 @@ section
 
 namespace OAI
 
-section
+noncomputable section
 
 section
 
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 
 namespace RVM
 
@@ -2077,7 +2193,9 @@ end
 section
 -- generalized from OpenAI OAI.RVM, openai/math@3344da5
 namespace OAI.RVMS
-section
+noncomputable section
+open MeasureTheory Set
+open scoped ContDiff
 variable {ι : Type} [Fintype ι]
 def EquationsBefore (σ : Species ι) (s : Solution ι) (H : ℝ) : Prop := ∀ t, 0 ≤ t → t < H →
   (∀ a x v,
@@ -2140,10 +2258,12 @@ section
 
 namespace OAI
 
-section
+noncomputable section
 
 section
 
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 
 namespace RVM
 
@@ -2188,7 +2308,9 @@ end
 section
 -- generalized from OpenAI OAI.RVM, openai/math@3344da5
 namespace OAI.RVMS
-section
+noncomputable section
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 variable {ι : Type} [Fintype ι] {σ : Species ι} {d : Datum ι}
 
 /-- Particle right-hand side for species `b`: force `κ_b (E + v × B)`. -/
@@ -2302,7 +2424,9 @@ end
 section
 -- generalized from OpenAI OAI.RVM, openai/math@3344da5
 namespace OAI.RVMS
-section
+noncomputable section
+open Set Filter Metric MeasureTheory
+open scoped Topology ContDiff
 variable {ι : Type} [Fintype ι] {σ : Species ι} {d : Datum ι}
 
 lemma hasDeriv_particle {s : Solution ι} {T : ℝ} (b : ι) (hfc : ContDiffOn ℝ 1 (s.f b) (particleSlab T))
@@ -2519,7 +2643,8 @@ end
 
 namespace PasteBridge
 open OMA.S_wp_regularity_of_solutions_of_vlasov_maxwell_equations MeasureTheory Set Filter OAI
-section
+open scoped ContDiff Topology
+noncomputable section
 theorem spatial {E W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup W] [NormedSpace ℝ W]
     {T : ℝ} (hT : 0<T) {F : ℝ × E → W} (hf : ContDiffOn ℝ ∞ F {p | p.1∈Icc 0 T}) : RVM.SpatiallySmoothSlab T F := by
   let S : Set (ℝ × E) := {p | p.1∈Icc 0 T}
@@ -2592,5 +2717,3 @@ theorem exactPaste : OMA.R_wp_regularity_of_solutions_of_vlasov_maxwell_equation
 end
 end PasteBridge
 theorem OMA.solution : OMA.R_wp_regularity_of_solutions_of_vlasov_maxwell_equations_R1_H1_R1_H1_R1_H1_R1.H3 := PasteBridge.exactPaste
-
-end

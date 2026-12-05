@@ -4,14 +4,15 @@ import OMAStatements.S_mo_391894
 -- Upstream: statements/mo-391894.lean (declaration OMA.S_mo_391894.main)
 -- Credit: @EmircanEsen
 
+namespace OMA.Proof_mo_391894
 
-noncomputable def pellPair : ℕ → ℕ × ℕ
+private def pellPair : ℕ → ℕ × ℕ
   | 0 => (3, 10)
   | n + 1 =>
     let p := pellPair n
     (8 * p.1 + 3 * p.2 + 5, 21 * p.1 + 8 * p.2 + 15)
 
-lemma pellPair_eq (n : ℕ) :
+private lemma pellPair_eq (n : ℕ) :
     (pellPair n).2 ^ 2 = 7 * (pellPair n).1 ^ 2 + 10 * (pellPair n).1 + 7 := by
   induction n with
   | zero => decide
@@ -29,22 +30,22 @@ lemma pellPair_eq (n : ℕ) :
     rw [h1, h2, ih]
     ring
 
-lemma pellPair_fst_strictMono : StrictMono (fun n => (pellPair n).1) := by
+private lemma pellPair_fst_strictMono : StrictMono (fun n => (pellPair n).1) := by
   refine strictMono_nat_of_lt_succ (fun n => ?_)
   simp only [pellPair]
   omega
 
-noncomputable def seqM (n : ℕ) : ℕ :=
+private def seqM (n : ℕ) : ℕ :=
   let x := (pellPair n).1
   5 * x ^ 2 + 7 * x + 5
 
-lemma seqM_strictMono : StrictMono seqM := by
+private lemma seqM_strictMono : StrictMono seqM := by
   intro a b hab
   have hx : (pellPair a).1 < (pellPair b).1 := pellPair_fst_strictMono hab
   dsimp only [seqM]
   nlinarith
 
-lemma seqM_mem (n : ℕ) :
+private lemma seqM_mem (n : ℕ) :
     seqM n ∈ {m : ℕ | 0 < m ∧
       ∃ x y : ℕ, 2 * m ^ 2 = x ^ 4 + y ^ 4 + 1 ∧ (x + 1 < y ∨ y + 1 < x)} := by
   refine ⟨by dsimp only [seqM]; omega, (pellPair n).1, (pellPair n).2, ?_, Or.inl ?_⟩
@@ -56,7 +57,9 @@ lemma seqM_mem (n : ℕ) :
   · have h := pellPair_eq n
     nlinarith
 
+end OMA.Proof_mo_391894
 
-theorem OMA.solution : type_of% @OMA.S_mo_391894.main := Set.infinite_of_injective_forall_mem
-    seqM_strictMono.injective
-    seqM_mem
+theorem OMA.solution : type_of% @OMA.S_mo_391894.main := by
+  exact Set.infinite_of_injective_forall_mem
+    OMA.Proof_mo_391894.seqM_strictMono.injective
+    OMA.Proof_mo_391894.seqM_mem

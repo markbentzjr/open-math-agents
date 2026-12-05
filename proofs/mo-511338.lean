@@ -6,18 +6,19 @@ For the family consisting of the empty set and a two-element universe,
 the proposed inequality at either element reduces to t ≤ t².
 -/
 
+namespace WeightedTwoPointFamily
 
 open OMA.S_mo_511338
 
-noncomputable def family : Finset (Finset (Fin 2)) := {∅, Finset.univ}
+private def family : Finset (Finset (Fin 2)) := {∅, Finset.univ}
 
-theorem closed : KUnionClosed 1 family := by
+private theorem closed : KUnionClosed 1 family := by
   unfold KUnionClosed family
   decide +kernel
 
-theorem covers : family.sup id = Finset.univ := by decide +kernel
+private theorem covers : family.sup id = Finset.univ := by decide +kernel
 
-theorem fails (i : Fin 2) (t : ℝ) (ht : 0 < t) (h₁ : t < 1) :
+private theorem fails (i : Fin 2) (t : ℝ) (ht : 0 < t) (h₁ : t < 1) :
     ¬ t * ∑ S ∈ family.filter (fun S => i ∉ S), ∏ _j ∈ S, t ≤
       ∑ S ∈ family.filter (fun S => i ∈ S), ∏ _j ∈ S, t := by
   have absent : family.filter (fun S => i ∉ S) = {∅} := by
@@ -27,8 +28,9 @@ theorem fails (i : Fin 2) (t : ℝ) (ht : 0 < t) (h₁ : t < 1) :
   rw [absent, present]
   simpa [sq] using not_le.mpr (show t * t < t by nlinarith [mul_pos ht (sub_pos.mpr h₁)])
 
+end WeightedTwoPointFamily
 
-open OMA.S_mo_511338
+open OMA.S_mo_511338 WeightedTwoPointFamily
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_511338.main) := by
   intro h

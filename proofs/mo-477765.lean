@@ -11,7 +11,9 @@ import Mathlib
 
 namespace MO477765Aux
 
-theorem solve : type_of% @OMA.S_mo_477765.main := by
+theorem solve : ∀ (G : Type) [Group G] [Finite G] (A : Subgroup (MulAut G)) (H : Subgroup G),
+    (∀ x : G, ∃ (a : A) (h : H), a.val h.val = x) →
+    Nat.card {K : Subgroup G // ∃ a : A, H.map a.val.toMonoidHom = K} ≤ H.index → H = ⊤ := by
   intro G _ _ A H hcov hc
   classical
   have : Fintype G := Fintype.ofFinite G

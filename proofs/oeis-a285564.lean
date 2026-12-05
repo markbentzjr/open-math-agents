@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a285564
 import Mathlib
+
 namespace OMA.S_oeis_a285564
 
 lemma aval : a 1 = 3 := by
@@ -14,4 +15,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a285564.main) := by
   obtain ⟨m, ⟨hm1, hm2⟩, _, h⟩ := h
   have h1 := h 1 (by norm_num)
   rw [OMA.S_oeis_a285564.aval] at h1
-  grind
+  have h2 := h1.1
+  push_cast at h2
+  norm_num at hm1 hm2 h2
+  linarith

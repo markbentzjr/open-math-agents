@@ -9,8 +9,11 @@ open OMA.S_arxiv_2511_19744
 lemma OMA.TodaR1H2.cand {n p : ℕ} (h273 : 273 ∣ n)
     (hp : p ∈ ({5, 29, 43, 53, 79, 157, 547, 1093} : Finset ℕ)) (hpn : ¬ p ∣ n) :
     IsTodaPrime n p := by
-  fin_cases hp <;> exact OMA.R_arxiv_2511_19744_R1.isTodaPrime_of (by norm_num) (by decide)
-    ((by norm_num : _ ∣ 4 * 273).trans (Nat.mul_dvd_mul_left 4 h273)) hpn
+  have hd : 4 * 273 ∣ 4 * n := Nat.mul_dvd_mul_left 4 h273
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    exact OMA.R_arxiv_2511_19744_R1.isTodaPrime_of (by norm_num) (by decide)
+      (Dvd.dvd.trans (by norm_num) hd) hpn
 
 theorem OMA.solution : OMA.R_arxiv_2511_19744_R1_H2_R1.H1 := by
   intro n _ h273 hc

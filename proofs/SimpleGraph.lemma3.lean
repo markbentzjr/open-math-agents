@@ -1,14 +1,11 @@
 import FormalConjectures.Paper.DegreeSequencesTriangleFree
-
-/-! Use Mathlib's adjacency sum for the degrees in the existing block graph.
-The first proof is credited to DarkWingMcQuack. -/
-
-open SimpleGraph Finset Fintype
+open SimpleGraph Finset
 
 namespace OMA
 def blockGraph (n : ℕ) : SimpleGraph ((Fin 4 × Fin n) ⊕ (Fin 4 × Fin n)) where
   Adj
-    | .inl u, .inr v | .inr v, .inl u => (u.1 = v.1 ∧ u.2.rev ≤ v.2) ∨ (u.1 = 2 ∧ v.1 ≠ 2) ∨ (u.1 = 3 ∧ v.1 ≠ 3) ∨ (u.1 < 2 ∧ v.1 = 3)
+    | .inl u, .inr v => (u.1 = v.1 ∧ u.2.rev ≤ v.2) ∨ (u.1 = 2 ∧ v.1 ≠ 2) ∨ (u.1 = 3 ∧ v.1 ≠ 3) ∨ (u.1 < 2 ∧ v.1 = 3)
+    | .inr v, .inl u => (u.1 = v.1 ∧ u.2.rev ≤ v.2) ∨ (u.1 = 2 ∧ v.1 ≠ 2) ∨ (u.1 = 3 ∧ v.1 ≠ 3) ∨ (u.1 < 2 ∧ v.1 = 3)
     | _, _ => False
   symm := ⟨fun u v h => by cases u <;> cases v <;> exact h⟩
   loopless := ⟨fun u => by cases u <;> exact id⟩
@@ -27,25 +24,25 @@ lemma mult3 {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Decidabl
   change ((ds.map fun x => ds.count x).max?).getD 0 = 3; simp [hM]
 end OMA
 
-open OMA in
+open SimpleGraph Finset OMA in
 theorem OMA.solution : type_of% @SimpleGraph.lemma3 := by
   classical
   intro n hn
   let V := (Fin 4 × Fin n) ⊕ (Fin 4 × Fin n)
   let e : Fin (8 * n) ≃ V := Fintype.equivOfCardEq (by simp [V]; omega)
   let G := (blockGraph n).comap e
-  have ds := (blockGraph n).degree_eq_sum_if_adj (R := ℕ)
-  simp only [Nat.cast_id] at ds
+  have hdeg_sum (i : V) : (blockGraph n).degree i = ∑ j : V, if (blockGraph n).Adj i j then 1 else 0 := by
+    unfold SimpleGraph.degree neighborFinset neighborSet; rw [sum_boole, Set.toFinset_ofPred]; simp
+  have hcard_ge (i : Fin n) : (univ.filter fun j : Fin n => i ≤ j).card = n - (i : ℕ) := by
+    rw [filter_le_eq_Ici, Fin.card_Ici]
   have hdl (b : Fin 4) (i : Fin n) : (blockGraph n).degree (.inl (b, i)) = lB b * n + (i : ℕ) + 1 := by
-    rw [ds, sum_sum_type]
-    simp only [sum_prod_type]
-    fin_cases b <;> simp [Fin.sum_univ_four, blockGraph, lB, filter_le_eq_Ici, Fin.card_Ici, Fin.val_rev] <;> omega
+    rw [hdeg_sum, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
+    fin_cases b <;> simp [Fin.sum_univ_four, blockGraph, lB, hcard_ge, Fin.val_rev] <;> omega
   have hdr (b : Fin 4) (i : Fin n) : (blockGraph n).degree (.inr (b, i)) = rB b * n + (i : ℕ) + 1 := by
     have h (j : Fin n) : j.rev ≤ i ↔ i.rev ≤ j := Fin.rev_le_iff
-    rw [ds, sum_sum_type]
-    simp only [sum_prod_type]
-    fin_cases b <;> simp [Fin.sum_univ_four, blockGraph, rB, h, filter_le_eq_Ici, Fin.card_Ici, Fin.val_rev] <;> omega
-  have hdeg (v) : G.degree v = (blockGraph n).degree (e v) := ((Iso.comap e (blockGraph n)).degree_eq v).symm
+    rw [hdeg_sum, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
+    fin_cases b <;> simp [Fin.sum_univ_four, blockGraph, rB, h, hcard_ge, Fin.val_rev] <;> omega
+  have hdeg (v : Fin (8 * n)) : G.degree v = (blockGraph n).degree (e v) := ((Iso.comap e (blockGraph n)).degree_eq v).symm
   have hcnt (d : ℕ) : countDegreeK G d =
       (if n < d ∧ d ≤ n + n then 3 else 0) + (if 2 * n < d ∧ d ≤ 2 * n + n then 2 else 0) +
       (if 3 * n < d ∧ d ≤ 3 * n + n then 3 else 0) := by
@@ -56,8 +53,8 @@ theorem OMA.solution : type_of% @SimpleGraph.lemma3 := by
       rw [Fintype.sum_ite_eq_ite_exists _ fun i j hi hj => Fin.ext (by omega)]
       congr 1; exact propext ⟨fun ⟨i, hi⟩ => by have := i.isLt; omega,
         fun h => ⟨⟨d - base - 1, by omega⟩, by dsimp; omega⟩⟩
-    rw [h1, countDegreeK, card_filter, sum_sum_type]
-    simp only [sum_prod_type]
+    rw [h1]; unfold countDegreeK
+    rw [card_filter, Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
     simp only [hdl, hdr, hint, Fin.sum_univ_four, lB, rB]; norm_num; split_ifs <;> omega
   have hbip : (blockGraph n).IsBipartite := ⟨Coloring.mk (Sum.elim (fun _ => 0) fun _ => 1) fun {u v} h => by
     cases u <;> cases v <;> simp [blockGraph] at h ⊢⟩

@@ -1,8 +1,6 @@
 import OMAStatements.S_opg_decomposition_of_completions_of_reloids
 import Mathlib
 
-open OMA.S_opg_decomposition_of_completions_of_reloids
-
 /-!
 Disproof of the first clause of the statement.
 
@@ -50,7 +48,7 @@ theorem reloid_coCompl_top : coCompl reloidTop.{u, v} = reloidTop.{u, v} := by
 
 theorem reloid_empty_mem :
     (∅ : Set (PUnit.{u + 1} × PUnit.{w + 1})) ∈
-      compose (compl reloidCof.{v, w})
+      compose (OMA.S_opg_decomposition_of_completions_of_reloids.compl reloidCof.{v, w})
         reloidTop.{u, v} := by
   rw [reloid_mem_compose]
   refine ⟨Set.univ, Filter.univ_mem, ∅, ?_, ?_⟩
@@ -66,10 +64,10 @@ theorem reloid_empty_mem :
 
 theorem reloid_empty_not_mem :
     (∅ : Set (PUnit.{u + 1} × PUnit.{w + 1})) ∉
-      compl
+      OMA.S_opg_decomposition_of_completions_of_reloids.compl
         (compose reloidCof.{v, w} reloidTop.{u, v}) := by
   intro h
-  rw [show compl
+  rw [show OMA.S_opg_decomposition_of_completions_of_reloids.compl
       (compose reloidCof.{v, w} reloidTop.{u, v}) =
       fiberJoin Prod.fst (compose reloidCof.{v, w} reloidTop.{u, v}) from rfl,
     reloid_mem_fiberJoin] at h
@@ -87,8 +85,8 @@ theorem reloid_empty_not_mem :
 
 theorem reloid_counter :
     ¬ (∀ (A : Type u) (B : Type v) (C : Type w) (f : ReLoid A B) (g : ReLoid B C),
-      coCompl f = f → compl (compose g f) =
-        compose (compl g) f) := by
+      coCompl f = f → OMA.S_opg_decomposition_of_completions_of_reloids.compl (compose g f) =
+        compose (OMA.S_opg_decomposition_of_completions_of_reloids.compl g) f) := by
   intro h
   have key := h PUnit.{u + 1} (ULift.{v} ℕ) PUnit.{w + 1} reloidTop reloidCof reloid_coCompl_top
   apply reloid_empty_not_mem.{u, v, w}

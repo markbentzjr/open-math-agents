@@ -9,6 +9,11 @@ namespace OMA252b
 
 open Nat ArithmeticFunction
 
+lemma succ_le_two_pow (k : ℕ) : k + 1 ≤ 2 ^ k := by
+  induction k with
+  | zero => simp
+  | succ k ih => rw [pow_succ]; omega
+
 /-- A positive integer `n` has at most `n / 2 + 1` divisors. -/
 lemma card_div_le_half (n : ℕ) : n.divisors.card ≤ n / 2 + 1 := by
   have hsub : n.divisors ⊆ insert n (Finset.Icc 1 (n / 2)) := by
@@ -35,11 +40,15 @@ lemma card_div_le_half (n : ℕ) : n.divisors.card ≤ n / 2 + 1 := by
 
 /-- `σ(n) ≤ n τ(n)`. -/
 lemma sigma_le (n : ℕ) : ArithmeticFunction.sigma 1 n ≤ n.divisors.card * n := by
-  simpa [sigma_one_apply] using
-    Finset.sum_le_card_nsmul n.divisors id n (fun d hd => Nat.divisor_le hd)
+  rw [sigma_one_apply]
+  have := Finset.sum_le_card_nsmul n.divisors (fun d => d) n (fun d hd => Nat.divisor_le hd)
+  simpa using this
 
 lemma sigma_le_sq (n : ℕ) : ArithmeticFunction.sigma 1 n ≤ n * n := by
-  exact (sigma_le n).trans (Nat.mul_le_mul_right n (card_divisors_le_self n))
+  have := sigma_le n
+  have h2 := card_divisors_le_self n
+  calc ArithmeticFunction.sigma 1 n ≤ n.divisors.card * n := this
+    _ ≤ n * n := Nat.mul_le_mul_right n h2
 
 end OMA252b
 
@@ -53,9 +62,10 @@ theorem OMA.solution : type_of% @Erdos252.erdos_252.variants.k_eq_one := by
     intro n
     simp only [f]
     apply div_le_div_of_nonneg_right _ (by positivity)
-    have e2 : n < 2 ^ n := Nat.lt_two_pow_self
+    have e1 := OMA252b.sigma_le_sq n
+    have e2 := OMA252b.succ_le_two_pow n
     have : ArithmeticFunction.sigma 1 n ≤ 4 ^ n := by
-      calc ArithmeticFunction.sigma 1 n ≤ n * n := OMA252b.sigma_le_sq n
+      calc ArithmeticFunction.sigma 1 n ≤ n * n := e1
         _ ≤ 2 ^ n * 2 ^ n := Nat.mul_le_mul (by omega) (by omega)
         _ = 4 ^ n := by rw [← mul_pow]; norm_num
     exact_mod_cast this
@@ -103,10 +113,15 @@ theorem OMA.solution : type_of% @Erdos252.erdos_252.variants.k_eq_one := by
   have hs00 : Summable (fun i => f (i + 1 + 1 + (N + 1))) := (summable_nat_add_iff 1).mpr hs0
   have hR0 : R = f (N + 1) + (f (N + 2) + ∑' i, f (i + 2 + (N + 1))) := by
     rw [hR_def, hsumR.tsum_eq_zero_add, hs0.tsum_eq_zero_add]
-    simp [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    have e : ∀ i, i + 1 + 1 + (N + 1) = i + 2 + (N + 1) := fun i => by omega
+    simp only [e]
+    congr 2
+    · simp
+    · congr 1; omega
   have hrest0 : 0 ≤ ∑' i, f (i + 2 + (N + 1)) := tsum_nonneg (fun i => hf0 _)
   have hNr : (11 : ℝ) ≤ N := by
-    exact_mod_cast (by omega : 11 ≤ N)
+    have : 11 ≤ N := by omega
+    exact_mod_cast this
   have hNf : (0 : ℝ) < (N ! : ℝ) := by positivity
   -- first term: `σ(p)/p = 1 + 1/p`
   have h1 : (N ! : ℝ) * f (N + 1) = 1 + 1 / ((N : ℝ) + 1) := by
@@ -133,12 +148,17 @@ theorem OMA.solution : type_of% @Erdos252.erdos_252.variants.k_eq_one := by
       rw [show N + 2 = (N + 1) + 1 by omega, Nat.factorial_succ, Nat.factorial_succ]
       push_cast
       ring
-    calc _ = (ArithmeticFunction.sigma 1 (N + 2) : ℝ) / (((N : ℝ) + 2) * ((N : ℝ) + 1)) := by
-          rw [hfac]
-          field_simp
-      _ ≤ _ := by
-          rw [div_le_iff₀ (by positivity)]
-          convert hs' using 1 <;> (try rfl) <;> (try field_simp) <;> ring
+    rw [hfac]
+    have e : (N ! : ℝ) * ((ArithmeticFunction.sigma 1 (N + 2) : ℝ) / (((N : ℝ) + 2) * (((N : ℝ) + 1) * N !))) =
+        (ArithmeticFunction.sigma 1 (N + 2) : ℝ) / (((N : ℝ) + 2) * ((N : ℝ) + 1)) := by
+      field_simp
+    rw [e, div_le_iff₀ (by positivity)]
+    have e2 : (1 / 2 + 3 / (2 * ((N : ℝ) + 1))) * (((N : ℝ) + 2) * ((N : ℝ) + 1)) =
+        ((N : ℝ) + 2) * (((N : ℝ) + 2) / 2 + 1) := by
+      field_simp
+      ring
+    rw [e2]
+    exact hs'
   -- remaining terms
   have hb : ∀ i, (N ! : ℝ) * f (i + 2 + (N + 1)) ≤ (2 / 11) * (1 / 11) ^ i := by
     intro i

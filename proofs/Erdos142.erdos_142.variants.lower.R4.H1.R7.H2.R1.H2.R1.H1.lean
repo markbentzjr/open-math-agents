@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R4_H1_R7_H2_R1_H2_R1
+import Mathlib
 
 -- Step Erdos142.erdos_142.variants.lower.R4.H1.R7.H2.R1.H2.R1.H1
 -- Credit: @weed1231
@@ -10,10 +11,11 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R4_H1_R7_H2_R1_H2
     (_ : (S : Set ℕ).IsAPOfLengthFree k)}
   have he : (∅ : Set ℕ).IsAPOfLengthFree k := by
     intro T hT hAP
+    have hTe : T = ∅ := Set.subset_empty_iff.mp hT
     obtain ⟨a, d, hcard, hterms⟩ := hAP
-    have hk0 : (k : ℕ∞) = 0 := by simp_all
+    have hk0 : (k : ℕ∞) = 0 := by simpa [hTe] using hcard.symm
     rw [hk0]
-    simp
+    exact zero_le
   have hne : A.Nonempty := ⟨0, ∅, Finset.empty_subset _, by simpa using he, rfl⟩
   have hfin : A.Finite := (Set.finite_Iic N).subset (by
     rintro x ⟨S, hS, hfree, rfl⟩

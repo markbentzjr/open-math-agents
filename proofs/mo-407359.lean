@@ -10,7 +10,8 @@ theorem OMA.card_avoid (n k d : ℕ) (t : Finset (Fin n)) :
   have h : ((OMA.S_mo_407359.samples n k d).filter fun A => ∀ j ∈ t, ∀ i, j ∉ A i)
       = Fintype.piFinset fun _ : Fin k => powersetCard d tᶜ := by
     ext A
-    simp [OMA.S_mo_407359.samples]
+    simp only [OMA.S_mo_407359.samples, mem_filter, Fintype.mem_piFinset, mem_powersetCard,
+      subset_univ, true_and]
     constructor
     · rintro ⟨h1, h2⟩ i
       refine ⟨fun x hx => ?_, h1 i⟩
@@ -71,7 +72,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_407359.main := by
   unfold OMA.S_mo_407359.coverProbability
   have h1 : ((OMA.S_mo_407359.samples n k d).card : ℚ) = (n.choose d : ℚ) ^ k := by
     have := OMA.card_avoid n k d ∅
-    simp at this
+    simp only [notMem_empty, false_imp_iff, implies_true, filter_true, card_empty,
+      Nat.sub_zero] at this
     rw [this]
     push_cast
     rfl

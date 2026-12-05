@@ -41,7 +41,8 @@ theorem OMA.solution : OMA.R_Erdos749_erdos_749_R1.H1 := by
           ((Finset.range b).filter (fun n => n ∈ A + A)).card := by
         rw [Set.inter_univ, ← Set.ncard_coe_finset]
         congr 1; ext x
-        simp [and_comm]
+        simp only [Set.mem_inter_iff, Set.mem_Iio, Finset.mem_coe, Finset.mem_filter,
+          Finset.mem_range, and_comm]
       rw [hden, hnum, le_div_iff₀ hbpos]
       exact hN0 b hbN0
     linarith

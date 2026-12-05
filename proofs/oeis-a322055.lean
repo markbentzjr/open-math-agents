@@ -4,6 +4,7 @@ import OMAStatements.S_oeis_a322055
 import Mathlib
 
 
+namespace MSLOeisContradiction
 open PowerSeries
 
 noncomputable def q : PowerSeries ℤ :=
@@ -11,7 +12,7 @@ noncomputable def q : PowerSeries ℤ :=
   C 24 * X ^ 5 + C 72 * X ^ 6 + C 49 * X ^ 8 - C 8 * X ^ 10 +
   C 16 * X ^ 11 - C 8 * X ^ 12
 
-lemma num10 : (coeff 10) q = -8 := by
+private lemma num10 : (coeff 10) q = -8 := by
   rw [q]
   simp only [map_add, map_sub, coeff_C_mul, coeff_C, coeff_X_pow, coeff_X]
   norm_num
@@ -19,12 +20,12 @@ lemma num10 : (coeff 10) q = -8 := by
 noncomputable def dParent : PowerSeries ℤ :=
   (1-X)^3 * (1+X)^2 * (1+X^2)^2
 
-lemma denParent_poly :
+private lemma denParent_poly :
     dParent = 1-X-2*X^4+2*X^5+X^8-X^9 := by
   dsimp [dParent]
   ring
 
-lemma denParent_coeff10 (a : ℕ → ℤ) :
+private lemma denParent_coeff10 (a : ℕ → ℤ) :
     (coeff 10) (mk a * dParent) =
       a 10 - a 9 - 2*a 6 + 2*a 5 + a 2 - a 1 := by
   rw [denParent_poly]
@@ -46,12 +47,13 @@ theorem a322055_incompatible (a : ℕ → ℤ)
   rw [denParent_coeff10, num10] at hcoeff
   linarith
 
+end MSLOeisContradiction
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a322055.main) := by
   rintro ⟨hrec,hgf⟩
-  exact a322055_incompatible
+  exact MSLOeisContradiction.a322055_incompatible
     (a:=fun n => (OMA.S_oeis_a322055.a n : ℤ))
     (by simpa using hrec)
-    (by simpa [dParent,
-               q] using hgf)
+    (by simpa [MSLOeisContradiction.dParent,
+               MSLOeisContradiction.q] using hgf)
 

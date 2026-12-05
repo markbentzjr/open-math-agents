@@ -30,8 +30,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_106340.main := by
       (B *ᵥ (C *ᵥ v) = v ∧ ∀ i, ((C *ᵥ v) i).den = 1) ↔ inLattice B v := by
     constructor
     · rintro ⟨hv, hi⟩
-      simp only [Rat.den_eq_one_iff] at hi
-      exact ⟨fun i => ((C *ᵥ v) i).num, by simpa only [hi] using hv⟩
+      refine ⟨fun i => ((C *ᵥ v) i).num, ?_⟩
+      have he (i : Fin (r + 1)) : (↑((C *ᵥ v) i).num : ℚ) = (C *ᵥ v) i := by
+        simpa [hi i] using Rat.num_div_den ((C *ᵥ v) i)
+      simpa only [he] using hv
     · rintro ⟨z, rfl⟩
       rw [hCB]
       exact ⟨rfl, fun i => Rat.den_intCast _⟩
@@ -58,12 +60,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_106340.main := by
     rw [hq, ← Nat.cast_one (R := ℚ), ← Nat.cast_add, hda]
     exact Rat.num_div_den _
   have hb0 : b ≠ 0 := by
-    simpa [b] using hB.ne (show (Pi.single (0 : Fin (r + 1)) (1 : ℚ)) ≠ 0 by simp)
+    intro h
+    have he : (Pi.single (0 : Fin (r + 1)) (1 : ℚ)) = 0 := hB (by simpa [b] using h)
+    have hh := congrFun he 0
+    simp at hh
   have hbL : inLattice B b := by
     refine ⟨Pi.single 0 1, ?_⟩
     congr 1
-    ext i
-    simp [Pi.single_apply, apply_ite]
+    funext i
+    by_cases h : i = 0
+    · simp [h]
+    · simp [Pi.single_eq_of_ne h]
   have fromCandidate {v : Fin n → ℚ} (hv : v ∈ candidates B) : v ≠ 0 ∧ inLattice B v := by
     obtain ⟨_, hv0, hv1, hv2⟩ := Finset.mem_filter.mp hv
     exact ⟨hv0, (hlat v).mp ⟨hv1, hv2⟩⟩
@@ -77,11 +84,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_106340.main := by
     simp [optimizers, hs, hhs]
   have hmin {v : Fin n → ℚ} (hv : v ∈ candidates B) : hs.min' hhs ≤ height v :=
     Finset.min'_le _ _ (Finset.mem_image_of_mem height hv)
-  obtain ⟨u, hu, he⟩ := Finset.mem_image.mp (Finset.min'_mem hs hhs)
-  obtain ⟨hu0, huL⟩ := fromCandidate hu
   rw [hopt]
   refine ⟨?_, ?_⟩
-  · exact ⟨u, Finset.mem_filter.mpr ⟨hu, he⟩⟩
+  · obtain ⟨u, hu, he⟩ := Finset.mem_image.mp (Finset.min'_mem hs hhs)
+    exact ⟨u, Finset.mem_filter.mpr ⟨hu, he⟩⟩
   · intro v
     rw [Finset.mem_filter]
     constructor
@@ -93,5 +99,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_106340.main := by
       · exact (he ▸ hmin hb : height v ≤ H).trans (le_of_not_ge hw)
     · rintro ⟨hv0, hvL, hle⟩
       have hv := toCandidate (hle b hb0 hbL) hv0 hvL
+      obtain ⟨u, hu, he⟩ := Finset.mem_image.mp (Finset.min'_mem hs hhs)
+      obtain ⟨hu0, huL⟩ := fromCandidate hu
       exact ⟨hv, le_antisymm (he ▸ hle u hu0 huL) (hmin hv)⟩
-

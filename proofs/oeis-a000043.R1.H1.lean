@@ -1,4 +1,5 @@
 import OMAReductions.R_oeis_a000043_R1
+import Mathlib
 
 /-! The forward directions of the two A000043 congruence conjectures.
 
@@ -90,7 +91,11 @@ lemma mersenne_case {k : ℕ} (hk : 1 < k) (hP : (2 ^ k - 1).Prime) :
     intro h
     have h1 := Nat.le_of_dvd (by omega) h
     omega
-  simpa only [Nat.totient_prime hP, Nat.sub_sub] using Nat.ModEq.pow_totient hcop
+  have h := Nat.ModEq.pow_totient hcop
+  rw [Nat.totient_prime hP] at h
+  have e : 2 ^ k - 1 - 1 = 2 ^ k - 2 := by omega
+  rw [e] at h
+  exact h
 
 /-- Fermat numbers are pseudoprimes to the base 2. -/
 lemma fermat_pow_modEq (m : ℕ) : 2 ^ (2 ^ 2 ^ m) ≡ 1 [MOD 2 ^ 2 ^ m + 1] := by
@@ -113,7 +118,9 @@ lemma fermat_pow_modEq (m : ℕ) : 2 ^ (2 ^ 2 ^ m) ≡ 1 [MOD 2 ^ 2 ^ m + 1] := 
       ring
     rw [ha, ← pow_mul, ← pow_mul, h3, ← hexp]
   rw [← ha, h2a]
-  simpa only [one_pow] using hsq.pow (2 ^ (2 ^ m - (m + 1)))
+  have h5 := hsq.pow (2 ^ (2 ^ m - (m + 1)))
+  rw [one_pow] at h5
+  exact h5
 
 lemma fermat_case (m : ℕ) :
     (2 ^ 2 ^ m + 1 - 1) ^ (2 ^ (2 ^ 2 ^ m + 1) - 2) ≡ 1
@@ -135,8 +142,16 @@ lemma fermat_case (m : ℕ) :
   rw [Nat.add_sub_cancel, ht, ← pow_mul]
   have e2 : 2 ^ m * ((2 ^ 2 ^ m + 1) * t) = (2 ^ 2 ^ m + 1) * (2 ^ m * t) := by ring
   rw [e2, pow_mul]
-  have hone := Nat.modEq_sub (Nat.one_le_two_pow (n := 2 ^ 2 ^ m + 1))
-  simpa only [one_pow] using hone.pow (2 ^ m * t)
+  have hone : 2 ^ (2 ^ 2 ^ m + 1) ≡ 1 [MOD 2 ^ (2 ^ 2 ^ m + 1) - 1] := by
+    have h2 : 2 ≤ 2 ^ (2 ^ 2 ^ m + 1) := by
+      calc 2 = 2 ^ 1 := by norm_num
+        _ ≤ 2 ^ (2 ^ 2 ^ m + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    have e3 : 2 ^ (2 ^ 2 ^ m + 1) = (2 ^ (2 ^ 2 ^ m + 1) - 1) + 1 := by omega
+    conv_lhs => rw [e3]
+    exact Nat.add_mod_left _ _
+  have h5 := hone.pow (2 ^ m * t)
+  rw [one_pow] at h5
+  exact h5
 
 theorem forward :
     (∀ k : ℕ, 1 < k → ((2 ^ k - 1).Prime ∨ ∃ m : ℕ, k = 2 ^ (2 ^ m) + 1) →

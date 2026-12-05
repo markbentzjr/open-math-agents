@@ -354,7 +354,18 @@ private lemma T223sharp {p : ℕ} (hp : p.Prime) (hd : 223 ∣ p + 1) (hsq : ¬ 
     obtain rfl : p = 2 * 223 * 2 ^ e - 1 := by omega
     clear hj hd hsq hgap hlt hp2 hmo he0 hlt2
     interval_cases e
-    all_goals first | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact h1783 rfl | exact not_prime_wit (d := 17) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 13) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+    · exact h1783 rfl
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 17) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 13) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
   · obtain ⟨r, k, hr, hr2, rfl, hk⟩ := odd_prime_factor hmo hm1
     have hrp : r ∣ p + 1 := ⟨2 * 223 * 2 ^ e * k, by rw [hj]; ring⟩
     have hrk : r ≤ 2 ^ e * (r * k) :=
@@ -389,7 +400,18 @@ private lemma T31sharp2 {p : ℕ} (hp : p.Prime) (hd : 31 ∣ p + 1) (hsq : ¬ 3
     obtain rfl : p = 2 * 31 * 2 ^ e - 1 := by omega
     clear hj hd hsq h3 hgap hlt hp2 hmo he0 hlt2
     interval_cases e
-    all_goals first | exact h61 rfl | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 13) (by decide) (by decide) (by decide) hp | exact h991 rfl | exact h3967 rfl | exact not_prime_wit (d := 59) (by decide) (by decide) (by decide) hp | exact h63487 rfl
+    · exact h61 rfl
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 13) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+    · exact h991 rfl
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+    · exact h3967 rfl
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 59) (by decide) (by decide) (by decide) hp
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+    · exact h63487 rfl
+    · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
   · obtain ⟨r, k, hr, hr2, rfl, hk⟩ := odd_prime_factor hmo hm1
     have hrp : r ∣ p + 1 := ⟨2 * 31 * 2 ^ e * k, by rw [hj]; ring⟩
     have hrk : r ≤ 2 ^ e * (r * k) :=
@@ -403,7 +425,15 @@ private lemma T31sharp2 {p : ℕ} (hp : p.Prime) (hd : 31 ∣ p + 1) (hsq : ¬ 3
       obtain rfl : p = 2 * 31 * 223 * t - 1 := by omega
       clear hj hd hsq hgap hlt hp2 hmo he0 hrk hrp hk hm1 hj' h61 h991 h3967 h37633 h63487
       interval_cases t
-      all_goals first | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 19) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 29) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 17) (by decide) (by decide) (by decide) hp | exact h3 (by decide)
+      · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+      · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+      · exact not_prime_wit (d := 19) (by decide) (by decide) (by decide) hp
+      · exact not_prime_wit (d := 29) (by decide) (by decide) (by decide) hp
+      · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+      · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+      · exact not_prime_wit (d := 17) (by decide) (by decide) (by decide) hp
+      · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+      · exact h3 (by decide)
     · have hj' : p + 1 = 2 * 31 * 607 * (2 ^ e * k) := by rw [hj]; ring
       generalize 2 ^ e * k = t at hj' htk
       have ht : t < 4 := by omega
@@ -425,7 +455,14 @@ private lemma T607sharp_loc {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 607 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact hn1213 rfl | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp | exact hn19423 rfl
+  · exact hn1213 rfl
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact hn19423 rfl
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T19423sharp2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 19423 ∣ p + 1) (hsq : ¬ 19423 * 19423 ∣ p + 1)
@@ -437,7 +474,18 @@ private lemma T19423sharp2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 19423 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact hn155383 rfl | exact not_prime_wit (d := 11) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 2693) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact hn155383 rfl
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 11) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 2693) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T7933sharp2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 7933 ∣ p + 1) (hsq : ¬ 7933 * 7933 ∣ p + 1)
@@ -449,7 +497,12 @@ private lemma T7933sharp2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 7933 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact hn63463 rfl
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact hn63463 rfl
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T8191sharp_loc {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 8191 ∣ p + 1) (hsq : ¬ 8191 * 8191 ∣ p + 1)
@@ -461,7 +514,10 @@ private lemma T8191sharp_loc {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 8191 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact hn16381 rfl | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp
+  · exact hn16381 rfl
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T16381sharp_loc {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 16381 ∣ p + 1) (hsq : ¬ 16381 * 16381 ∣ p + 1)
@@ -472,7 +528,16 @@ private lemma T16381sharp_loc {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 16381 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact not_prime_wit (d := 181) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 19) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 233) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 181) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 19) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 233) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T37633sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 37633 ∣ p + 1) (hsq : ¬ 37633 * 37633 ∣ p + 1)
@@ -483,7 +548,18 @@ private lemma T37633sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 37633 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 223) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 43) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 223) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 43) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T63463sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 63463 ∣ p + 1) (hsq : ¬ 63463 * 63463 ∣ p + 1)
@@ -494,7 +570,18 @@ private lemma T63463sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 63463 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 17) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 373) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 17) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 373) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T63487sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 63487 ∣ p + 1) (hsq : ¬ 63487 * 63487 ∣ p + 1)
@@ -505,7 +592,18 @@ private lemma T63487sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 63487 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 1051) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 13) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 1051) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 13) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T155383sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 155383 ∣ p + 1) (hsq : ¬ 155383 * 155383 ∣ p + 1)
@@ -516,7 +614,18 @@ private lemma T155383sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 155383 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 89) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 37) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 89) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 37) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T126943sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 126943 ∣ p + 1) (hsq : ¬ 126943 * 126943 ∣ p + 1)
@@ -527,7 +636,12 @@ private lemma T126943sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 126943 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 211) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 211) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T131071sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 131071 ∣ p + 1) (hsq : ¬ 131071 * 131071 ∣ p + 1)
@@ -538,7 +652,10 @@ private lemma T131071sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 131071 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact not_prime_wit (d := 11) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 13) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 11) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 13) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T524287sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 524287 ∣ p + 1) (hsq : ¬ 524287 * 524287 ∣ p + 1)
@@ -550,7 +667,10 @@ private lemma T524287sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 524287 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact hn1048573 rfl | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact hn1048573 rfl
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma T1048573sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hd : 1048573 ∣ p + 1) (hsq : ¬ 1048573 * 1048573 ∣ p + 1)
@@ -561,7 +681,16 @@ private lemma T1048573sharp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain rfl : p = 2 * 1048573 * 2 ^ e - 1 := by omega
   clear hval hd hsq hmin hp2 hlt
   interval_cases e
-  all_goals first | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp | exact not_prime_wit (d := 13) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 7) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 13) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hp
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hp
 
 private lemma mersenne_lt_31 {q k : ℕ} (hq : q.Prime) (hk : q + 1 = 2 ^ k)
     (hge : 131071 ≤ q) (hlt : q < 2147483647) : q = 131071 ∨ q = 524287 := by
@@ -576,7 +705,20 @@ private lemma mersenne_lt_31 {q k : ℕ} (hq : q.Prime) (hk : q + 1 = 2 ^ k)
   obtain rfl : q = 2 ^ k - 1 := by omega
   clear hk hge hlt
   interval_cases k
-  all_goals first | exact Or.inl rfl | exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hq).elim | exact Or.inr rfl | exact (not_prime_wit (d := 7) (by decide) (by decide) (by decide) hq).elim | exact (not_prime_wit (d := 47) (by decide) (by decide) (by decide) hq).elim | exact (not_prime_wit (d := 31) (by decide) (by decide) (by decide) hq).elim | exact (not_prime_wit (d := 233) (by decide) (by decide) (by decide) hq).elim
+  · exact Or.inl rfl
+  · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hq).elim
+  · exact Or.inr rfl
+  · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hq).elim
+  · exact (not_prime_wit (d := 7) (by decide) (by decide) (by decide) hq).elim
+  · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hq).elim
+  · exact (not_prime_wit (d := 47) (by decide) (by decide) (by decide) hq).elim
+  · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hq).elim
+  · exact (not_prime_wit (d := 31) (by decide) (by decide) (by decide) hq).elim
+  · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hq).elim
+  · exact (not_prime_wit (d := 7) (by decide) (by decide) (by decide) hq).elim
+  · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hq).elim
+  · exact (not_prime_wit (d := 233) (by decide) (by decide) (by decide) hq).elim
+  · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hq).elim
 
 private lemma mersenne_bound19 (β : ℕ → ℚ) (L : Finset ℕ) (hLp : ∀ q ∈ L, q.Prime)
     (hLm : ∀ q ∈ L, ∃ k, q + 1 = 2 ^ k)
@@ -686,7 +828,14 @@ private lemma heavyFiber_ge9_lb {q k : ℕ} (hqP : q.Prime) (hn7 : q ≠ 7933) (
   obtain rfl : q = 2 ^ k * 3967 - 1 := by omega
   clear hk hlt
   interval_cases k
-  all_goals first | exact hn7 rfl | exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hqP | exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hqP | exact hn126 rfl
+  · exact hn7 rfl
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hqP
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hqP
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hqP
+  · exact hn126 rfl
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hqP
+  · exact not_prime_wit (d := 5) (by decide) (by decide) (by decide) hqP
+  · exact not_prime_wit (d := 3) (by decide) (by decide) (by decide) hqP
 
 private lemma heavyFiber_ge9 (Q : Finset ℕ)
     (hQ : ∀ q ∈ Q, q.Prime ∧ q ≠ 7933 ∧ q ≠ 126943 ∧ (q + 1) % 3 = 2 ∧
@@ -1669,7 +1818,11 @@ private lemma prime_tree_small_m {x e m : ℕ} (hxP : x.Prime) (hxLo : 2223 ≤ 
     obtain rfl : x = 2 ^ e - 1 := by omega
     clear hxm hxLo hxHi he1
     interval_cases e
-    all_goals first | exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim | exact Or.inr (Or.inr (Or.inl rfl)) | exact (not_prime_wit (d := 7) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
+    · exact Or.inr (Or.inr (Or.inl rfl))
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 7) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
   · have he7 : 7 ≤ e := by
       by_contra h; have : 2 ^ e ≤ 2 ^ 6 := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)
       norm_num at this; omega
@@ -1679,7 +1832,11 @@ private lemma prime_tree_small_m {x e m : ℕ} (hxP : x.Prime) (hxLo : 2223 ≤ 
     obtain rfl : x = 2 ^ e * 31 - 1 := by omega
     clear hxm hxLo hxHi he1
     interval_cases e
-    all_goals first | exact Or.inl rfl | exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim | exact (not_prime_wit (d := 59) (by decide) (by decide) (by decide) hxP).elim | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))))
+    · exact Or.inl rfl
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 59) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))))
   · have he4 : 4 ≤ e := by
       by_contra h; have : 2 ^ e ≤ 2 ^ 3 := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)
       norm_num at this; omega
@@ -1689,7 +1846,11 @@ private lemma prime_tree_small_m {x e m : ℕ} (hxP : x.Prime) (hxLo : 2223 ≤ 
     obtain rfl : x = 2 ^ e * 223 - 1 := by omega
     clear hxm hxLo hxHi he1
     interval_cases e
-    all_goals first | exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim | exact (not_prime_wit (d := 5) (by decide) (by decide) (by decide) hxP).elim | exact (not_prime_wit (d := 17) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 5) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 17) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
   · have he2 : 2 ≤ e := by
       by_contra h; have : 2 ^ e ≤ 2 ^ 1 := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)
       norm_num at this; omega
@@ -1699,14 +1860,22 @@ private lemma prime_tree_small_m {x e m : ℕ} (hxP : x.Prime) (hxLo : 2223 ≤ 
     obtain rfl : x = 2 ^ e * 607 - 1 := by omega
     clear hxm hxLo hxHi he1
     interval_cases e
-    all_goals first | exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim | exact (not_prime_wit (d := 5) (by decide) (by decide) (by decide) hxP).elim | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 5) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 5) (by decide) (by decide) (by decide) hxP).elim
   · have he5 : e < 5 := by
       by_contra h; have : 2 ^ 5 ≤ 2 ^ e := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)
       norm_num at this; omega
     obtain rfl : x = 2 ^ e * 3967 - 1 := by omega
     clear hxm hxLo hxHi
     interval_cases e
-    all_goals first | exact Or.inr (Or.inl rfl) | exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim | exact (not_prime_wit (d := 5) (by decide) (by decide) (by decide) hxP).elim
+    · exact Or.inr (Or.inl rfl)
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 5) (by decide) (by decide) (by decide) hxP).elim
+    · exact (not_prime_wit (d := 3) (by decide) (by decide) (by decide) hxP).elim
   · have he4 : e < 4 := by
       by_contra h; have : 2 ^ 4 ≤ 2 ^ e := Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)
       norm_num at this; omega

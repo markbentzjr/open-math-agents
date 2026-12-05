@@ -58,12 +58,12 @@ namespace WangTrial
 
 noncomputable section
 
-theorem b0 : (Real.sqrt 2) ^ 2 = 2 := by
+theorem sqrt_two_sq : (Real.sqrt 2) ^ 2 = 2 := by
   norm_num
 
-theorem bQ : Real.sqrt 2 < 3 / 2 := by
+theorem sqrt_two_lt_three_halves : Real.sqrt 2 < 3 / 2 := by
   have hsqrt_nonneg : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
-  nlinarith [b0]
+  nlinarith [sqrt_two_sq]
 
 end
 
@@ -80,9 +80,9 @@ noncomputable section
 
 def taoUpperEdge : ℝ := 2 * Real.sqrt 2
 
-lemma aW : (7 / 5 : ℝ) < Real.sqrt 2 := by
+lemma seven_fifths_lt_sqrt_two : (7 / 5 : ℝ) < Real.sqrt 2 := by
   have hsqrtNonneg : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
-  nlinarith [b0]
+  nlinarith [sqrt_two_sq]
 
 end
 
@@ -99,20 +99,20 @@ namespace WangTrial
 
 noncomputable section
 
-def al (x : ℝ) : ℝ :=
+def taoLogPrimitive (x : ℝ) : ℝ :=
   x - x * Real.log |x|
 
-theorem bC : al 0 = 0 := by
-  simp [al]
+theorem taoLogPrimitive_zero : taoLogPrimitive 0 = 0 := by
+  simp [taoLogPrimitive]
 
-theorem a9 : Continuous al := by
+theorem continuous_taoLogPrimitive : Continuous taoLogPrimitive := by
   have hmul : Continuous (fun x : ℝ ↦ x * Real.log x) :=
     Real.continuous_mul_log
   change Continuous (fun x : ℝ ↦ x - x * Real.log |x|)
   simpa only [Real.log_abs] using! continuous_id.sub hmul
 
-theorem bL {x : ℝ} (hx : x ≠ 0) :
-    HasDerivAt al (-Real.log |x|) x := by
+theorem hasDerivAt_taoLogPrimitive {x : ℝ} (hx : x ≠ 0) :
+    HasDerivAt taoLogPrimitive (-Real.log |x|) x := by
   have hmul : HasDerivAt (fun y : ℝ ↦ y * Real.log y)
       (Real.log x + 1) x := Real.hasDerivAt_mul_log hx
   have hderiv := (hasDerivAt_id x).sub hmul
@@ -120,23 +120,23 @@ theorem bL {x : ℝ} (hx : x ≠ 0) :
       (-Real.log x) x := by
     convert! hderiv using 1
     ring
-  unfold al
+  unfold taoLogPrimitive
   simpa only [Real.log_abs] using! hderiv'
 
-theorem bH (a b : ℝ) :
+theorem intervalIntegral_neg_log_abs (a b : ℝ) :
     (∫ x in a..b, -Real.log |x|) =
-      al b - al a := by
+      taoLogPrimitive b - taoLogPrimitive a := by
   rw [intervalIntegral.integral_neg]
   rw [show (fun x : ℝ ↦ Real.log |x|) = Real.log by
     funext x
     exact Real.log_abs x]
   rw [integral_log]
-  simp only [al, Real.log_abs]
+  simp only [taoLogPrimitive, Real.log_abs]
   ring
 
-theorem aM (a b t : ℝ) :
+theorem intervalDensityPotential_eq_primitive (a b t : ℝ) :
     (∫ s in a..b, -Real.log |t - s|) =
-      al (b - t) - al (a - t) := by
+      taoLogPrimitive (b - t) - taoLogPrimitive (a - t) := by
   calc
     (∫ s in a..b, -Real.log |t - s|) =
         ∫ s in a..b, -Real.log |s - t| := by
@@ -148,46 +148,46 @@ theorem aM (a b t : ℝ) :
       simpa only using!
         (intervalIntegral.integral_comp_sub_right
           (fun x : ℝ ↦ -Real.log |x|) t (a := a) (b := b))
-    _ = al (b - t) - al (a - t) :=
-      bH (a - t) (b - t)
+    _ = taoLogPrimitive (b - t) - taoLogPrimitive (a - t) :=
+      intervalIntegral_neg_log_abs (a - t) (b - t)
 
-def aD (A a b t : ℝ) : ℝ :=
+def taoPointIntervalTrialPotential (A a b t : ℝ) : ℝ :=
   -Real.log |t| + A * (∫ s in a..b, -Real.log |t - s|)
 
-theorem bn
+theorem taoPointIntervalTrialPotential_eq
     (A a b t : ℝ) :
-    aD A a b t =
+    taoPointIntervalTrialPotential A a b t =
       -Real.log |t| +
-        A * (al (b - t) - al (a - t)) := by
-  rw [aD, aM]
+        A * (taoLogPrimitive (b - t) - taoLogPrimitive (a - t)) := by
+  rw [taoPointIntervalTrialPotential, intervalDensityPotential_eq_primitive]
 
-def au : ℝ := 7987 / 10000
+def taoCaseTwoFloor : ℝ := 7987 / 10000
 
-def aK : ℝ := 17987 / 10000
+def taoCaseTwoCenterFloor : ℝ := 17987 / 10000
 
-def an : ℝ := 7233 / 10000
+def taoCaseTwoA : ℝ := 7233 / 10000
 
-def ab : ℝ := 1134371 / 500000
+def taoCaseTwoLeftEndpoint : ℝ := 1134371 / 500000
 
-def ac (t : ℝ) : ℝ :=
+def taoCaseTwoPotential (t : ℝ) : ℝ :=
   -Real.log t +
-    an *
-      (al (taoUpperEdge - t) -
-        al (ab - t))
+    taoCaseTwoA *
+      (taoLogPrimitive (taoUpperEdge - t) -
+        taoLogPrimitive (taoCaseTwoLeftEndpoint - t))
 
-theorem bz {t : ℝ} (ht : 0 < t) :
-    aD an
-        ab taoUpperEdge t =
-      ac t := by
-  rw [bn]
+theorem tao_case_two_trial_eq_potential {t : ℝ} (ht : 0 < t) :
+    taoPointIntervalTrialPotential taoCaseTwoA
+        taoCaseTwoLeftEndpoint taoUpperEdge t =
+      taoCaseTwoPotential t := by
+  rw [taoPointIntervalTrialPotential_eq]
   simp only [abs_of_pos ht]
   rfl
 
-theorem ba
-    {t0 t : ℝ} (ht0 : aK ≤ t0)
+theorem tao_case_two_center_interval_mem_floor
+    {t0 t : ℝ} (ht0 : taoCaseTwoCenterFloor ≤ t0)
     (ht : t ∈ Icc (t0 - 1) (t0 + 1)) :
-    au ≤ t := by
-  unfold aK au at *
+    taoCaseTwoFloor ≤ t := by
+  unfold taoCaseTwoCenterFloor taoCaseTwoFloor at *
   linarith [ht.1]
 
 end
@@ -203,28 +203,28 @@ namespace WangTrial
 
 noncomputable section
 
-def ae (t : ℝ) : ℝ :=
-  -1 / t + an *
+def taoCaseTwoPotentialDerivative (t : ℝ) : ℝ :=
+  -1 / t + taoCaseTwoA *
     (Real.log |taoUpperEdge - t| -
-      Real.log |ab - t|)
+      Real.log |taoCaseTwoLeftEndpoint - t|)
 
-def af (t : ℝ) : ℝ :=
-  1 / t ^ 2 + an *
+def taoCaseTwoPotentialSecondDerivative (t : ℝ) : ℝ :=
+  1 / t ^ 2 + taoCaseTwoA *
     (-1 / (taoUpperEdge - t) +
-      1 / (ab - t))
+      1 / (taoCaseTwoLeftEndpoint - t))
 
-theorem aN
+theorem hasDerivAt_taoLogPrimitive_const_sub
     {c t : ℝ} (hct : c - t ≠ 0) :
-    HasDerivAt (fun x : ℝ ↦ al (c - x))
+    HasDerivAt (fun x : ℝ ↦ taoLogPrimitive (c - x))
       (Real.log |c - t|) t := by
   have hinner : HasDerivAt (fun x : ℝ ↦ c - x) (-1) t := by
     convert! (hasDerivAt_const t c).sub (hasDerivAt_id t) using 1
     ring
-  have hcomp := (bL hct).comp t hinner
+  have hcomp := (hasDerivAt_taoLogPrimitive hct).comp t hinner
   convert! hcomp using 1
   ring
 
-theorem a4
+theorem hasDerivAt_log_abs_const_sub
     {c t : ℝ} (hct : c - t ≠ 0) :
     HasDerivAt (fun x : ℝ ↦ Real.log |c - x|)
       (-1 / (c - t)) t := by
@@ -239,194 +239,194 @@ theorem a4
   convert! hcomp using 1
   ring
 
-theorem aB {t : ℝ}
+theorem hasDerivAt_taoCaseTwoPotential {t : ℝ}
     (ht : t ≠ 0)
     (hM : taoUpperEdge - t ≠ 0)
-    (ha : ab - t ≠ 0) :
-    HasDerivAt ac
-      (ae t) t := by
+    (ha : taoCaseTwoLeftEndpoint - t ≠ 0) :
+    HasDerivAt taoCaseTwoPotential
+      (taoCaseTwoPotentialDerivative t) t := by
   have hzero : HasDerivAt (fun x : ℝ ↦ -Real.log x) (-1 / t) t := by
     convert! (Real.hasDerivAt_log ht).neg using 1
     ring
   have hinterval :=
-    (aN hM).sub
-      (aN ha)
-  have hscaled := hinterval.const_mul an
+    (hasDerivAt_taoLogPrimitive_const_sub hM).sub
+      (hasDerivAt_taoLogPrimitive_const_sub ha)
+  have hscaled := hinterval.const_mul taoCaseTwoA
   convert! hzero.add hscaled using 1
 
-theorem a7 {t : ℝ}
+theorem hasDerivAt_taoCaseTwoPotentialDerivative {t : ℝ}
     (ht : t ≠ 0)
     (hM : taoUpperEdge - t ≠ 0)
-    (ha : ab - t ≠ 0) :
-    HasDerivAt ae
-      (af t) t := by
+    (ha : taoCaseTwoLeftEndpoint - t ≠ 0) :
+    HasDerivAt taoCaseTwoPotentialDerivative
+      (taoCaseTwoPotentialSecondDerivative t) t := by
   have hrecip : HasDerivAt (fun x : ℝ ↦ -1 / x) (1 / t ^ 2) t := by
     convert! (hasDerivAt_const t (-1 : ℝ)).div (hasDerivAt_id t) ht using 1
     simp only [id_eq]
     field_simp [ht]
     ring
-  have hlogs := (a4 hM).sub
-    (a4 ha)
-  have hscaled := hlogs.const_mul an
+  have hlogs := (hasDerivAt_log_abs_const_sub hM).sub
+    (hasDerivAt_log_abs_const_sub ha)
+  have hscaled := hlogs.const_mul taoCaseTwoA
   convert! hrecip.add hscaled using 1
-  unfold af
+  unfold taoCaseTwoPotentialSecondDerivative
   ring
 
-theorem az {t : ℝ}
+theorem hasDerivAt_deriv_taoCaseTwoPotential {t : ℝ}
     (ht : t ≠ 0)
     (hM : taoUpperEdge - t ≠ 0)
-    (ha : ab - t ≠ 0) :
-    HasDerivAt (deriv ac)
-      (af t) t := by
+    (ha : taoCaseTwoLeftEndpoint - t ≠ 0) :
+    HasDerivAt (deriv taoCaseTwoPotential)
+      (taoCaseTwoPotentialSecondDerivative t) t := by
   have htM : t ≠ taoUpperEdge := (sub_ne_zero.mp hM).symm
-  have hta : t ≠ ab := (sub_ne_zero.mp ha).symm
+  have hta : t ≠ taoCaseTwoLeftEndpoint := (sub_ne_zero.mp ha).symm
   have heq : Filter.EventuallyEq (nhds t)
-      (deriv ac) ae := by
+      (deriv taoCaseTwoPotential) taoCaseTwoPotentialDerivative := by
     filter_upwards [eventually_ne_nhds ht, eventually_ne_nhds htM,
       eventually_ne_nhds hta] with y hy0 hyM hya
-    exact (aB hy0
+    exact (hasDerivAt_taoCaseTwoPotential hy0
       (sub_ne_zero.mpr hyM.symm) (sub_ne_zero.mpr hya.symm)).deriv
-  exact (a7 ht hM ha).congr_of_eventuallyEq
+  exact (hasDerivAt_taoCaseTwoPotentialDerivative ht hM ha).congr_of_eventuallyEq
     heq
 
-theorem aQ {t : ℝ}
+theorem deriv2_taoCaseTwoPotential {t : ℝ}
     (ht : t ≠ 0)
     (hM : taoUpperEdge - t ≠ 0)
-    (ha : ab - t ≠ 0) :
-    deriv^[2] ac t =
-      af t := by
-  rw [show deriv^[2] ac t =
-      deriv (deriv ac) t by rfl]
-  exact (az ht hM ha).deriv
+    (ha : taoCaseTwoLeftEndpoint - t ≠ 0) :
+    deriv^[2] taoCaseTwoPotential t =
+      taoCaseTwoPotentialSecondDerivative t := by
+  rw [show deriv^[2] taoCaseTwoPotential t =
+      deriv (deriv taoCaseTwoPotential) t by rfl]
+  exact (hasDerivAt_deriv_taoCaseTwoPotential ht hM ha).deriv
 
-theorem aF :
-    ContinuousOn ac (Ioi (0 : ℝ)) := by
+theorem continuousOn_taoCaseTwoPotential_Ioi :
+    ContinuousOn taoCaseTwoPotential (Ioi (0 : ℝ)) := by
   intro t ht
   apply ContinuousAt.continuousWithinAt
   have ht0 : t ≠ 0 := ht.ne'
   have hzero : ContinuousAt (fun x : ℝ ↦ -Real.log x) t :=
     (Real.continuousAt_log ht0).neg
   have hM : ContinuousAt
-      (fun x : ℝ ↦ al (taoUpperEdge - x)) t :=
-    a9.continuousAt.comp
+      (fun x : ℝ ↦ taoLogPrimitive (taoUpperEdge - x)) t :=
+    continuous_taoLogPrimitive.continuousAt.comp
       (continuousAt_const.sub continuousAt_id)
   have ha : ContinuousAt
-      (fun x : ℝ ↦ al (ab - x)) t :=
-    a9.continuousAt.comp
+      (fun x : ℝ ↦ taoLogPrimitive (taoCaseTwoLeftEndpoint - x)) t :=
+    continuous_taoLogPrimitive.continuousAt.comp
       (continuousAt_const.sub continuousAt_id)
-  exact hzero.add ((hM.sub ha).const_mul an)
+  exact hzero.add ((hM.sub ha).const_mul taoCaseTwoA)
 
-theorem ax :
-    ab ≤ taoUpperEdge := by
-  unfold ab taoUpperEdge
-  nlinarith [aW]
+theorem tao_case_two_leftEndpoint_le_upperEdge :
+    taoCaseTwoLeftEndpoint ≤ taoUpperEdge := by
+  unfold taoCaseTwoLeftEndpoint taoUpperEdge
+  nlinarith [seven_fifths_lt_sqrt_two]
 
-theorem bU : 0 ≤ an := by
-  norm_num [an]
+theorem taoCaseTwoA_nonneg : 0 ≤ taoCaseTwoA := by
+  norm_num [taoCaseTwoA]
 
-theorem bI : 0 < an := by
-  norm_num [an]
+theorem taoCaseTwoA_pos : 0 < taoCaseTwoA := by
+  norm_num [taoCaseTwoA]
 
-theorem aI : 0 < au := by
-  norm_num [au]
+theorem tao_case_two_floor_pos : 0 < taoCaseTwoFloor := by
+  norm_num [taoCaseTwoFloor]
 
-theorem aR :
-    au < ab := by
-  norm_num [au, ab]
+theorem tao_case_two_floor_lt_leftEndpoint :
+    taoCaseTwoFloor < taoCaseTwoLeftEndpoint := by
+  norm_num [taoCaseTwoFloor, taoCaseTwoLeftEndpoint]
 
-theorem ad :
-    ab < taoUpperEdge := by
-  unfold ab taoUpperEdge
-  nlinarith [aW]
+theorem tao_case_two_leftEndpoint_lt_upperEdge :
+    taoCaseTwoLeftEndpoint < taoUpperEdge := by
+  unfold taoCaseTwoLeftEndpoint taoUpperEdge
+  nlinarith [seven_fifths_lt_sqrt_two]
 
-theorem ay :
-    taoUpperEdge - ab < 1 := by
-  unfold taoUpperEdge ab
-  nlinarith [bQ]
+theorem tao_case_two_upperEdge_sub_leftEndpoint_lt_one :
+    taoUpperEdge - taoCaseTwoLeftEndpoint < 1 := by
+  unfold taoUpperEdge taoCaseTwoLeftEndpoint
+  nlinarith [sqrt_two_lt_three_halves]
 
-theorem aU
-    {t : ℝ} (ht : t ∈ Ioo au ab) :
-    0 < af t := by
-  have htPos : 0 < t := aI.trans ht.1
-  have haPos : 0 < ab - t := sub_pos.mpr ht.2
+theorem taoCaseTwoPotentialSecondDerivative_pos_of_left
+    {t : ℝ} (ht : t ∈ Ioo taoCaseTwoFloor taoCaseTwoLeftEndpoint) :
+    0 < taoCaseTwoPotentialSecondDerivative t := by
+  have htPos : 0 < t := tao_case_two_floor_pos.trans ht.1
+  have haPos : 0 < taoCaseTwoLeftEndpoint - t := sub_pos.mpr ht.2
   have hMPos : 0 < taoUpperEdge - t :=
-    sub_pos.mpr (ht.2.trans ad)
+    sub_pos.mpr (ht.2.trans tao_case_two_leftEndpoint_lt_upperEdge)
   have hInv :
       0 < -1 / (taoUpperEdge - t) +
-        1 / (ab - t) := by
-    have hden : ab - t < taoUpperEdge - t := by
-      linarith [ad]
+        1 / (taoCaseTwoLeftEndpoint - t) := by
+    have hden : taoCaseTwoLeftEndpoint - t < taoUpperEdge - t := by
+      linarith [tao_case_two_leftEndpoint_lt_upperEdge]
     have hlt : 1 / (taoUpperEdge - t) <
-        1 / (ab - t) :=
+        1 / (taoCaseTwoLeftEndpoint - t) :=
       one_div_lt_one_div_of_lt haPos hden
     rw [neg_div]
     linarith
   have hfirst : 0 < 1 / t ^ 2 :=
     div_pos zero_lt_one (sq_pos_of_pos htPos)
-  have hsecond : 0 < an *
+  have hsecond : 0 < taoCaseTwoA *
       (-1 / (taoUpperEdge - t) +
-        1 / (ab - t)) :=
-    mul_pos bI hInv
-  unfold af
+        1 / (taoCaseTwoLeftEndpoint - t)) :=
+    mul_pos taoCaseTwoA_pos hInv
+  unfold taoCaseTwoPotentialSecondDerivative
   linarith
 
-theorem aS
-    {t : ℝ} (ht : t ∈ Ioo ab taoUpperEdge) :
-    af t < 0 := by
-  have haTwo : 2 < ab := by
-    norm_num [ab]
+theorem taoCaseTwoPotentialSecondDerivative_neg_of_middle
+    {t : ℝ} (ht : t ∈ Ioo taoCaseTwoLeftEndpoint taoUpperEdge) :
+    taoCaseTwoPotentialSecondDerivative t < 0 := by
+  have haTwo : 2 < taoCaseTwoLeftEndpoint := by
+    norm_num [taoCaseTwoLeftEndpoint]
   have htTwo : 2 < t := haTwo.trans ht.1
   have htSq : 4 < t ^ 2 := by nlinarith
   have hfirst : 1 / t ^ 2 < (1 / 4 : ℝ) :=
     one_div_lt_one_div_of_lt (by norm_num) htSq
-  have huPos : 0 < t - ab := sub_pos.mpr ht.1
+  have huPos : 0 < t - taoCaseTwoLeftEndpoint := sub_pos.mpr ht.1
   have hvPos : 0 < taoUpperEdge - t := sub_pos.mpr ht.2
-  have huOne : t - ab < 1 := by
-    linarith [ay]
+  have huOne : t - taoCaseTwoLeftEndpoint < 1 := by
+    linarith [tao_case_two_upperEdge_sub_leftEndpoint_lt_one]
   have hvOne : taoUpperEdge - t < 1 := by
-    linarith [ay]
-  have hInvU : 1 < 1 / (t - ab) :=
+    linarith [tao_case_two_upperEdge_sub_leftEndpoint_lt_one]
+  have hInvU : 1 < 1 / (t - taoCaseTwoLeftEndpoint) :=
     one_lt_one_div huPos huOne
   have hInvV : 1 < 1 / (taoUpperEdge - t) :=
     one_lt_one_div hvPos hvOne
   have hbracket :
       -1 / (taoUpperEdge - t) +
-          1 / (ab - t) < -2 := by
-    rw [show ab - t =
-      -(t - ab) by ring,
+          1 / (taoCaseTwoLeftEndpoint - t) < -2 := by
+    rw [show taoCaseTwoLeftEndpoint - t =
+      -(t - taoCaseTwoLeftEndpoint) by ring,
       one_div_neg_eq_neg_one_div]
     rw [neg_div]
     linarith
-  have hscaled := mul_lt_mul_of_pos_left hbracket bI
-  have hASevenTenths : (7 / 10 : ℝ) < an := by
-    norm_num [an]
-  have hscaledBound : an *
+  have hscaled := mul_lt_mul_of_pos_left hbracket taoCaseTwoA_pos
+  have hASevenTenths : (7 / 10 : ℝ) < taoCaseTwoA := by
+    norm_num [taoCaseTwoA]
+  have hscaledBound : taoCaseTwoA *
       (-1 / (taoUpperEdge - t) +
-        1 / (ab - t)) < -(7 / 5 : ℝ) := by
+        1 / (taoCaseTwoLeftEndpoint - t)) < -(7 / 5 : ℝ) := by
     calc
-      an *
+      taoCaseTwoA *
           (-1 / (taoUpperEdge - t) +
-            1 / (ab - t)) <
-          an * (-2) := hscaled
+            1 / (taoCaseTwoLeftEndpoint - t)) <
+          taoCaseTwoA * (-2) := hscaled
       _ < -(7 / 5 : ℝ) := by nlinarith
-  unfold af
+  unfold taoCaseTwoPotentialSecondDerivative
   linarith
 
-theorem aT
+theorem taoCaseTwoPotentialSecondDerivative_pos_of_right
     {t : ℝ} (ht : taoUpperEdge < t) :
-    0 < af t := by
+    0 < taoCaseTwoPotentialSecondDerivative t := by
   have huPos : 0 < t - taoUpperEdge := sub_pos.mpr ht
-  have hvPos : 0 < t - ab :=
-    sub_pos.mpr (ad.trans ht)
-  have huv : t - taoUpperEdge < t - ab := by
-    linarith [ad]
+  have hvPos : 0 < t - taoCaseTwoLeftEndpoint :=
+    sub_pos.mpr (tao_case_two_leftEndpoint_lt_upperEdge.trans ht)
+  have huv : t - taoUpperEdge < t - taoCaseTwoLeftEndpoint := by
+    linarith [tao_case_two_leftEndpoint_lt_upperEdge]
   have hInv := one_div_lt_one_div_of_lt huPos huv
   have hbracket :
       0 < -1 / (taoUpperEdge - t) +
-        1 / (ab - t) := by
+        1 / (taoCaseTwoLeftEndpoint - t) := by
     rw [show taoUpperEdge - t = -(t - taoUpperEdge) by ring,
-      show ab - t =
-        -(t - ab) by ring,
+      show taoCaseTwoLeftEndpoint - t =
+        -(t - taoCaseTwoLeftEndpoint) by ring,
       neg_div_neg_eq, one_div_neg_eq_neg_one_div]
     linarith
   have htPos : 0 < t := by
@@ -436,96 +436,96 @@ theorem aT
     exact hMPos.trans ht
   have hfirst : 0 < 1 / t ^ 2 :=
     div_pos zero_lt_one (sq_pos_of_pos htPos)
-  have hsecond := mul_pos bI hbracket
-  unfold af
+  have hsecond := mul_pos taoCaseTwoA_pos hbracket
+  unfold taoCaseTwoPotentialSecondDerivative
   linarith
 
-theorem bo :
-    ConvexOn ℝ (Icc au ab)
-      ac := by
+theorem taoCaseTwoPotential_convexOn_left :
+    ConvexOn ℝ (Icc taoCaseTwoFloor taoCaseTwoLeftEndpoint)
+      taoCaseTwoPotential := by
   apply convexOn_of_deriv2_nonneg (convex_Icc _ _)
-  · exact aF.mono fun _ ht ↦
-      aI.trans_le ht.1
+  · exact continuousOn_taoCaseTwoPotential_Ioi.mono fun _ ht ↦
+      tao_case_two_floor_pos.trans_le ht.1
   · rw [interior_Icc]
     intro t ht
-    exact (aB
-      (aI.trans ht.1).ne'
-      (sub_pos.mpr (ht.2.trans ad)).ne'
+    exact (hasDerivAt_taoCaseTwoPotential
+      (tao_case_two_floor_pos.trans ht.1).ne'
+      (sub_pos.mpr (ht.2.trans tao_case_two_leftEndpoint_lt_upperEdge)).ne'
       (sub_pos.mpr ht.2).ne').differentiableAt.differentiableWithinAt
   · rw [interior_Icc]
     intro t ht
-    exact (az
-      (aI.trans ht.1).ne'
-      (sub_pos.mpr (ht.2.trans ad)).ne'
+    exact (hasDerivAt_deriv_taoCaseTwoPotential
+      (tao_case_two_floor_pos.trans ht.1).ne'
+      (sub_pos.mpr (ht.2.trans tao_case_two_leftEndpoint_lt_upperEdge)).ne'
       (sub_pos.mpr ht.2).ne').differentiableAt.differentiableWithinAt
   · rw [interior_Icc]
     intro t ht
-    rw [aQ
-      (aI.trans ht.1).ne'
-      (sub_pos.mpr (ht.2.trans ad)).ne'
+    rw [deriv2_taoCaseTwoPotential
+      (tao_case_two_floor_pos.trans ht.1).ne'
+      (sub_pos.mpr (ht.2.trans tao_case_two_leftEndpoint_lt_upperEdge)).ne'
       (sub_pos.mpr ht.2).ne']
-    exact (aU ht).le
+    exact (taoCaseTwoPotentialSecondDerivative_pos_of_left ht).le
 
-theorem bc :
-    ConcaveOn ℝ (Icc ab taoUpperEdge)
-      ac := by
-  have haPos : 0 < ab := by
-    norm_num [ab]
+theorem taoCaseTwoPotential_concaveOn_middle :
+    ConcaveOn ℝ (Icc taoCaseTwoLeftEndpoint taoUpperEdge)
+      taoCaseTwoPotential := by
+  have haPos : 0 < taoCaseTwoLeftEndpoint := by
+    norm_num [taoCaseTwoLeftEndpoint]
   apply concaveOn_of_deriv2_nonpos (convex_Icc _ _)
-  · exact aF.mono fun _ ht ↦
+  · exact continuousOn_taoCaseTwoPotential_Ioi.mono fun _ ht ↦
       (by
         exact haPos.trans_le ht.1)
   · rw [interior_Icc]
     intro t ht
-    exact (aB
+    exact (hasDerivAt_taoCaseTwoPotential
       (haPos.trans ht.1).ne'
       (sub_pos.mpr ht.2).ne'
       (sub_neg.mpr ht.1).ne).differentiableAt.differentiableWithinAt
   · rw [interior_Icc]
     intro t ht
-    exact (az
+    exact (hasDerivAt_deriv_taoCaseTwoPotential
       (haPos.trans ht.1).ne'
       (sub_pos.mpr ht.2).ne'
       (sub_neg.mpr ht.1).ne).differentiableAt.differentiableWithinAt
   · rw [interior_Icc]
     intro t ht
-    rw [aQ (haPos.trans ht.1).ne'
+    rw [deriv2_taoCaseTwoPotential (haPos.trans ht.1).ne'
       (sub_pos.mpr ht.2).ne' (sub_neg.mpr ht.1).ne]
-    exact (aS ht).le
+    exact (taoCaseTwoPotentialSecondDerivative_neg_of_middle ht).le
 
-theorem bk :
+theorem taoCaseTwoPotential_convexOn_right :
     ConvexOn ℝ (Icc taoUpperEdge (taoUpperEdge + 1))
-      ac := by
+      taoCaseTwoPotential := by
   have hMPos : 0 < taoUpperEdge := by
     unfold taoUpperEdge
     positivity
   apply convexOn_of_deriv2_nonneg (convex_Icc _ _)
-  · exact aF.mono fun _ ht ↦ by
+  · exact continuousOn_taoCaseTwoPotential_Ioi.mono fun _ ht ↦ by
       exact hMPos.trans_le ht.1
   · rw [interior_Icc]
     intro t ht
-    exact (aB
+    exact (hasDerivAt_taoCaseTwoPotential
       (hMPos.trans ht.1).ne'
       (sub_neg.mpr ht.1).ne
-      (sub_neg.mpr (ad.trans ht.1)).ne
+      (sub_neg.mpr (tao_case_two_leftEndpoint_lt_upperEdge.trans ht.1)).ne
       ).differentiableAt.differentiableWithinAt
   · rw [interior_Icc]
     intro t ht
-    exact (az
+    exact (hasDerivAt_deriv_taoCaseTwoPotential
       (hMPos.trans ht.1).ne'
       (sub_neg.mpr ht.1).ne
-      (sub_neg.mpr (ad.trans ht.1)).ne
+      (sub_neg.mpr (tao_case_two_leftEndpoint_lt_upperEdge.trans ht.1)).ne
       ).differentiableAt.differentiableWithinAt
   · rw [interior_Icc]
     intro t ht
-    rw [aQ (hMPos.trans ht.1).ne'
+    rw [deriv2_taoCaseTwoPotential (hMPos.trans ht.1).ne'
       (sub_neg.mpr ht.1).ne
-      (sub_neg.mpr (ad.trans ht.1)).ne]
-    exact (aT ht.1).le
+      (sub_neg.mpr (tao_case_two_leftEndpoint_lt_upperEdge.trans ht.1)).ne]
+    exact (taoCaseTwoPotentialSecondDerivative_pos_of_right ht.1).le
 
-theorem aG
+theorem taoCaseTwoPotential_neg_of_upperEdge_add_one_le
     {t : ℝ} (ht : taoUpperEdge + 1 ≤ t) :
-    ac t < 0 := by
+    taoCaseTwoPotential t < 0 := by
   have htOne : 1 < t := by
     have hMPos : 0 < taoUpperEdge := by
       unfold taoUpperEdge
@@ -533,37 +533,37 @@ theorem aG
     linarith
   have hlogt : -Real.log t < 0 := neg_lt_zero.mpr (Real.log_pos htOne)
   have hkernelNonneg :
-      0 ≤ ∫ s in ab..taoUpperEdge,
+      0 ≤ ∫ s in taoCaseTwoLeftEndpoint..taoUpperEdge,
         Real.log |t - s| := by
-    apply intervalIntegral.integral_nonneg ax
+    apply intervalIntegral.integral_nonneg tao_case_two_leftEndpoint_le_upperEdge
     intro s hs
     have hdist : 1 ≤ t - s := by
       linarith [hs.2]
     rw [abs_of_nonneg (le_trans (by norm_num) hdist)]
     exact Real.log_nonneg hdist
   have hkernel :
-      (∫ s in ab..taoUpperEdge,
+      (∫ s in taoCaseTwoLeftEndpoint..taoUpperEdge,
           -Real.log |t - s|) ≤ 0 := by
     rw [intervalIntegral.integral_neg]
     linarith
   have hscaled :
-      an *
-          (∫ s in ab..taoUpperEdge,
+      taoCaseTwoA *
+          (∫ s in taoCaseTwoLeftEndpoint..taoUpperEdge,
             -Real.log |t - s|) ≤ 0 :=
-    mul_nonpos_of_nonneg_of_nonpos bU hkernel
-  rw [← bz (lt_trans zero_lt_one htOne)]
-  unfold aD
+    mul_nonpos_of_nonneg_of_nonpos taoCaseTwoA_nonneg hkernel
+  rw [← tao_case_two_trial_eq_potential (lt_trans zero_lt_one htOne)]
+  unfold taoPointIntervalTrialPotential
   rw [abs_of_pos (lt_trans zero_lt_one htOne)]
   linarith
 
-theorem be
-    (hcompact : ∀ t ∈ Icc au (taoUpperEdge + 1),
-      ac t < 0) :
-    ∀ t, au ≤ t → ac t < 0 := by
+theorem tao_case_two_of_compact_certificate
+    (hcompact : ∀ t ∈ Icc taoCaseTwoFloor (taoUpperEdge + 1),
+      taoCaseTwoPotential t < 0) :
+    ∀ t, taoCaseTwoFloor ≤ t → taoCaseTwoPotential t < 0 := by
   intro t ht
   by_cases hupper : t ≤ taoUpperEdge + 1
   · exact hcompact t ⟨ht, hupper⟩
-  · exact aG
+  · exact taoCaseTwoPotential_neg_of_upperEdge_add_one_le
       (le_of_not_ge hupper)
 
 end
@@ -579,55 +579,55 @@ namespace WangTrial
 
 noncomputable section
 
-def aP : Nat → Rat → Rat
+def atanhLowerRat : Nat → Rat → Rat
   | 0, _ => 0
   | n + 1, t =>
-      aP n t + 2 * t ^ (2 * n + 1) / (2 * n + 1)
+      atanhLowerRat n t + 2 * t ^ (2 * n + 1) / (2 * n + 1)
 
-def bf (n : Nat) (t : Rat) : Rat :=
-  aP n t + 2 * t ^ (2 * n + 1) / (1 - t ^ 2)
+def atanhUpperRat (n : Nat) (t : Rat) : Rat :=
+  atanhLowerRat n t + 2 * t ^ (2 * n + 1) / (1 - t ^ 2)
 
-def aZ (n : Nat) (t : ℝ) : ℝ :=
+def atanhLowerReal (n : Nat) (t : ℝ) : ℝ :=
   2 * (∑ i ∈ Finset.range n,
     t ^ (2 * i + 1) / (2 * (i : ℝ) + 1))
 
-def bM (n : Nat) (t : ℝ) : ℝ :=
-  aZ n t + 2 * t ^ (2 * n + 1) / (1 - t ^ 2)
+def atanhUpperReal (n : Nat) (t : ℝ) : ℝ :=
+  atanhLowerReal n t + 2 * t ^ (2 * n + 1) / (1 - t ^ 2)
 
-theorem bN (n : Nat) (t : Rat) :
-    ((aP n t : Rat) : ℝ) = aZ n (t : ℝ) := by
+theorem atanhLowerRat_cast (n : Nat) (t : Rat) :
+    ((atanhLowerRat n t : Rat) : ℝ) = atanhLowerReal n (t : ℝ) := by
   induction n with
   | zero =>
-      simp [aP, aZ]
+      simp [atanhLowerRat, atanhLowerReal]
   | succ n ih =>
-      rw [aP]
+      rw [atanhLowerRat]
       simp only [Rat.cast_add, Rat.cast_div, Rat.cast_mul, Rat.cast_ofNat,
         Rat.cast_pow]
       rw [ih]
-      simp [aZ, Finset.sum_range_succ]
+      simp [atanhLowerReal, Finset.sum_range_succ]
       ring
 
-theorem bV (n : Nat) (t : Rat) :
-    ((bf n t : Rat) : ℝ) = bM n (t : ℝ) := by
-  simp [bf, bM, bN]
+theorem atanhUpperRat_cast (n : Nat) (t : Rat) :
+    ((atanhUpperRat n t : Rat) : ℝ) = atanhUpperReal n (t : ℝ) := by
+  simp [atanhUpperRat, atanhUpperReal, atanhLowerRat_cast]
 
-theorem bs (r t : Rat) (n : Nat)
+theorem log_lower_bound_of_rat (r t : Rat) (n : Nat)
     (ht0 : 0 ≤ (t : ℝ)) (ht1 : (t : ℝ) < 1)
     (hr : (r : ℝ) = (1 + (t : ℝ)) / (1 - (t : ℝ))) :
-    ((aP n t : Rat) : ℝ) ≤ Real.log (r : ℝ) := by
+    ((atanhLowerRat n t : Rat) : ℝ) ≤ Real.log (r : ℝ) := by
   have h := Real.sum_range_le_log_div ht0 ht1 n
-  rw [bN]
-  unfold aZ
+  rw [atanhLowerRat_cast]
+  unfold atanhLowerReal
   rw [hr]
   nlinarith
 
-theorem bt (r t : Rat) (n : Nat)
+theorem log_upper_bound_of_rat (r t : Rat) (n : Nat)
     (ht0 : 0 ≤ (t : ℝ)) (ht1 : (t : ℝ) < 1)
     (hr : (r : ℝ) = (1 + (t : ℝ)) / (1 - (t : ℝ))) :
-    Real.log (r : ℝ) ≤ ((bf n t : Rat) : ℝ) := by
+    Real.log (r : ℝ) ≤ ((atanhUpperRat n t : Rat) : ℝ) := by
   have h := Real.log_div_le_sum_range_add ht0 ht1 n
-  rw [bV]
-  unfold bM aZ
+  rw [atanhUpperRat_cast]
+  unfold atanhUpperReal atanhLowerReal
   rw [hr]
   have h2 := mul_le_mul_of_nonneg_left h (by norm_num : (0 : ℝ) ≤ 2)
   calc
@@ -652,114 +652,114 @@ namespace WangTrial
 
 noncomputable section
 
-def ao (r : Rat) : Rat := (r - 1) / (r + 1)
+def logAtanhParameterRat (r : Rat) : Rat := (r - 1) / (r + 1)
 
-def bD (n : Nat) (r : Rat) : Rat :=
+def logLowerRat (n : Nat) (r : Rat) : Rat :=
   if 1 ≤ r then
-    aP n (ao r)
+    atanhLowerRat n (logAtanhParameterRat r)
   else
-    -bf n (ao (1 / r))
+    -atanhUpperRat n (logAtanhParameterRat (1 / r))
 
-def bE (n : Nat) (r : Rat) : Rat :=
+def logUpperRat (n : Nat) (r : Rat) : Rat :=
   if 1 ≤ r then
-    bf n (ao r)
+    atanhUpperRat n (logAtanhParameterRat r)
   else
-    -aP n (ao (1 / r))
+    -atanhLowerRat n (logAtanhParameterRat (1 / r))
 
-private theorem aj
+private theorem atanhParameter_nonneg_lt_one_of_one_le
     {r : Rat} (hr : (1 : Rat) ≤ r) :
-    (0 : ℝ) ≤ (ao r : Rat) ∧
-      ((ao r : Rat) : ℝ) < 1 := by
+    (0 : ℝ) ≤ (logAtanhParameterRat r : Rat) ∧
+      ((logAtanhParameterRat r : Rat) : ℝ) < 1 := by
   have hr' : (1 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
   have hden : (0 : ℝ) < (r : ℝ) + 1 := by linarith
   constructor
-  · rw [ao]
+  · rw [logAtanhParameterRat]
     norm_num only [Rat.cast_div, Rat.cast_sub, Rat.cast_add, Rat.cast_one]
     exact div_nonneg (by linarith) hden.le
-  · rw [ao]
+  · rw [logAtanhParameterRat]
     norm_num only [Rat.cast_div, Rat.cast_sub, Rat.cast_add, Rat.cast_one]
     rw [div_lt_one hden]
     linarith
 
-private theorem aE
+private theorem atanhParameter_ratio_of_one_le
     {r : Rat} (hr : (1 : Rat) ≤ r) :
     (r : ℝ) =
-      (1 + ((ao r : Rat) : ℝ)) /
-        (1 - ((ao r : Rat) : ℝ)) := by
+      (1 + ((logAtanhParameterRat r : Rat) : ℝ)) /
+        (1 - ((logAtanhParameterRat r : Rat) : ℝ)) := by
   have hr' : (1 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
   have hden : (r : ℝ) + 1 ≠ 0 := by linarith
-  rw [ao]
+  rw [logAtanhParameterRat]
   norm_num only [Rat.cast_div, Rat.cast_sub, Rat.cast_add, Rat.cast_one]
   field_simp [hden]
   ring
 
-theorem bW {n : Nat} {r : Rat} (hr : (0 : Rat) < r) :
-    ((bD n r : Rat) : ℝ) ≤ Real.log (r : ℝ) := by
+theorem logLowerRat_le_log {n : Nat} {r : Rat} (hr : (0 : Rat) < r) :
+    ((logLowerRat n r : Rat) : ℝ) ≤ Real.log (r : ℝ) := by
   by_cases h1 : (1 : Rat) ≤ r
-  · rw [bD, if_pos h1]
-    exact bs r (ao r) n
-      (aj h1).1
-      (aj h1).2
-      (aE h1)
-  · rw [bD, if_neg h1]
+  · rw [logLowerRat, if_pos h1]
+    exact log_lower_bound_of_rat r (logAtanhParameterRat r) n
+      (atanhParameter_nonneg_lt_one_of_one_le h1).1
+      (atanhParameter_nonneg_lt_one_of_one_le h1).2
+      (atanhParameter_ratio_of_one_le h1)
+  · rw [logLowerRat, if_neg h1]
     have hr0 : (r : ℝ) ≠ 0 := by exact_mod_cast hr.ne'
     have hinv : (1 : Rat) ≤ 1 / r := by
       rw [le_div_iff₀ hr]
       simpa using! (le_of_not_ge h1)
-    have hupper := bt (1 / r)
-      (ao (1 / r)) n
-      (aj hinv).1
-      (aj hinv).2
-      (aE hinv)
+    have hupper := log_upper_bound_of_rat (1 / r)
+      (logAtanhParameterRat (1 / r)) n
+      (atanhParameter_nonneg_lt_one_of_one_le hinv).1
+      (atanhParameter_nonneg_lt_one_of_one_le hinv).2
+      (atanhParameter_ratio_of_one_le hinv)
     norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_one] at hupper ⊢
     have hlog : Real.log (1 / (r : ℝ)) = -Real.log (r : ℝ) := by
       rw [one_div, Real.log_inv]
     rw [hlog] at hupper
     linarith
 
-theorem bX {n : Nat} {r : Rat} (hr : (0 : Rat) < r) :
-    Real.log (r : ℝ) ≤ ((bE n r : Rat) : ℝ) := by
+theorem log_le_logUpperRat {n : Nat} {r : Rat} (hr : (0 : Rat) < r) :
+    Real.log (r : ℝ) ≤ ((logUpperRat n r : Rat) : ℝ) := by
   by_cases h1 : (1 : Rat) ≤ r
-  · rw [bE, if_pos h1]
-    exact bt r (ao r) n
-      (aj h1).1
-      (aj h1).2
-      (aE h1)
-  · rw [bE, if_neg h1]
+  · rw [logUpperRat, if_pos h1]
+    exact log_upper_bound_of_rat r (logAtanhParameterRat r) n
+      (atanhParameter_nonneg_lt_one_of_one_le h1).1
+      (atanhParameter_nonneg_lt_one_of_one_le h1).2
+      (atanhParameter_ratio_of_one_le h1)
+  · rw [logUpperRat, if_neg h1]
     have hr0 : (r : ℝ) ≠ 0 := by exact_mod_cast hr.ne'
     have hinv : (1 : Rat) ≤ 1 / r := by
       rw [le_div_iff₀ hr]
       simpa using! (le_of_not_ge h1)
-    have hlower := bs (1 / r)
-      (ao (1 / r)) n
-      (aj hinv).1
-      (aj hinv).2
-      (aE hinv)
+    have hlower := log_lower_bound_of_rat (1 / r)
+      (logAtanhParameterRat (1 / r)) n
+      (atanhParameter_nonneg_lt_one_of_one_le hinv).1
+      (atanhParameter_nonneg_lt_one_of_one_le hinv).2
+      (atanhParameter_ratio_of_one_le hinv)
     norm_num only [Rat.cast_neg, Rat.cast_div, Rat.cast_one] at hlower ⊢
     have hlog : Real.log (1 / (r : ℝ)) = -Real.log (r : ℝ) := by
       rw [one_div, Real.log_inv]
     rw [hlog] at hlower
     linarith
 
-def aC : Nat → Rat → Rat × Rat
+def sqrtBoundsRat : Nat → Rat → Rat × Rat
   | 0, r => (0, max 1 r)
   | n + 1, r =>
-      let B := aC n r
+      let B := sqrtBoundsRat n r
       let m := (B.1 + B.2) / 2
       if m * m ≤ r then (m, B.2) else (B.1, m)
 
-def bb (n : Nat) (r : Rat) : Rat := (aC n r).1
+def sqrtLowerRat (n : Nat) (r : Rat) : Rat := (sqrtBoundsRat n r).1
 
-def bu (n : Nat) (r : Rat) : Rat := (aC n r).2
+def sqrtUpperRat (n : Nat) (r : Rat) : Rat := (sqrtBoundsRat n r).2
 
-theorem bm (n : Nat) {r : Rat} (hr : 0 ≤ r) :
-    0 ≤ (aC n r).1 ∧
-      (aC n r).1 ≤ (aC n r).2 ∧
-      (aC n r).1 * (aC n r).1 ≤ r ∧
-      r ≤ (aC n r).2 * (aC n r).2 := by
+theorem sqrtBoundsRat_invariant (n : Nat) {r : Rat} (hr : 0 ≤ r) :
+    0 ≤ (sqrtBoundsRat n r).1 ∧
+      (sqrtBoundsRat n r).1 ≤ (sqrtBoundsRat n r).2 ∧
+      (sqrtBoundsRat n r).1 * (sqrtBoundsRat n r).1 ≤ r ∧
+      r ≤ (sqrtBoundsRat n r).2 * (sqrtBoundsRat n r).2 := by
   induction n with
   | zero =>
-      simp only [aC, zero_mul]
+      simp only [sqrtBoundsRat, zero_mul]
       constructor
       · exact le_rfl
       constructor
@@ -774,7 +774,7 @@ theorem bm (n : Nat) {r : Rat} (hr : 0 ≤ r) :
           rw [max_eq_right h1r]
           nlinarith
   | succ n ih =>
-      let B := aC n r
+      let B := sqrtBoundsRat n r
       let m := (B.1 + B.2) / 2
       have hB : 0 ≤ B.1 ∧ B.1 ≤ B.2 ∧ B.1 * B.1 ≤ r ∧
           r ≤ B.2 * B.2 := by
@@ -808,82 +808,82 @@ theorem bm (n : Nat) {r : Rat} (hr : 0 ≤ r) :
         rw [if_neg hsq]
         exact ⟨hB.1, hlm, hB.2.2.1, le_of_not_ge hsq⟩
 
-theorem bS {n : Nat} {r : Rat} (hr : 0 ≤ r) :
-    ((bb n r : Rat) : ℝ) ≤ Real.sqrt (r : ℝ) := by
-  have hB := bm n hr
-  have hlo : (0 : ℝ) ≤ ((bb n r : Rat) : ℝ) := by
+theorem sqrtLowerRat_le_sqrt {n : Nat} {r : Rat} (hr : 0 ≤ r) :
+    ((sqrtLowerRat n r : Rat) : ℝ) ≤ Real.sqrt (r : ℝ) := by
+  have hB := sqrtBoundsRat_invariant n hr
+  have hlo : (0 : ℝ) ≤ ((sqrtLowerRat n r : Rat) : ℝ) := by
     exact_mod_cast hB.1
   have hr' : (0 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
   apply (Real.le_sqrt hlo hr').2
-  have hsq : ((bb n r : Rat) : ℝ) * ((bb n r : Rat) : ℝ) ≤
+  have hsq : ((sqrtLowerRat n r : Rat) : ℝ) * ((sqrtLowerRat n r : Rat) : ℝ) ≤
       (r : ℝ) := by
     exact_mod_cast hB.2.2.1
   simpa only [pow_two] using! hsq
 
-theorem bT {n : Nat} {r : Rat} (hr : 0 ≤ r) :
-    Real.sqrt (r : ℝ) ≤ ((bu n r : Rat) : ℝ) := by
-  have hB := bm n hr
+theorem sqrt_le_sqrtUpperRat {n : Nat} {r : Rat} (hr : 0 ≤ r) :
+    Real.sqrt (r : ℝ) ≤ ((sqrtUpperRat n r : Rat) : ℝ) := by
+  have hB := sqrtBoundsRat_invariant n hr
   apply Real.sqrt_le_iff.mpr
   constructor
   · exact_mod_cast hB.1.trans hB.2.1
   · have hsq : (r : ℝ) ≤
-        ((bu n r : Rat) : ℝ) * ((bu n r : Rat) : ℝ) := by
+        ((sqrtUpperRat n r : Rat) : ℝ) * ((sqrtUpperRat n r : Rat) : ℝ) := by
       exact_mod_cast hB.2.2.2
     simpa only [pow_two] using! hsq
 
-structure aa where
+structure RatInterval where
   lo : Rat
   hi : Rat
 deriving DecidableEq, Repr
 
-namespace aa
+namespace RatInterval
 
-def Contains (I : aa) (x : ℝ) : Prop :=
+def Contains (I : RatInterval) (x : ℝ) : Prop :=
   (I.lo : ℝ) ≤ x ∧ x ≤ (I.hi : ℝ)
 
-def point (r : Rat) : aa := ⟨r, r⟩
+def point (r : Rat) : RatInterval := ⟨r, r⟩
 
-def add (I J : aa) : aa :=
+def add (I J : RatInterval) : RatInterval :=
   ⟨I.lo + J.lo, I.hi + J.hi⟩
 
-def neg (I : aa) : aa := ⟨-I.hi, -I.lo⟩
+def neg (I : RatInterval) : RatInterval := ⟨-I.hi, -I.lo⟩
 
-def sub (I J : aa) : aa := add I (neg J)
+def sub (I J : RatInterval) : RatInterval := add I (neg J)
 
-def mul (I J : aa) : aa :=
+def mul (I J : RatInterval) : RatInterval :=
   ⟨min (min (I.lo * J.lo) (I.lo * J.hi))
       (min (I.hi * J.lo) (I.hi * J.hi)),
     max (max (I.lo * J.lo) (I.lo * J.hi))
       (max (I.hi * J.lo) (I.hi * J.hi))⟩
 
-def inv? (I : aa) : Option aa :=
+def inv? (I : RatInterval) : Option RatInterval :=
   if 0 < I.lo ∨ I.hi < 0 then some ⟨1 / I.hi, 1 / I.lo⟩ else none
 
-def div? (I J : aa) : Option aa := do
+def div? (I J : RatInterval) : Option RatInterval := do
   let Jinv ← inv? J
   pure (mul I Jinv)
 
-def log? (n : Nat) (I : aa) : Option aa :=
-  if 0 < I.lo then some ⟨bD n I.lo, bE n I.hi⟩ else none
+def log? (n : Nat) (I : RatInterval) : Option RatInterval :=
+  if 0 < I.lo then some ⟨logLowerRat n I.lo, logUpperRat n I.hi⟩ else none
 
-def sqrt? (n : Nat) (I : aa) : Option aa :=
-  if 0 ≤ I.lo then some ⟨bb n I.lo, bu n I.hi⟩ else none
+def sqrt? (n : Nat) (I : RatInterval) : Option RatInterval :=
+  if 0 ≤ I.lo then some ⟨sqrtLowerRat n I.lo, sqrtUpperRat n I.hi⟩ else none
 
 theorem point_contains (r : Rat) : (point r).Contains (r : ℝ) := ⟨le_rfl, le_rfl⟩
 
-theorem add_contains {I J : aa} {x y : ℝ}
+theorem add_contains {I J : RatInterval} {x y : ℝ}
     (hx : I.Contains x) (hy : J.Contains y) : (add I J).Contains (x + y) := by
   constructor <;> norm_num only [add, Rat.cast_add] <;> linarith [hx.1, hx.2, hy.1, hy.2]
 
-theorem neg_contains {I : aa} {x : ℝ} (hx : I.Contains x) :
+theorem neg_contains {I : RatInterval} {x : ℝ} (hx : I.Contains x) :
     (neg I).Contains (-x) := by
   constructor <;> norm_num only [neg, Rat.cast_neg] <;> linarith [hx.1, hx.2]
 
-theorem sub_contains {I J : aa} {x y : ℝ}
+theorem sub_contains {I J : RatInterval} {x y : ℝ}
     (hx : I.Contains x) (hy : J.Contains y) : (sub I J).Contains (x - y) := by
   simpa only [sub, sub_eq_add_neg] using! add_contains hx (neg_contains hy)
 
-private theorem bY {a b c d x y : ℝ}
+private theorem mul_minmax_bounds {a b c d x y : ℝ}
     (hx : a ≤ x ∧ x ≤ b) (hy : c ≤ y ∧ y ≤ d) :
     min (min (a * c) (a * d)) (min (b * c) (b * d)) ≤ x * y ∧
       x * y ≤ max (max (a * c) (a * d)) (max (b * c) (b * d)) := by
@@ -967,12 +967,12 @@ private theorem bY {a b c d x y : ℝ}
         x * y ≤ a * y := mul_le_mul_of_nonpos_right hx.1 hy0
         _ ≤ a * c := mul_le_mul_of_nonpos_left hy.1 ha0
 
-theorem mul_contains {I J : aa} {x y : ℝ}
+theorem mul_contains {I J : RatInterval} {x y : ℝ}
     (hx : I.Contains x) (hy : J.Contains y) : (mul I J).Contains (x * y) := by
   simpa only [mul, Contains, Rat.cast_min, Rat.cast_max, Rat.cast_mul] using!
-    bY hx hy
+    mul_minmax_bounds hx hy
 
-theorem inv_contains {I J : aa} {x : ℝ} (hx : I.Contains x)
+theorem inv_contains {I J : RatInterval} {x : ℝ} (hx : I.Contains x)
     (h : inv? I = some J) : J.Contains x⁻¹ := by
   by_cases hsign : 0 < I.lo ∨ I.hi < 0
   · rw [inv?, if_pos hsign] at h
@@ -992,41 +992,41 @@ theorem inv_contains {I J : aa} {x : ℝ} (hx : I.Contains x)
       · simpa only [one_div] using! one_div_le_one_div_of_neg_of_le hx' hx.1
   · simp only [inv?, if_neg hsign, reduceCtorEq] at h
 
-theorem log_contains {n : Nat} {I J : aa} {x : ℝ}
+theorem log_contains {n : Nat} {I J : RatInterval} {x : ℝ}
     (hx : I.Contains x) (h : log? n I = some J) : J.Contains (Real.log x) := by
   by_cases hlo : 0 < I.lo
   · rw [log?, if_pos hlo] at h
     cases h
-    change ((bD n I.lo : Rat) : ℝ) ≤ Real.log x ∧
-      Real.log x ≤ ((bE n I.hi : Rat) : ℝ)
+    change ((logLowerRat n I.lo : Rat) : ℝ) ≤ Real.log x ∧
+      Real.log x ≤ ((logUpperRat n I.hi : Rat) : ℝ)
     have hlo' : (0 : ℝ) < (I.lo : ℝ) := by exact_mod_cast hlo
     have hx' : 0 < x := hlo'.trans_le hx.1
     have hhi : (0 : Rat) < I.hi := by
       have hhi' : (0 : ℝ) < (I.hi : ℝ) := hx'.trans_le hx.2
       exact_mod_cast hhi'
     constructor
-    · exact (bW (n := n) hlo).trans (Real.log_le_log hlo' hx.1)
-    · exact (Real.log_le_log hx' hx.2).trans (bX (n := n) hhi)
+    · exact (logLowerRat_le_log (n := n) hlo).trans (Real.log_le_log hlo' hx.1)
+    · exact (Real.log_le_log hx' hx.2).trans (log_le_logUpperRat (n := n) hhi)
   · simp only [log?, if_neg hlo, reduceCtorEq] at h
 
-theorem sqrt_contains {n : Nat} {I J : aa} {x : ℝ}
+theorem sqrt_contains {n : Nat} {I J : RatInterval} {x : ℝ}
     (hx : I.Contains x) (h : sqrt? n I = some J) : J.Contains (Real.sqrt x) := by
   by_cases hlo : 0 ≤ I.lo
   · rw [sqrt?, if_pos hlo] at h
     cases h
-    change ((bb n I.lo : Rat) : ℝ) ≤ Real.sqrt x ∧
-      Real.sqrt x ≤ ((bu n I.hi : Rat) : ℝ)
+    change ((sqrtLowerRat n I.lo : Rat) : ℝ) ≤ Real.sqrt x ∧
+      Real.sqrt x ≤ ((sqrtUpperRat n I.hi : Rat) : ℝ)
     have hlo' : (0 : ℝ) ≤ (I.lo : ℝ) := by exact_mod_cast hlo
     have hx0 : 0 ≤ x := hlo'.trans hx.1
     have hhi : (0 : Rat) ≤ I.hi := by
       have hhi' : (0 : ℝ) ≤ (I.hi : ℝ) := hx0.trans hx.2
       exact_mod_cast hhi'
     constructor
-    · exact (bS (n := n) hlo).trans (Real.sqrt_le_sqrt hx.1)
-    · exact (Real.sqrt_le_sqrt hx.2).trans (bT (n := n) hhi)
+    · exact (sqrtLowerRat_le_sqrt (n := n) hlo).trans (Real.sqrt_le_sqrt hx.1)
+    · exact (Real.sqrt_le_sqrt hx.2).trans (sqrt_le_sqrtUpperRat (n := n) hhi)
   · simp only [sqrt?, if_neg hlo, reduceCtorEq] at h
 
-end aa
+end RatInterval
 
 end
 
@@ -1039,14 +1039,14 @@ namespace WangTrial
 
 noncomputable section
 
-namespace aa
+namespace RatInterval
 
-def abs? (I : aa) : Option aa :=
+def abs? (I : RatInterval) : Option RatInterval :=
   if 0 ≤ I.lo then some I
   else if I.hi ≤ 0 then some (neg I)
   else none
 
-theorem abs_contains {I J : aa} {x : ℝ}
+theorem abs_contains {I J : RatInterval} {x : ℝ}
     (hx : I.Contains x) (h : abs? I = some J) :
     J.Contains |x| := by
   by_cases hlo : 0 ≤ I.lo
@@ -1064,377 +1064,377 @@ theorem abs_contains {I J : aa} {x : ℝ}
       exact neg_contains hx
     · simp only [if_neg hhi, reduceCtorEq] at h
 
-end aa
+end RatInterval
 
-def ai
-    (precision : Nat) (X : aa) : Option aa := do
-  let AX ← aa.abs? X
-  let LX ← aa.log? precision AX
-  pure (aa.sub X (aa.mul X LX))
+def evalTaoLogPrimitiveInterval
+    (precision : Nat) (X : RatInterval) : Option RatInterval := do
+  let AX ← RatInterval.abs? X
+  let LX ← RatInterval.log? precision AX
+  pure (RatInterval.sub X (RatInterval.mul X LX))
 
-theorem aA
-    {precision : Nat} {X R : aa} {x : ℝ}
+theorem evalTaoLogPrimitiveInterval_contains
+    {precision : Nat} {X R : RatInterval} {x : ℝ}
     (hX : X.Contains x)
-    (hEval : ai precision X = some R) :
-    R.Contains (al x) := by
-  cases hAX : aa.abs? X with
-  | none => simp [ai, hAX] at hEval
+    (hEval : evalTaoLogPrimitiveInterval precision X = some R) :
+    R.Contains (taoLogPrimitive x) := by
+  cases hAX : RatInterval.abs? X with
+  | none => simp [evalTaoLogPrimitiveInterval, hAX] at hEval
   | some AX =>
-      cases hLX : aa.log? precision AX with
-      | none => simp [ai, hAX, hLX] at hEval
+      cases hLX : RatInterval.log? precision AX with
+      | none => simp [evalTaoLogPrimitiveInterval, hAX, hLX] at hEval
       | some LX =>
-          simp [ai, hAX, hLX] at hEval
+          simp [evalTaoLogPrimitiveInterval, hAX, hLX] at hEval
           subst R
-          have hAbs := aa.abs_contains hX hAX
-          have hLog := aa.log_contains hAbs hLX
-          have hMul := aa.mul_contains hX hLog
-          simpa only [al] using!
-            aa.sub_contains hX hMul
+          have hAbs := RatInterval.abs_contains hX hAX
+          have hLog := RatInterval.log_contains hAbs hLX
+          have hMul := RatInterval.mul_contains hX hLog
+          simpa only [taoLogPrimitive] using!
+            RatInterval.sub_contains hX hMul
 
-def ak
-    (precision : Nat) (T : aa) : Option aa := do
-  let S ← aa.sqrt? precision (aa.point 2)
-  let M := aa.mul (aa.point 2) S
-  let logT ← aa.log? precision T
-  let FM ← ai precision (aa.sub M T)
-  let Fa ← ai precision
-    (aa.sub (aa.point (1134371 / 500000)) T)
-  pure (aa.add (aa.neg logT)
-    (aa.mul (aa.point (7233 / 10000))
-      (aa.sub FM Fa)))
+def evalTaoCaseTwoPotentialInterval
+    (precision : Nat) (T : RatInterval) : Option RatInterval := do
+  let S ← RatInterval.sqrt? precision (RatInterval.point 2)
+  let M := RatInterval.mul (RatInterval.point 2) S
+  let logT ← RatInterval.log? precision T
+  let FM ← evalTaoLogPrimitiveInterval precision (RatInterval.sub M T)
+  let Fa ← evalTaoLogPrimitiveInterval precision
+    (RatInterval.sub (RatInterval.point (1134371 / 500000)) T)
+  pure (RatInterval.add (RatInterval.neg logT)
+    (RatInterval.mul (RatInterval.point (7233 / 10000))
+      (RatInterval.sub FM Fa)))
 
-theorem aL
-    {precision : Nat} {T R : aa} {t : ℝ}
+theorem evalTaoCaseTwoPotentialInterval_contains
+    {precision : Nat} {T R : RatInterval} {t : ℝ}
     (hT : T.Contains t)
-    (hEval : ak precision T = some R) :
-    R.Contains (ac t) := by
-  cases hS : aa.sqrt? precision (aa.point 2) with
-  | none => simp [ak, hS] at hEval
+    (hEval : evalTaoCaseTwoPotentialInterval precision T = some R) :
+    R.Contains (taoCaseTwoPotential t) := by
+  cases hS : RatInterval.sqrt? precision (RatInterval.point 2) with
+  | none => simp [evalTaoCaseTwoPotentialInterval, hS] at hEval
   | some S =>
-      let M := aa.mul (aa.point 2) S
-      cases hlogT : aa.log? precision T with
+      let M := RatInterval.mul (RatInterval.point 2) S
+      cases hlogT : RatInterval.log? precision T with
       | none =>
-          simp [ak, hS, hlogT] at hEval
+          simp [evalTaoCaseTwoPotentialInterval, hS, hlogT] at hEval
       | some logT =>
-          cases hFM : ai precision
-              (aa.sub M T) with
+          cases hFM : evalTaoLogPrimitiveInterval precision
+              (RatInterval.sub M T) with
           | none =>
-              simp [ak, hS, hlogT,
+              simp [evalTaoCaseTwoPotentialInterval, hS, hlogT,
                 M, hFM] at hEval
           | some FM =>
-              let XA := aa.sub
-                (aa.point (1134371 / 500000)) T
-              cases hFa : ai precision XA with
+              let XA := RatInterval.sub
+                (RatInterval.point (1134371 / 500000)) T
+              cases hFa : evalTaoLogPrimitiveInterval precision XA with
               | none =>
-                  simp [ak, hS, hlogT,
+                  simp [evalTaoCaseTwoPotentialInterval, hS, hlogT,
                     XA, hFa] at hEval
               | some Fa =>
-                  simp [ak, hS, hlogT,
+                  simp [evalTaoCaseTwoPotentialInterval, hS, hlogT,
                     M, hFM, XA, hFa] at hEval
                   subst R
-                  have hTwo := aa.point_contains (2 : Rat)
-                  have hSContains := aa.sqrt_contains
-                    (aa.point_contains (2 : Rat)) hS
+                  have hTwo := RatInterval.point_contains (2 : Rat)
+                  have hSContains := RatInterval.sqrt_contains
+                    (RatInterval.point_contains (2 : Rat)) hS
                   have hM : M.Contains taoUpperEdge := by
                     simpa only [M, taoUpperEdge, Rat.cast_ofNat] using!
-                      aa.mul_contains hTwo hSContains
-                  have hMT := aa.sub_contains hM hT
-                  have hFMContains := aA
+                      RatInterval.mul_contains hTwo hSContains
+                  have hMT := RatInterval.sub_contains hM hT
+                  have hFMContains := evalTaoLogPrimitiveInterval_contains
                     hMT hFM
-                  have hARat := aa.point_contains
+                  have hARat := RatInterval.point_contains
                     (1134371 / 500000 : Rat)
                   have hAReal :
-                      (aa.point (1134371 / 500000)).Contains
-                        ab := by
-                    simpa only [ab, Rat.cast_div,
+                      (RatInterval.point (1134371 / 500000)).Contains
+                        taoCaseTwoLeftEndpoint := by
+                    simpa only [taoCaseTwoLeftEndpoint, Rat.cast_div,
                       Rat.cast_ofNat] using! hARat
-                  have hXA := aa.sub_contains hAReal hT
-                  have hFaContains := aA
+                  have hXA := RatInterval.sub_contains hAReal hT
+                  have hFaContains := evalTaoLogPrimitiveInterval_contains
                     hXA hFa
-                  have hlogContains := aa.log_contains hT hlogT
-                  have hWeightRat := aa.point_contains
+                  have hlogContains := RatInterval.log_contains hT hlogT
+                  have hWeightRat := RatInterval.point_contains
                     (7233 / 10000 : Rat)
                   have hWeight :
-                      (aa.point (7233 / 10000)).Contains
-                        an := by
-                    simpa only [an, Rat.cast_div,
+                      (RatInterval.point (7233 / 10000)).Contains
+                        taoCaseTwoA := by
+                    simpa only [taoCaseTwoA, Rat.cast_div,
                       Rat.cast_ofNat] using! hWeightRat
-                  have hValue := aa.add_contains
-                    (aa.neg_contains hlogContains)
-                    (aa.mul_contains hWeight
-                      (aa.sub_contains hFMContains hFaContains))
-                  simpa only [ac] using! hValue
+                  have hValue := RatInterval.add_contains
+                    (RatInterval.neg_contains hlogContains)
+                    (RatInterval.mul_contains hWeight
+                      (RatInterval.sub_contains hFMContains hFaContains))
+                  simpa only [taoCaseTwoPotential] using! hValue
 
-def ag
-    (precision : Nat) (T : aa) : Option aa := do
-  let S ← aa.sqrt? precision (aa.point 2)
-  let M := aa.mul (aa.point 2) S
-  let invT ← aa.inv? T
-  let absM ← aa.abs? (aa.sub M T)
-  let logM ← aa.log? precision absM
-  let absA ← aa.abs?
-    (aa.sub (aa.point (1134371 / 500000)) T)
-  let logA ← aa.log? precision absA
-  pure (aa.add (aa.neg invT)
-    (aa.mul (aa.point (7233 / 10000))
-      (aa.sub logM logA)))
+def evalTaoCaseTwoDerivativeInterval
+    (precision : Nat) (T : RatInterval) : Option RatInterval := do
+  let S ← RatInterval.sqrt? precision (RatInterval.point 2)
+  let M := RatInterval.mul (RatInterval.point 2) S
+  let invT ← RatInterval.inv? T
+  let absM ← RatInterval.abs? (RatInterval.sub M T)
+  let logM ← RatInterval.log? precision absM
+  let absA ← RatInterval.abs?
+    (RatInterval.sub (RatInterval.point (1134371 / 500000)) T)
+  let logA ← RatInterval.log? precision absA
+  pure (RatInterval.add (RatInterval.neg invT)
+    (RatInterval.mul (RatInterval.point (7233 / 10000))
+      (RatInterval.sub logM logA)))
 
-theorem aJ
-    {precision : Nat} {T R : aa} {t : ℝ}
+theorem evalTaoCaseTwoDerivativeInterval_contains
+    {precision : Nat} {T R : RatInterval} {t : ℝ}
     (hT : T.Contains t)
-    (hEval : ag precision T = some R) :
-    R.Contains (ae t) := by
-  cases hS : aa.sqrt? precision (aa.point 2) with
-  | none => simp [ag, hS] at hEval
+    (hEval : evalTaoCaseTwoDerivativeInterval precision T = some R) :
+    R.Contains (taoCaseTwoPotentialDerivative t) := by
+  cases hS : RatInterval.sqrt? precision (RatInterval.point 2) with
+  | none => simp [evalTaoCaseTwoDerivativeInterval, hS] at hEval
   | some S =>
-      let M := aa.mul (aa.point 2) S
-      cases hInvT : aa.inv? T with
+      let M := RatInterval.mul (RatInterval.point 2) S
+      cases hInvT : RatInterval.inv? T with
       | none =>
-          simp [ag, hS, hInvT] at hEval
+          simp [evalTaoCaseTwoDerivativeInterval, hS, hInvT] at hEval
       | some invT =>
-          cases hAbsM : aa.abs? (aa.sub M T) with
+          cases hAbsM : RatInterval.abs? (RatInterval.sub M T) with
           | none =>
-              simp [ag, hS, hInvT,
+              simp [evalTaoCaseTwoDerivativeInterval, hS, hInvT,
                 M, hAbsM] at hEval
           | some absM =>
-              cases hLogM : aa.log? precision absM with
+              cases hLogM : RatInterval.log? precision absM with
               | none =>
-                  simp [ag, hS, hInvT,
+                  simp [evalTaoCaseTwoDerivativeInterval, hS, hInvT,
                     M, hAbsM, hLogM] at hEval
               | some logM =>
-                  let XA := aa.sub
-                    (aa.point (1134371 / 500000)) T
-                  cases hAbsA : aa.abs? XA with
+                  let XA := RatInterval.sub
+                    (RatInterval.point (1134371 / 500000)) T
+                  cases hAbsA : RatInterval.abs? XA with
                   | none =>
-                      simp [ag, hS, hInvT,
+                      simp [evalTaoCaseTwoDerivativeInterval, hS, hInvT,
                         XA, hAbsA] at hEval
                   | some absA =>
-                      cases hLogA : aa.log? precision absA with
+                      cases hLogA : RatInterval.log? precision absA with
                       | none =>
-                          simp [ag, hS,
+                          simp [evalTaoCaseTwoDerivativeInterval, hS,
                             hInvT, XA, hAbsA,
                             hLogA] at hEval
                       | some logA =>
-                          simp [ag, hS,
+                          simp [evalTaoCaseTwoDerivativeInterval, hS,
                             hInvT, M, hAbsM, hLogM, XA, hAbsA,
                             hLogA] at hEval
                           subst R
-                          have hTwo := aa.point_contains (2 : Rat)
-                          have hSContains := aa.sqrt_contains
-                            (aa.point_contains (2 : Rat)) hS
+                          have hTwo := RatInterval.point_contains (2 : Rat)
+                          have hSContains := RatInterval.sqrt_contains
+                            (RatInterval.point_contains (2 : Rat)) hS
                           have hM : M.Contains taoUpperEdge := by
                             simpa only [M, taoUpperEdge, Rat.cast_ofNat] using!
-                              aa.mul_contains hTwo hSContains
-                          have hMT := aa.sub_contains hM hT
+                              RatInterval.mul_contains hTwo hSContains
+                          have hMT := RatInterval.sub_contains hM hT
                           have hAbsMContains :=
-                            aa.abs_contains hMT hAbsM
-                          have hLogMContains := aa.log_contains
+                            RatInterval.abs_contains hMT hAbsM
+                          have hLogMContains := RatInterval.log_contains
                             hAbsMContains hLogM
-                          have hARat := aa.point_contains
+                          have hARat := RatInterval.point_contains
                             (1134371 / 500000 : Rat)
                           have hAReal :
-                              (aa.point (1134371 / 500000)).Contains
-                                ab := by
-                            simpa only [ab, Rat.cast_div,
+                              (RatInterval.point (1134371 / 500000)).Contains
+                                taoCaseTwoLeftEndpoint := by
+                            simpa only [taoCaseTwoLeftEndpoint, Rat.cast_div,
                               Rat.cast_ofNat] using! hARat
-                          have hXA := aa.sub_contains hAReal hT
+                          have hXA := RatInterval.sub_contains hAReal hT
                           have hAbsAContains :=
-                            aa.abs_contains hXA hAbsA
-                          have hLogAContains := aa.log_contains
+                            RatInterval.abs_contains hXA hAbsA
+                          have hLogAContains := RatInterval.log_contains
                             hAbsAContains hLogA
                           have hInvContains :=
-                            aa.inv_contains hT hInvT
-                          have hWeightRat := aa.point_contains
+                            RatInterval.inv_contains hT hInvT
+                          have hWeightRat := RatInterval.point_contains
                             (7233 / 10000 : Rat)
                           have hWeight :
-                              (aa.point (7233 / 10000)).Contains
-                                an := by
-                            simpa only [an, Rat.cast_div,
+                              (RatInterval.point (7233 / 10000)).Contains
+                                taoCaseTwoA := by
+                            simpa only [taoCaseTwoA, Rat.cast_div,
                               Rat.cast_ofNat] using! hWeightRat
-                          have hValue := aa.add_contains
-                            (aa.neg_contains hInvContains)
-                            (aa.mul_contains hWeight
-                              (aa.sub_contains hLogMContains
+                          have hValue := RatInterval.add_contains
+                            (RatInterval.neg_contains hInvContains)
+                            (RatInterval.mul_contains hWeight
+                              (RatInterval.sub_contains hLogMContains
                                 hLogAContains))
-                          simpa only [ae,
+                          simpa only [taoCaseTwoPotentialDerivative,
                             neg_div, one_div, one_mul] using! hValue
 
-theorem aV
-    {precision : Nat} {T : aa} {t : ℝ}
+theorem taoCaseTwoPotential_neg_of_interval_certificate
+    {precision : Nat} {T : RatInterval} {t : ℝ}
     (hT : T.Contains t)
-    (hcert : ∃ R, ak precision T = some R ∧
+    (hcert : ∃ R, evalTaoCaseTwoPotentialInterval precision T = some R ∧
       R.hi < 0) :
-    ac t < 0 := by
+    taoCaseTwoPotential t < 0 := by
   obtain ⟨R, hEval, hhi⟩ := hcert
-  have hContains := aL hT hEval
+  have hContains := evalTaoCaseTwoPotentialInterval_contains hT hEval
   have hhiReal : (R.hi : ℝ) < 0 := by exact_mod_cast hhi
   exact hContains.2.trans_lt hhiReal
 
-def aw
-    (precision : Nat) (q : Rat) : Option aa := do
-  let P ← ak precision (aa.point q)
-  let D ← ag precision (aa.point q)
-  pure (aa.add P
-    (aa.mul D
-      (aa.point ((1134371 / 500000) - q))))
+def evalTaoCaseTwoLeftTangentInterval
+    (precision : Nat) (q : Rat) : Option RatInterval := do
+  let P ← evalTaoCaseTwoPotentialInterval precision (RatInterval.point q)
+  let D ← evalTaoCaseTwoDerivativeInterval precision (RatInterval.point q)
+  pure (RatInterval.add P
+    (RatInterval.mul D
+      (RatInterval.point ((1134371 / 500000) - q))))
 
-theorem a2
-    {precision : Nat} {q : Rat} {R : aa}
-    (hEval : aw precision q = some R) :
+theorem evalTaoCaseTwoLeftTangentInterval_contains
+    {precision : Nat} {q : Rat} {R : RatInterval}
+    (hEval : evalTaoCaseTwoLeftTangentInterval precision q = some R) :
     R.Contains
-      (ac (q : ℝ) +
-        ae (q : ℝ) *
-          (ab - (q : ℝ))) := by
-  cases hP : ak precision
-      (aa.point q) with
-  | none => simp [aw, hP] at hEval
+      (taoCaseTwoPotential (q : ℝ) +
+        taoCaseTwoPotentialDerivative (q : ℝ) *
+          (taoCaseTwoLeftEndpoint - (q : ℝ))) := by
+  cases hP : evalTaoCaseTwoPotentialInterval precision
+      (RatInterval.point q) with
+  | none => simp [evalTaoCaseTwoLeftTangentInterval, hP] at hEval
   | some P =>
-      cases hD : ag precision
-          (aa.point q) with
+      cases hD : evalTaoCaseTwoDerivativeInterval precision
+          (RatInterval.point q) with
       | none =>
-          simp [aw, hP, hD] at hEval
+          simp [evalTaoCaseTwoLeftTangentInterval, hP, hD] at hEval
       | some D =>
-          simp [aw, hP, hD] at hEval
+          simp [evalTaoCaseTwoLeftTangentInterval, hP, hD] at hEval
           subst R
-          have hQ := aa.point_contains q
-          have hPContains := aL hQ hP
-          have hDContains := aJ hQ hD
-          have hDeltaRat := aa.point_contains
+          have hQ := RatInterval.point_contains q
+          have hPContains := evalTaoCaseTwoPotentialInterval_contains hQ hP
+          have hDContains := evalTaoCaseTwoDerivativeInterval_contains hQ hD
+          have hDeltaRat := RatInterval.point_contains
             ((1134371 / 500000 : Rat) - q)
           have hDelta :
-              (aa.point ((1134371 / 500000) - q)).Contains
-                (ab - (q : ℝ)) := by
-            simpa only [ab, Rat.cast_sub,
+              (RatInterval.point ((1134371 / 500000) - q)).Contains
+                (taoCaseTwoLeftEndpoint - (q : ℝ)) := by
+            simpa only [taoCaseTwoLeftEndpoint, Rat.cast_sub,
               Rat.cast_div, Rat.cast_ofNat] using! hDeltaRat
-          exact aa.add_contains hPContains
-            (aa.mul_contains hDContains hDelta)
+          exact RatInterval.add_contains hPContains
+            (RatInterval.mul_contains hDContains hDelta)
 
-def aq
-    (precision : Nat) : Option aa := do
-  let S ← aa.sqrt? precision (aa.point 2)
-  let M := aa.mul (aa.point 2) S
-  let A0 := aa.point (1134371 / 500000)
-  let logA ← aa.log? precision A0
-  let FM ← ai precision (aa.sub M A0)
-  pure (aa.add (aa.neg logA)
-    (aa.mul (aa.point (7233 / 10000)) FM))
+def evalTaoCaseTwoPotentialAtLeftEndpoint
+    (precision : Nat) : Option RatInterval := do
+  let S ← RatInterval.sqrt? precision (RatInterval.point 2)
+  let M := RatInterval.mul (RatInterval.point 2) S
+  let A0 := RatInterval.point (1134371 / 500000)
+  let logA ← RatInterval.log? precision A0
+  let FM ← evalTaoLogPrimitiveInterval precision (RatInterval.sub M A0)
+  pure (RatInterval.add (RatInterval.neg logA)
+    (RatInterval.mul (RatInterval.point (7233 / 10000)) FM))
 
-theorem aX
-    {precision : Nat} {R : aa}
-    (hEval : aq precision = some R) :
-    R.Contains (ac ab) := by
-  cases hS : aa.sqrt? precision (aa.point 2) with
-  | none => simp [aq, hS] at hEval
+theorem evalTaoCaseTwoPotentialAtLeftEndpoint_contains
+    {precision : Nat} {R : RatInterval}
+    (hEval : evalTaoCaseTwoPotentialAtLeftEndpoint precision = some R) :
+    R.Contains (taoCaseTwoPotential taoCaseTwoLeftEndpoint) := by
+  cases hS : RatInterval.sqrt? precision (RatInterval.point 2) with
+  | none => simp [evalTaoCaseTwoPotentialAtLeftEndpoint, hS] at hEval
   | some S =>
-      let M := aa.mul (aa.point 2) S
-      let A0 := aa.point (1134371 / 500000)
-      cases hlogA : aa.log? precision A0 with
+      let M := RatInterval.mul (RatInterval.point 2) S
+      let A0 := RatInterval.point (1134371 / 500000)
+      cases hlogA : RatInterval.log? precision A0 with
       | none =>
-          simp [aq, hS, A0,
+          simp [evalTaoCaseTwoPotentialAtLeftEndpoint, hS, A0,
             hlogA] at hEval
       | some logA =>
-          cases hFM : ai precision
-              (aa.sub M A0) with
+          cases hFM : evalTaoLogPrimitiveInterval precision
+              (RatInterval.sub M A0) with
           | none =>
-              simp [aq, hS, M,
+              simp [evalTaoCaseTwoPotentialAtLeftEndpoint, hS, M,
                 A0, hlogA, hFM] at hEval
           | some FM =>
-              simp [aq, hS, M,
+              simp [evalTaoCaseTwoPotentialAtLeftEndpoint, hS, M,
                 A0, hlogA, hFM] at hEval
               subst R
-              have hSContains := aa.sqrt_contains
-                (aa.point_contains (2 : Rat)) hS
+              have hSContains := RatInterval.sqrt_contains
+                (RatInterval.point_contains (2 : Rat)) hS
               have hM : M.Contains taoUpperEdge := by
                 simpa only [M, taoUpperEdge, Rat.cast_ofNat] using!
-                  aa.mul_contains
-                    (aa.point_contains (2 : Rat)) hSContains
-              have hARat := aa.point_contains
+                  RatInterval.mul_contains
+                    (RatInterval.point_contains (2 : Rat)) hSContains
+              have hARat := RatInterval.point_contains
                 (1134371 / 500000 : Rat)
-              have hA : A0.Contains ab := by
-                simpa only [A0, ab, Rat.cast_div,
+              have hA : A0.Contains taoCaseTwoLeftEndpoint := by
+                simpa only [A0, taoCaseTwoLeftEndpoint, Rat.cast_div,
                   Rat.cast_ofNat] using! hARat
-              have hlogContains := aa.log_contains hA hlogA
-              have hFMContains := aA
-                (aa.sub_contains hM hA) hFM
-              have hWeightRat := aa.point_contains
+              have hlogContains := RatInterval.log_contains hA hlogA
+              have hFMContains := evalTaoLogPrimitiveInterval_contains
+                (RatInterval.sub_contains hM hA) hFM
+              have hWeightRat := RatInterval.point_contains
                 (7233 / 10000 : Rat)
               have hWeight :
-                  (aa.point (7233 / 10000)).Contains
-                    an := by
-                simpa only [an, Rat.cast_div,
+                  (RatInterval.point (7233 / 10000)).Contains
+                    taoCaseTwoA := by
+                simpa only [taoCaseTwoA, Rat.cast_div,
                   Rat.cast_ofNat] using! hWeightRat
-              have hValue := aa.add_contains
-                (aa.neg_contains hlogContains)
-                (aa.mul_contains hWeight hFMContains)
+              have hValue := RatInterval.add_contains
+                (RatInterval.neg_contains hlogContains)
+                (RatInterval.mul_contains hWeight hFMContains)
               have hzero :
-                  al
-                    (ab - ab) = 0 := by
-                rw [sub_self, bC]
-              simpa only [ac, hzero, sub_zero] using! hValue
+                  taoLogPrimitive
+                    (taoCaseTwoLeftEndpoint - taoCaseTwoLeftEndpoint) = 0 := by
+                rw [sub_self, taoLogPrimitive_zero]
+              simpa only [taoCaseTwoPotential, hzero, sub_zero] using! hValue
 
-def as
-    (precision : Nat) : Option aa := do
-  let S ← aa.sqrt? precision (aa.point 2)
-  let M := aa.mul (aa.point 2) S
-  let logM ← aa.log? precision M
-  let Fa ← ai precision
-    (aa.sub (aa.point (1134371 / 500000)) M)
-  pure (aa.sub (aa.neg logM)
-    (aa.mul (aa.point (7233 / 10000)) Fa))
+def evalTaoCaseTwoPotentialAtUpperEdge
+    (precision : Nat) : Option RatInterval := do
+  let S ← RatInterval.sqrt? precision (RatInterval.point 2)
+  let M := RatInterval.mul (RatInterval.point 2) S
+  let logM ← RatInterval.log? precision M
+  let Fa ← evalTaoLogPrimitiveInterval precision
+    (RatInterval.sub (RatInterval.point (1134371 / 500000)) M)
+  pure (RatInterval.sub (RatInterval.neg logM)
+    (RatInterval.mul (RatInterval.point (7233 / 10000)) Fa))
 
-theorem a0
-    {precision : Nat} {R : aa}
-    (hEval : as precision = some R) :
-    R.Contains (ac taoUpperEdge) := by
-  cases hS : aa.sqrt? precision (aa.point 2) with
-  | none => simp [as, hS] at hEval
+theorem evalTaoCaseTwoPotentialAtUpperEdge_contains
+    {precision : Nat} {R : RatInterval}
+    (hEval : evalTaoCaseTwoPotentialAtUpperEdge precision = some R) :
+    R.Contains (taoCaseTwoPotential taoUpperEdge) := by
+  cases hS : RatInterval.sqrt? precision (RatInterval.point 2) with
+  | none => simp [evalTaoCaseTwoPotentialAtUpperEdge, hS] at hEval
   | some S =>
-      let M := aa.mul (aa.point 2) S
-      cases hlogM : aa.log? precision M with
+      let M := RatInterval.mul (RatInterval.point 2) S
+      cases hlogM : RatInterval.log? precision M with
       | none =>
-          simp [as, hS, M,
+          simp [evalTaoCaseTwoPotentialAtUpperEdge, hS, M,
             hlogM] at hEval
       | some logM =>
-          let XA := aa.sub
-            (aa.point (1134371 / 500000)) M
-          cases hFa : ai precision XA with
+          let XA := RatInterval.sub
+            (RatInterval.point (1134371 / 500000)) M
+          cases hFa : evalTaoLogPrimitiveInterval precision XA with
           | none =>
-              simp [as, hS, M,
+              simp [evalTaoCaseTwoPotentialAtUpperEdge, hS, M,
                 hlogM, XA, hFa] at hEval
           | some Fa =>
-              simp [as, hS, M,
+              simp [evalTaoCaseTwoPotentialAtUpperEdge, hS, M,
                 hlogM, XA, hFa] at hEval
               subst R
-              have hSContains := aa.sqrt_contains
-                (aa.point_contains (2 : Rat)) hS
+              have hSContains := RatInterval.sqrt_contains
+                (RatInterval.point_contains (2 : Rat)) hS
               have hM : M.Contains taoUpperEdge := by
                 simpa only [M, taoUpperEdge, Rat.cast_ofNat] using!
-                  aa.mul_contains
-                    (aa.point_contains (2 : Rat)) hSContains
-              have hlogContains := aa.log_contains hM hlogM
-              have hARat := aa.point_contains
+                  RatInterval.mul_contains
+                    (RatInterval.point_contains (2 : Rat)) hSContains
+              have hlogContains := RatInterval.log_contains hM hlogM
+              have hARat := RatInterval.point_contains
                 (1134371 / 500000 : Rat)
               have hA :
-                  (aa.point (1134371 / 500000)).Contains
-                    ab := by
-                simpa only [ab, Rat.cast_div,
+                  (RatInterval.point (1134371 / 500000)).Contains
+                    taoCaseTwoLeftEndpoint := by
+                simpa only [taoCaseTwoLeftEndpoint, Rat.cast_div,
                   Rat.cast_ofNat] using! hARat
-              have hFaContains := aA
-                (aa.sub_contains hA hM) hFa
-              have hWeightRat := aa.point_contains
+              have hFaContains := evalTaoLogPrimitiveInterval_contains
+                (RatInterval.sub_contains hA hM) hFa
+              have hWeightRat := RatInterval.point_contains
                 (7233 / 10000 : Rat)
               have hWeight :
-                  (aa.point (7233 / 10000)).Contains
-                    an := by
-                simpa only [an, Rat.cast_div,
+                  (RatInterval.point (7233 / 10000)).Contains
+                    taoCaseTwoA := by
+                simpa only [taoCaseTwoA, Rat.cast_div,
                   Rat.cast_ofNat] using! hWeightRat
-              have hValue := aa.sub_contains
-                (aa.neg_contains hlogContains)
-                (aa.mul_contains hWeight hFaContains)
-              have hzero : al (taoUpperEdge - taoUpperEdge) = 0 := by
-                rw [sub_self, bC]
+              have hValue := RatInterval.sub_contains
+                (RatInterval.neg_contains hlogContains)
+                (RatInterval.mul_contains hWeight hFaContains)
+              have hzero : taoLogPrimitive (taoUpperEdge - taoUpperEdge) = 0 := by
+                rw [sub_self, taoLogPrimitive_zero]
               convert! hValue using 1
-              unfold ac
+              unfold taoCaseTwoPotential
               rw [hzero]
               ring
 
@@ -1451,80 +1451,80 @@ namespace WangTrial
 
 noncomputable section
 
-def am : Rat := 618079 / 250000
+def taoCaseTwoTangentPointRat : Rat := 618079 / 250000
 
-theorem bP :
-    (am : ℝ) = (2472316 / 1000000 : ℝ) := by
-  norm_num [am]
+theorem taoCaseTwoTangentPoint_eq :
+    (taoCaseTwoTangentPointRat : ℝ) = (2472316 / 1000000 : ℝ) := by
+  norm_num [taoCaseTwoTangentPointRat]
 
 set_option maxRecDepth 100000 in
-theorem bJ :
-    ∃ R, ak 50
-        (aa.point (7987 / 10000)) = some R ∧ R.hi < 0 := by
+theorem taoCaseTwo_floor_certificate :
+    ∃ R, evalTaoCaseTwoPotentialInterval 50
+        (RatInterval.point (7987 / 10000)) = some R ∧ R.hi < 0 := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
-theorem bg :
-    ∃ R, aq 50 = some R ∧
+theorem taoCaseTwo_leftEndpoint_certificate :
+    ∃ R, evalTaoCaseTwoPotentialAtLeftEndpoint 50 = some R ∧
       R.hi < 0 := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
-theorem bv :
-    ∃ R, as 50 = some R ∧
+theorem taoCaseTwo_upperEdge_certificate :
+    ∃ R, evalTaoCaseTwoPotentialAtUpperEdge 50 = some R ∧
       R.hi < 0 := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
-theorem a5 :
-    ∃ R, ag 50
-        (aa.point am) = some R ∧
+theorem taoCaseTwo_tangent_derivative_certificate :
+    ∃ R, evalTaoCaseTwoDerivativeInterval 50
+        (RatInterval.point taoCaseTwoTangentPointRat) = some R ∧
       R.hi < 0 := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
-theorem bh :
-    ∃ R, aw 50
-        am = some R ∧ R.hi < 0 := by
+theorem taoCaseTwo_left_tangent_certificate :
+    ∃ R, evalTaoCaseTwoLeftTangentInterval 50
+        taoCaseTwoTangentPointRat = some R ∧ R.hi < 0 := by
   decide +kernel
 
-theorem bF :
-    ac au < 0 := by
-  have hPoint := aa.point_contains (7987 / 10000 : Rat)
+theorem taoCaseTwoPotential_floor_neg :
+    taoCaseTwoPotential taoCaseTwoFloor < 0 := by
+  have hPoint := RatInterval.point_contains (7987 / 10000 : Rat)
   have hContains :
-      (aa.point (7987 / 10000)).Contains au := by
-    simpa only [au, Rat.cast_div, Rat.cast_ofNat] using! hPoint
-  exact aV
-    hContains bJ
+      (RatInterval.point (7987 / 10000)).Contains taoCaseTwoFloor := by
+    simpa only [taoCaseTwoFloor, Rat.cast_div, Rat.cast_ofNat] using! hPoint
+  exact taoCaseTwoPotential_neg_of_interval_certificate
+    hContains taoCaseTwo_floor_certificate
 
-theorem bd :
-    ac ab < 0 := by
-  obtain ⟨R, hEval, hhi⟩ := bg
-  have hContains := aX hEval
+theorem taoCaseTwoPotential_leftEndpoint_neg :
+    taoCaseTwoPotential taoCaseTwoLeftEndpoint < 0 := by
+  obtain ⟨R, hEval, hhi⟩ := taoCaseTwo_leftEndpoint_certificate
+  have hContains := evalTaoCaseTwoPotentialAtLeftEndpoint_contains hEval
   have hhiReal : (R.hi : ℝ) < 0 := by exact_mod_cast hhi
   exact hContains.2.trans_lt hhiReal
 
-theorem bp :
-    ac taoUpperEdge < 0 := by
-  obtain ⟨R, hEval, hhi⟩ := bv
-  have hContains := a0 hEval
+theorem taoCaseTwoPotential_upperEdge_neg :
+    taoCaseTwoPotential taoUpperEdge < 0 := by
+  obtain ⟨R, hEval, hhi⟩ := taoCaseTwo_upperEdge_certificate
+  have hContains := evalTaoCaseTwoPotentialAtUpperEdge_contains hEval
   have hhiReal : (R.hi : ℝ) < 0 := by exact_mod_cast hhi
   exact hContains.2.trans_lt hhiReal
 
-theorem aY :
-    ae (am : ℝ) < 0 := by
-  obtain ⟨R, hEval, hhi⟩ := a5
-  have hContains := aJ
-    (aa.point_contains am) hEval
+theorem taoCaseTwoPotentialDerivative_tangentPoint_neg :
+    taoCaseTwoPotentialDerivative (taoCaseTwoTangentPointRat : ℝ) < 0 := by
+  obtain ⟨R, hEval, hhi⟩ := taoCaseTwo_tangent_derivative_certificate
+  have hContains := evalTaoCaseTwoDerivativeInterval_contains
+    (RatInterval.point_contains taoCaseTwoTangentPointRat) hEval
   have hhiReal : (R.hi : ℝ) < 0 := by exact_mod_cast hhi
   exact hContains.2.trans_lt hhiReal
 
-theorem bi :
-    ac (am : ℝ) +
-        ae (am : ℝ) *
-          (ab - (am : ℝ)) < 0 := by
-  obtain ⟨R, hEval, hhi⟩ := bh
-  have hContains := a2 hEval
+theorem taoCaseTwoPotential_leftTangent_neg :
+    taoCaseTwoPotential (taoCaseTwoTangentPointRat : ℝ) +
+        taoCaseTwoPotentialDerivative (taoCaseTwoTangentPointRat : ℝ) *
+          (taoCaseTwoLeftEndpoint - (taoCaseTwoTangentPointRat : ℝ)) < 0 := by
+  obtain ⟨R, hEval, hhi⟩ := taoCaseTwo_left_tangent_certificate
+  have hContains := evalTaoCaseTwoLeftTangentInterval_contains hEval
   have hhiReal : (R.hi : ℝ) < 0 := by exact_mod_cast hhi
   exact hContains.2.trans_lt hhiReal
 
@@ -1556,85 +1556,85 @@ theorem ConcaveOn.le_tangent_of_hasDerivAt
     rw [hslope] at hmul
     nlinarith
 
-theorem ar :
-    (am : ℝ) ∈
-      Ioo ab taoUpperEdge := by
+theorem tao_case_two_tangentPoint_mem_middle :
+    (taoCaseTwoTangentPointRat : ℝ) ∈
+      Ioo taoCaseTwoLeftEndpoint taoUpperEdge := by
   constructor
-  · norm_num [am, ab]
-  · rw [bP]
+  · norm_num [taoCaseTwoTangentPointRat, taoCaseTwoLeftEndpoint]
+  · rw [taoCaseTwoTangentPoint_eq]
     unfold taoUpperEdge
-    nlinarith [aW]
+    nlinarith [seven_fifths_lt_sqrt_two]
 
-theorem bq :
-    ∀ t ∈ Icc ab taoUpperEdge,
-      ac t < 0 := by
+theorem taoCaseTwoPotential_neg_on_middle :
+    ∀ t ∈ Icc taoCaseTwoLeftEndpoint taoUpperEdge,
+      taoCaseTwoPotential t < 0 := by
   intro t ht
-  let q : ℝ := am
-  have hq : q ∈ Icc ab taoUpperEdge :=
-    ⟨ar.1.le,
-      ar.2.le⟩
+  let q : ℝ := taoCaseTwoTangentPointRat
+  have hq : q ∈ Icc taoCaseTwoLeftEndpoint taoUpperEdge :=
+    ⟨tao_case_two_tangentPoint_mem_middle.1.le,
+      tao_case_two_tangentPoint_mem_middle.2.le⟩
   have hqPos : 0 < q := by
-    exact (show 0 < ab by
-      norm_num [ab]).trans
-        ar.1
+    exact (show 0 < taoCaseTwoLeftEndpoint by
+      norm_num [taoCaseTwoLeftEndpoint]).trans
+        tao_case_two_tangentPoint_mem_middle.1
   have hMne : taoUpperEdge - q ≠ 0 :=
-    (sub_pos.mpr ar.2).ne'
-  have hane : ab - q ≠ 0 :=
-    (sub_neg.mpr ar.1).ne
-  have hderiv : HasDerivAt ac
-      (ae q) q :=
-    aB hqPos.ne' hMne hane
+    (sub_pos.mpr tao_case_two_tangentPoint_mem_middle.2).ne'
+  have hane : taoCaseTwoLeftEndpoint - q ≠ 0 :=
+    (sub_neg.mpr tao_case_two_tangentPoint_mem_middle.1).ne
+  have hderiv : HasDerivAt taoCaseTwoPotential
+      (taoCaseTwoPotentialDerivative q) q :=
+    hasDerivAt_taoCaseTwoPotential hqPos.ne' hMne hane
   have htangent := ConcaveOn.le_tangent_of_hasDerivAt
-    bc hq ht hderiv
-  have hDneg : ae q < 0 := by
-    simpa only [q] using! aY
+    taoCaseTwoPotential_concaveOn_middle hq ht hderiv
+  have hDneg : taoCaseTwoPotentialDerivative q < 0 := by
+    simpa only [q] using! taoCaseTwoPotentialDerivative_tangentPoint_neg
   have hleftTangent :
-      ac q + ae q *
-          (ab - q) < 0 := by
-    simpa only [q] using! bi
+      taoCaseTwoPotential q + taoCaseTwoPotentialDerivative q *
+          (taoCaseTwoLeftEndpoint - q) < 0 := by
+    simpa only [q] using! taoCaseTwoPotential_leftTangent_neg
   by_cases htq : t ≤ q
-  · have hdelta : ab - q ≤ t - q := by
+  · have hdelta : taoCaseTwoLeftEndpoint - q ≤ t - q := by
       linarith [ht.1]
     have hmul := mul_le_mul_of_nonpos_left hdelta hDneg.le
     exact htangent.trans_lt (by linarith)
   · have hqt : q < t := lt_of_not_ge htq
-    have hmul : ae q * (t - q) < 0 :=
+    have hmul : taoCaseTwoPotentialDerivative q * (t - q) < 0 :=
       mul_neg_of_neg_of_pos hDneg (sub_pos.mpr hqt)
-    have hqNeg : ac q < 0 := by
-      have hleftDelta : ab - q < 0 :=
-        sub_neg.mpr ar.1
+    have hqNeg : taoCaseTwoPotential q < 0 := by
+      have hleftDelta : taoCaseTwoLeftEndpoint - q < 0 :=
+        sub_neg.mpr tao_case_two_tangentPoint_mem_middle.1
       have hleftProduct :
-          0 < ae q *
-            (ab - q) :=
+          0 < taoCaseTwoPotentialDerivative q *
+            (taoCaseTwoLeftEndpoint - q) :=
         mul_pos_of_neg_of_neg hDneg hleftDelta
       linarith
     exact htangent.trans_lt (by linarith)
 
-theorem bl :
-    ∀ t ∈ Icc au (taoUpperEdge + 1),
-      ac t < 0 := by
+theorem taoCaseTwoPotential_neg_on_compact :
+    ∀ t ∈ Icc taoCaseTwoFloor (taoUpperEdge + 1),
+      taoCaseTwoPotential t < 0 := by
   intro t ht
-  by_cases hta : t ≤ ab
-  · have hle := bo.le_max_of_mem_Icc
-      ⟨le_rfl, aR.le⟩
-      ⟨aR.le, le_rfl⟩
+  by_cases hta : t ≤ taoCaseTwoLeftEndpoint
+  · have hle := taoCaseTwoPotential_convexOn_left.le_max_of_mem_Icc
+      ⟨le_rfl, tao_case_two_floor_lt_leftEndpoint.le⟩
+      ⟨tao_case_two_floor_lt_leftEndpoint.le, le_rfl⟩
       ⟨ht.1, hta⟩
-    exact hle.trans_lt (max_lt bF
-      bd)
-  · have hat : ab < t := lt_of_not_ge hta
+    exact hle.trans_lt (max_lt taoCaseTwoPotential_floor_neg
+      taoCaseTwoPotential_leftEndpoint_neg)
+  · have hat : taoCaseTwoLeftEndpoint < t := lt_of_not_ge hta
     by_cases htM : t ≤ taoUpperEdge
-    · exact bq t ⟨hat.le, htM⟩
+    · exact taoCaseTwoPotential_neg_on_middle t ⟨hat.le, htM⟩
     · have hMt : taoUpperEdge < t := lt_of_not_ge htM
-      have hle := bk.le_max_of_mem_Icc
+      have hle := taoCaseTwoPotential_convexOn_right.le_max_of_mem_Icc
         ⟨le_rfl, by linarith⟩ ⟨by linarith, le_rfl⟩
         ⟨hMt.le, ht.2⟩
-      have hrightNeg : ac (taoUpperEdge + 1) < 0 :=
-        aG le_rfl
-      exact hle.trans_lt (max_lt bp hrightNeg)
+      have hrightNeg : taoCaseTwoPotential (taoUpperEdge + 1) < 0 :=
+        taoCaseTwoPotential_neg_of_upperEdge_add_one_le le_rfl
+      exact hle.trans_lt (max_lt taoCaseTwoPotential_upperEdge_neg hrightNeg)
 
-theorem bj :
-    ∀ t, au ≤ t → ac t < 0 :=
-  be bl
+theorem taoCaseTwoPotential_neg_of_floor_le :
+    ∀ t, taoCaseTwoFloor ≤ t → taoCaseTwoPotential t < 0 :=
+  tao_case_two_of_compact_certificate taoCaseTwoPotential_neg_on_compact
 
 end
 
@@ -1651,7 +1651,7 @@ namespace WangTrial
 
 noncomputable section
 
-def ap (ν : Measure ℝ) (t : ℝ) : ℝ :=
+def taoTrialMeasurePotential (ν : Measure ℝ) (t : ℝ) : ℝ :=
   -∫ x, Real.log |t - x| ∂ν
 
 end
@@ -1669,14 +1669,14 @@ namespace WangTrial
 
 noncomputable section
 
-def bZ (t x : ℝ) : ℝ := Real.log |x - t|
+def logKernel (t x : ℝ) : ℝ := Real.log |x - t|
 
-theorem bO {a b t : ℝ} (hab : a ≤ b) :
-    IntegrableOn (bZ t) (Icc a b) volume := by
+theorem integrableOn_logKernel_Icc {a b t : ℝ} (hab : a ≤ b) :
+    IntegrableOn (logKernel t) (Icc a b) volume := by
   have hlog : IntervalIntegrable Real.log volume (a - t) (b - t) :=
     intervalIntegral.intervalIntegrable_log'
   have htranslate := hlog.comp_sub_right t
-  have hinterval : IntervalIntegrable (bZ t) volume a b := by
+  have hinterval : IntervalIntegrable (logKernel t) volume a b := by
     change IntervalIntegrable (fun x ↦ Real.log |x - t|) volume a b
     simpa only [Real.log_abs, sub_add_cancel] using! htranslate
   exact (intervalIntegrable_iff_integrableOn_Icc_of_le hab).mp hinterval
@@ -1711,70 +1711,70 @@ namespace WangTrial
 
 noncomputable section
 
-def av (A a b : ℝ) : Measure ℝ :=
+def taoIntervalTrialMeasure (A a b : ℝ) : Measure ℝ :=
   ENNReal.ofReal A • volume.restrict (Icc a b)
 
-def ah : Measure ℝ :=
+def taoCaseTwoTrialMeasure : Measure ℝ :=
   Measure.dirac 0 +
-    av an ab taoUpperEdge
+    taoIntervalTrialMeasure taoCaseTwoA taoCaseTwoLeftEndpoint taoUpperEdge
 
 instance instIsFiniteMeasureTaoIntervalTrialMeasure (A a b : ℝ) :
-    IsFiniteMeasure (av A a b) :=
+    IsFiniteMeasure (taoIntervalTrialMeasure A a b) :=
   (volume.restrict (Icc a b)).smul_finite (by simp)
 
 instance instIsFiniteMeasureTaoCaseTwoTrialMeasure :
-    IsFiniteMeasure ah := by
-  unfold ah
+    IsFiniteMeasure taoCaseTwoTrialMeasure := by
+  unfold taoCaseTwoTrialMeasure
   infer_instance
 
-theorem bw {s : ℝ} (hs : s ≠ 0) :
-    ah {s} = 0 := by
-  simp [ah, hs, av]
+theorem taoCaseTwoTrialMeasure_singleton {s : ℝ} (hs : s ≠ 0) :
+    taoCaseTwoTrialMeasure {s} = 0 := by
+  simp [taoCaseTwoTrialMeasure, hs, taoIntervalTrialMeasure]
 
-theorem bA (A a b : ℝ) :
-    ∀ᵐ s ∂av A a b, s ∈ Icc a b := by
+theorem ae_taoIntervalTrialMeasure_mem (A a b : ℝ) :
+    ∀ᵐ s ∂taoIntervalTrialMeasure A a b, s ∈ Icc a b := by
   exact Measure.ae_smul_measure
     (ae_restrict_mem measurableSet_Icc) _
 
-theorem bG :
-    ∀ᵐ s ∂ah,
-      s = 0 ∨ s ∈ Icc ab taoUpperEdge := by
-  rw [ah, ae_add_measure_iff]
+theorem ae_taoCaseTwoTrialMeasure_mem :
+    ∀ᵐ s ∂taoCaseTwoTrialMeasure,
+      s = 0 ∨ s ∈ Icc taoCaseTwoLeftEndpoint taoUpperEdge := by
+  rw [taoCaseTwoTrialMeasure, ae_add_measure_iff]
   constructor
   · simp
-  · exact (bA an
-      ab taoUpperEdge).mono
+  · exact (ae_taoIntervalTrialMeasure_mem taoCaseTwoA
+      taoCaseTwoLeftEndpoint taoUpperEdge).mono
         (fun s hs ↦ Or.inr hs)
 
-theorem a3
+theorem integrable_log_sub_taoIntervalTrialMeasure
     {A a b r : ℝ} (hab : a ≤ b) :
     Integrable (fun x : ℝ ↦ Real.log |x - r|)
-      (av A a b) := by
+      (taoIntervalTrialMeasure A a b) := by
   have hbase : Integrable (fun x : ℝ ↦ Real.log |x - r|)
       (volume.restrict (Icc a b)) := by
-    simpa only [bZ] using!
-      (bO (t := r) hab)
+    simpa only [logKernel] using!
+      (integrableOn_logKernel_Icc (t := r) hab)
   exact hbase.smul_measure (by simp)
 
-theorem aH
+theorem integrable_log_t_sub_taoIntervalTrialMeasure
     {A a b t : ℝ} (hab : a ≤ b) :
     Integrable (fun x : ℝ ↦ Real.log |t - x|)
-      (av A a b) := by
-  refine (a3
+      (taoIntervalTrialMeasure A a b) := by
+  refine (integrable_log_sub_taoIntervalTrialMeasure
     (A := A) (r := t) hab).congr ?_
   filter_upwards [] with x
   rw [abs_sub_comm]
 
-theorem bB (a t : ℝ) :
-    ap (Measure.dirac a) t =
+theorem taoTrialMeasurePotential_dirac (a t : ℝ) :
+    taoTrialMeasurePotential (Measure.dirac a) t =
       -Real.log |t - a| := by
-  simp [ap]
+  simp [taoTrialMeasurePotential]
 
-theorem br
+theorem taoTrialMeasurePotential_interval
     {A a b t : ℝ} (hA : 0 ≤ A) (hab : a ≤ b) :
-    ap (av A a b) t =
+    taoTrialMeasurePotential (taoIntervalTrialMeasure A a b) t =
       A * (∫ s in a..b, -Real.log |t - s|) := by
-  unfold ap av
+  unfold taoTrialMeasurePotential taoIntervalTrialMeasure
   rw [integral_smul_measure, ENNReal.toReal_ofReal hA]
   have hset :
       (∫ s, Real.log |t - s| ∂volume.restrict (Icc a b)) =
@@ -1785,50 +1785,50 @@ theorem br
   simp only [smul_eq_mul]
   ring
 
-theorem bK
+theorem taoTrialMeasurePotential_add
     {nu mu : Measure ℝ} {t : ℝ}
     (hnu : Integrable (fun x : ℝ ↦ Real.log |t - x|) nu)
     (hmu : Integrable (fun x : ℝ ↦ Real.log |t - x|) mu) :
-    ap (nu + mu) t =
-      ap nu t + ap mu t := by
-  unfold ap
+    taoTrialMeasurePotential (nu + mu) t =
+      taoTrialMeasurePotential nu t + taoTrialMeasurePotential mu t := by
+  unfold taoTrialMeasurePotential
   rw [integral_add_measure hnu hmu]
   ring
 
-theorem bR : 0 ≤ an := by
-  norm_num [an]
+theorem taoCaseTwoA_nonnegative : 0 ≤ taoCaseTwoA := by
+  norm_num [taoCaseTwoA]
 
-theorem a1 (t : ℝ) :
+theorem integrable_log_t_sub_taoCaseTwoTrialMeasure (t : ℝ) :
     Integrable (fun x : ℝ ↦ Real.log |t - x|)
-      ah := by
-  unfold ah
+      taoCaseTwoTrialMeasure := by
+  unfold taoCaseTwoTrialMeasure
   apply Integrable.add_measure
   · apply integrable_dirac
     finiteness
-  · exact aH
-      ax
+  · exact integrable_log_t_sub_taoIntervalTrialMeasure
+      tao_case_two_leftEndpoint_le_upperEdge
 
-theorem a6 (r : ℝ) :
+theorem integrable_log_sub_taoCaseTwoTrialMeasure (r : ℝ) :
     Integrable (fun x : ℝ ↦ Real.log |x - r|)
-      ah := by
-  refine (a1 r).congr ?_
+      taoCaseTwoTrialMeasure := by
+  refine (integrable_log_t_sub_taoCaseTwoTrialMeasure r).congr ?_
   filter_upwards [] with x
   rw [abs_sub_comm]
 
-theorem bx {t : ℝ} (ht : 0 < t) :
-    ap ah t =
-      ac t := by
+theorem taoCaseTwoTrialMeasure_potential {t : ℝ} (ht : 0 < t) :
+    taoTrialMeasurePotential taoCaseTwoTrialMeasure t =
+      taoCaseTwoPotential t := by
   have hdirac : Integrable (fun x : ℝ ↦ Real.log |t - x|)
       (Measure.dirac 0) := integrable_dirac (by finiteness)
-  have hinterval := aH
-    (A := an) (t := t) ax
-  rw [ah,
-    bK hdirac hinterval,
-    bB,
-    br bR
-      ax]
+  have hinterval := integrable_log_t_sub_taoIntervalTrialMeasure
+    (A := taoCaseTwoA) (t := t) tao_case_two_leftEndpoint_le_upperEdge
+  rw [taoCaseTwoTrialMeasure,
+    taoTrialMeasurePotential_add hdirac hinterval,
+    taoTrialMeasurePotential_dirac,
+    taoTrialMeasurePotential_interval taoCaseTwoA_nonnegative
+      tao_case_two_leftEndpoint_le_upperEdge]
   rw [sub_zero, abs_of_pos ht]
-  rw [aM]
+  rw [intervalDensityPotential_eq_primitive]
   rfl
 
 end
@@ -1844,29 +1844,29 @@ namespace WangTrial
 
 noncomputable section
 
-theorem aO
-    {t0 : ℝ} (ht0 : aK ≤ t0) :
+theorem taoCaseTwoTrialMeasure_potential_neg
+    {t0 : ℝ} (ht0 : taoCaseTwoCenterFloor ≤ t0) :
     ∀ t ∈ Icc (t0 - 1) (t0 + 1),
-      ap ah t < 0 := by
+      taoTrialMeasurePotential taoCaseTwoTrialMeasure t < 0 := by
   intro t ht
-  have hfloor := ba ht0 ht
+  have hfloor := tao_case_two_center_interval_mem_floor ht0 ht
   have htPos : 0 < t := by
-    unfold au at hfloor
+    unfold taoCaseTwoFloor at hfloor
     norm_num at hfloor ⊢
     linarith
-  rw [bx htPos]
-  exact bj t hfloor
+  rw [taoCaseTwoTrialMeasure_potential htPos]
+  exact taoCaseTwoPotential_neg_of_floor_le t hfloor
 
-theorem a8
+theorem ae_taoCaseTwoTrialMeasure_source_support
     {t0 : ℝ} (ht0Upper : t0 ≤ taoUpperEdge) :
-    ∀ᵐ s ∂ah,
+    ∀ᵐ s ∂taoCaseTwoTrialMeasure,
       s = 0 ∨ s ∈ Ioc (t0 - 1) taoUpperEdge := by
-  filter_upwards [bG] with s hs
+  filter_upwards [ae_taoCaseTwoTrialMeasure_mem] with s hs
   rcases hs with rfl | hs
   · exact Or.inl rfl
   · refine Or.inr ⟨?_, hs.2⟩
-    have hgap : taoUpperEdge < ab + 1 := by
-      linarith [ay]
+    have hgap : taoUpperEdge < taoCaseTwoLeftEndpoint + 1 := by
+      linarith [tao_case_two_upperEdge_sub_leftEndpoint_lt_one]
     linarith [hs.1, ht0Upper, hgap]
 
 end
@@ -1879,30 +1879,30 @@ open MeasureTheory Set WangTrial
 
 theorem OMA.solution : OMA.R_Erdos1038_erdos_1038_parts_ii_R1_H2_R1.H3 := by
   intro a ha ha₁
-  let ν := ah
-  have hc : aK ≤ a + 1 := by
-    unfold aK
+  let ν := taoCaseTwoTrialMeasure
+  have hc : taoCaseTwoCenterFloor ≤ a + 1 := by
+    unfold taoCaseTwoCenterFloor
     linarith
   have hM : a + 1 ≤ taoUpperEdge := by
     unfold taoUpperEdge
     have := Real.one_le_sqrt.mpr (show (1 : ℝ) ≤ 2 by norm_num)
     linarith
-  refine ⟨ν, inferInstanceAs (IsFiniteMeasure ah), ?_, ?_, ?_⟩
+  refine ⟨ν, inferInstanceAs (IsFiniteMeasure taoCaseTwoTrialMeasure), ?_, ?_, ?_⟩
   · intro he
-    have hpos := aO hc (a + 1)
+    have hpos := taoCaseTwoTrialMeasure_potential_neg hc (a + 1)
       (show a + 1 ∈ Icc (a + 1 - 1) (a + 1 + 1) by constructor <;> linarith)
-    change ah = 0 at he
-    simp [ap, he] at hpos
+    change taoCaseTwoTrialMeasure = 0 at he
+    simp [taoTrialMeasurePotential, he] at hpos
   · apply MeasureTheory.ae_iff.mp
-    filter_upwards [a8 hM] with s hs
+    filter_upwards [ae_taoCaseTwoTrialMeasure_source_support hM] with s hs
     change s ∈ ({0} ∪ Icc a (2 * Real.sqrt 2) : Set ℝ)
     rcases hs with rfl | hs
     · exact Or.inl rfl
     · exact Or.inr ⟨by linarith [hs.1], hs.2⟩
   · intro t ht
     have ht0 : t ≠ 0 := by have := ht.1; linarith
-    refine ⟨bw ht0, a6 t, ?_⟩
-    have hneg := aO hc t
+    refine ⟨taoCaseTwoTrialMeasure_singleton ht0, integrable_log_sub_taoCaseTwoTrialMeasure t, ?_⟩
+    have hneg := taoCaseTwoTrialMeasure_potential_neg hc t
       (show t ∈ Icc (a + 1 - 1) (a + 1 + 1) by constructor <;> linarith [ht.1, ht.2])
     change -(∫ s, Real.log |t - s| ∂ν) < 0 at hneg
     simp_rw [abs_sub_comm t] at hneg

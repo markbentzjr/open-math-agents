@@ -1,5 +1,7 @@
 import OMAStatements.S_mo_370753
+import Mathlib
 
+namespace OMA.P_mo_370753
 
 private theorem fill : ∀ (m : ℕ) (capacity : Fin m → ℕ) (total : ℕ),
     total ≤ ∑ i, capacity i →
@@ -28,7 +30,10 @@ private theorem fill : ∀ (m : ℕ) (capacity : Fin m → ℕ) (total : ℕ),
       · simp [first]
       · simpa using hcap j
 
-theorem OMA.solution : type_of% @OMA.S_mo_370753.main := by
+private theorem main : ∀ (m ants deadline : ℕ) (length : Fin m → ℕ), (∀ i, 0 < length i) →
+    ((∃ count : Fin m → ℕ, (∑ i, count i) = ants ∧
+      ∀ i, 0 < count i → length i + count i - 1 ≤ deadline) ↔
+    ants ≤ ∑ i, (deadline + 1 - length i)) := by
   intro m ants deadline length _
   constructor
   · rintro ⟨count, hsum, hbound⟩
@@ -44,3 +49,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_370753.main := by
     refine ⟨count, hsum, fun i hi ↦ ?_⟩
     have := hcap i
     omega
+
+end OMA.P_mo_370753
+
+theorem OMA.solution : type_of% @OMA.S_mo_370753.main := OMA.P_mo_370753.main
