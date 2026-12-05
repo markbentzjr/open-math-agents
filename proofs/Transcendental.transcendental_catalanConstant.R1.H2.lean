@@ -1,0 +1,4 @@
+import OMAReductions.R_Transcendental_transcendental_catalanConstant_R1
+
+theorem OMA.solution : OMA.R_Transcendental_transcendental_catalanConstant_R1.H2 :=
+  OMA.R_Transcendental_transcendental_catalanConstant_R1.transfer_is_proved
