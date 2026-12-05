@@ -1,0 +1,4 @@
+import OMAReductions.R_Erdos695_erdos_695_variants_upperBound_R2
+
+theorem OMA.solution : OMA.R_Erdos695_erdos_695_variants_upperBound_R2.H2 :=
+  OMA.R_Erdos695_erdos_695_variants_upperBound_R2.dyadicInterpolation
