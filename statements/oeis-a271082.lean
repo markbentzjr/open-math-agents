@@ -41,7 +41,7 @@ def twoAdicExponent (n : ℕ) : ℕ :=
 
 /-- The fully accelerated Collatz step used to produce the odd trajectory. -/
 def compressedOddStep (x : ℕ) : ℕ :=
-  (3 * x + 1) / 2 ^ twoAdicExponent (3 * x + 1)
+  (3 * x + 1) / (2 ^ twoAdicExponent (3 * x + 1))
 
 /-- `es` is the exact list of division exponents along the accelerated odd Collatz trajectory
 of `x`, stopping at the first arrival at `1`. -/
