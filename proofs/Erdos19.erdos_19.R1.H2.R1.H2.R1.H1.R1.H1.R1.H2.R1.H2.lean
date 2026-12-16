@@ -3288,3 +3288,4 @@ theorem OMA.solution : OMA.R_Erdos19_erdos_19_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1.H
   exact OMA.oma_parent_e19_dead_mate_proof n r K hr gap pack witness size linear degree large disorder nonsplit tri
     m L R U lk rk il ir apart matched sub um lm lo ro count total band weight
     ⟨i, j, ij, hdisj, fun x hx => (hdead x hx).1⟩
+
