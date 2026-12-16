@@ -1925,3 +1925,4 @@ theorem vendoredParent : OMA.R_Erdos470_erdos_470_variants_odd_weird_10_pow_21_R
 the reduction-step implication follows by ignoring its connective premise. -/
 theorem OMA.solution : OMA.R_Erdos470_erdos_470_variants_odd_weird_10_pow_21_R1_H1_R2_H3_R1_H4_R2_H4_R1_H1_R1_H4_R1_H2_R1_H4_R1_H3_R1_H4_R1_H2_R1_H3_R3_H3_R1_H1_R1_H2_R1_H3_R1.H1 :=
   fun _ => vendoredParent
+
