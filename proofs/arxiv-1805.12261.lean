@@ -1,6 +1,4 @@
 import OMAStatements.S_arxiv_1805_12261
-import Mathlib
-
 namespace OMA.P1805
 
 open OMA.S_arxiv_1805_12261
@@ -15,10 +13,6 @@ theorem ad_zero (E : A) : adjoint E 0 = 0 := by
 
 theorem ad_mul (E a b : A) : adjoint E (a * b) = adjoint E a * b + a * adjoint E b := by
   unfold adjoint; noncomm_ring
-
-theorem ad_nsmul (E a : A) (n : ℕ) : adjoint E (n • a) = n • adjoint E a := by
-  unfold adjoint
-  rw [smul_sub, mul_smul_comm, smul_mul_assoc]
 
 theorem ad_sum {ι : Type*} (E : A) (s : Finset ι) (f : ι → A) :
     adjoint E (∑ i ∈ s, f i) = ∑ i ∈ s, adjoint E (f i) := by
