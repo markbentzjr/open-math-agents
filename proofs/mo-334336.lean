@@ -7,11 +7,6 @@ namespace OMA.P_mo_334336
 
 universe w
 
-lemma pt_ne {K : Type w} [Field K] (a : K) : Ideal.span {X - C a} ≠ (⊤ : Ideal K[X]) := by
-  rw [← ker_evalRingHom]
-  exact (RingHom.ker_isMaximal_of_surjective (evalRingHom a)
-    (fun b => ⟨C b, by simp⟩)).ne_top
-
 lemma pt_max {K : Type w} [Field K] (a : K) : (Ideal.span {X - C a} : Ideal K[X]).IsMaximal := by
   rw [← ker_evalRingHom]
   exact RingHom.ker_isMaximal_of_surjective (evalRingHom a) (fun b => ⟨C b, by simp⟩)
@@ -47,7 +42,7 @@ lemma card_spec : #(PrimeSpectrum ℂ[X]) ≤ 𝔠 := by
 
 end OMA.P_mo_334336
 
-open OMA.P_mo_334336 in
+open OMA.P_mo_334336
 theorem OMA.solution : type_of% @OMA.S_mo_334336.main := by
   refine ⟨?_, ?_⟩
   · intro K _ _ _ hK
