@@ -1,6 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R6_H2_R3_H2_R1_H3_R2_H1_R1
 import Mathlib
-
 -- Proof of step Erdos1052.erdos_1052.R6.H2.R3.H2.R1.H3.R2.H1.R1.H3
 -- Credit: @YevhenDiachenko0 (assembly). The lemmas below, including finite_of_primeFactors_card, are copied
 -- verbatim from reductions/Erdos1052.erdos_1052.R6.H3.R3.lean on main (author @joffewilliam), whose
@@ -124,69 +123,6 @@ lemma prod_primeFactors_pow_self {n : ℕ} (hn : n ≠ 0) :
     ∏ p ∈ n.primeFactors, p ^ n.factorization p = n :=
   (eq_ppart_of_mem_udiv (self_mem_udiv hn)).symm
 
-lemma two_dvd_of_isUnitaryPerfect {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
-    2 ∣ n := by
-  have hprod := prod_unitary_eq_two_mul hn
-  have hpos := hn.2
-  by_contra h2
-  have hnot2 : 2 ∉ n.primeFactors := fun hm => h2 (Nat.dvd_of_mem_primeFactors hm)
-  have hcard : n.primeFactors.card ≤ 1 := by
-    have hfac := congrArg (fun m => m.factorization 2) hprod
-    rw [Nat.factorization_prod (fun _ _ => by positivity), Finsupp.finsetSum_apply,
-      Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hpos.ne', Finsupp.add_apply,
-      Nat.prime_two.factorization_self, Nat.factorization_eq_zero_of_not_dvd h2, add_zero] at hfac
-    have hle : ∑ _p ∈ n.primeFactors, 1 ≤
-        ∑ p ∈ n.primeFactors, (1 + p ^ n.factorization p).factorization 2 := by
-      refine Finset.sum_le_sum fun p hp => ?_
-      have hpp := Nat.prime_of_mem_primeFactors hp
-      have hp2 : p ≠ 2 := fun he => hnot2 (he ▸ hp)
-      obtain ⟨k, hk⟩ := (hpp.odd_of_ne_two hp2).pow (n := n.factorization p)
-      exact (Nat.prime_two.dvd_iff_one_le_factorization (by positivity)).mp ⟨k + 1, by omega⟩
-    simpa [hfac] using hle
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hcard with h0 | h1
-  · have hpe : n.primeFactors = ∅ := Finset.card_eq_zero.mp h0
-    have hn1 : n = 1 := by
-      have hself := prod_primeFactors_pow_self hpos.ne'
-      rw [hpe, Finset.prod_empty] at hself
-      exact hself.symm
-    rw [hpe, Finset.prod_empty, hn1] at hprod
-    omega
-  · obtain ⟨p, hp⟩ := Finset.card_eq_one.mp h1
-    have hpe : p ^ n.factorization p = n := by
-      have hself := prod_primeFactors_pow_self hpos.ne'
-      rw [hp, Finset.prod_singleton] at hself
-      exact hself
-    rw [hp, Finset.prod_singleton] at hprod
-    rw [hpe] at hprod
-    have hge2 : 2 ≤ n := by
-      have hpm : p ∈ n.primeFactors := by rw [hp]; simp
-      have := (Nat.prime_of_mem_primeFactors hpm).two_le
-      have := Nat.le_of_dvd hpos (Nat.dvd_of_mem_primeFactors hpm)
-      omega
-    omega
-
-lemma card_odd_le_a_add_one {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
-    (n.primeFactors.erase 2).card ≤ n.factorization 2 + 1 := by
-  have h2mem : 2 ∈ n.primeFactors :=
-    Nat.mem_primeFactors.mpr ⟨Nat.prime_two, two_dvd_of_isUnitaryPerfect hn, hn.2.ne'⟩
-  have hprod := prod_unitary_eq_two_mul hn
-  have hfac := congrArg (fun m => m.factorization 2) hprod
-  rw [Nat.factorization_prod (fun _ _ => by positivity), Finsupp.finsetSum_apply,
-    Nat.factorization_mul (by decide : (2 : ℕ) ≠ 0) hn.2.ne', Finsupp.add_apply,
-    Nat.prime_two.factorization_self,
-    ← Finset.add_sum_erase _ (fun p => (1 + p ^ n.factorization p).factorization 2) h2mem] at hfac
-  have hle : (n.primeFactors.erase 2).card ≤
-      ∑ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p).factorization 2 := by
-    have h1 : ∑ _p ∈ n.primeFactors.erase 2, 1 ≤
-        ∑ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p).factorization 2 := by
-      refine Finset.sum_le_sum fun p hp => ?_
-      have hpp := Nat.prime_of_mem_primeFactors (Finset.mem_erase.mp hp).2
-      have hp2 : p ≠ 2 := (Finset.mem_erase.mp hp).1
-      obtain ⟨k, hk⟩ := (hpp.odd_of_ne_two hp2).pow (n := n.factorization p)
-      exact (Nat.prime_two.dvd_iff_one_le_factorization (by positivity)).mp ⟨k + 1, by omega⟩
-    simpa using h1
-  omega
-
 lemma finite_finsets_prod_one_add_inv (k : ℕ) : ∀ r : ℝ,
     {T : Finset ℕ | T.card = k ∧ (∀ q ∈ T, 0 < q) ∧ ∏ q ∈ T, (1 + (q : ℝ)⁻¹) = r}.Finite := by
   induction k with
@@ -288,21 +224,6 @@ lemma finite_of_primeFactors_card (k : ℕ) :
   · dsimp only
     rw [Finset.prod_image (fun p hp q hq h => hinj hp hq h)]
     exact hself
-
-lemma finite_of_v2_le (B : ℕ) :
-    {n : ℕ | Erdos1052.IsUnitaryPerfect n ∧ n.factorization 2 ≤ B}.Finite := by
-  have hfin : (⋃ k ∈ Finset.range (B + 3),
-      {n : ℕ | Erdos1052.IsUnitaryPerfect n ∧ n.primeFactors.card = k}).Finite :=
-    Set.Finite.biUnion (Finset.finite_toSet _) fun k _ => finite_of_primeFactors_card k
-  refine hfin.subset ?_
-  rintro n ⟨hn, hle⟩
-  have h2mem : 2 ∈ n.primeFactors :=
-    Nat.mem_primeFactors.mpr ⟨Nat.prime_two, two_dvd_of_isUnitaryPerfect hn, hn.2.ne'⟩
-  have hcard_eq : (n.primeFactors.erase 2).card + 1 = n.primeFactors.card :=
-    Finset.card_erase_add_one h2mem
-  have hodd := card_odd_le_a_add_one hn
-  simp only [Set.mem_iUnion, Finset.mem_range, Set.mem_ofPred_eq]
-  exact ⟨n.primeFactors.card, by omega, hn, rfl⟩
 
 /- ### Section 4: Assembly -/
 
