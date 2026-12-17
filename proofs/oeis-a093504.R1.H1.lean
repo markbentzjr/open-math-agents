@@ -62,28 +62,6 @@ theorem isPrB_complete {q : ℕ} (hq : q.Prime) (hl : q < 65536) : isPrB q = tru
   · simp only [h256, hl, if_true, if_false, Nat.beq_eq]
     rw [← hF1]; exact gcd_of_prime hq (by omega)
 
-theorem isPrB_iff {q : ℕ} (hl : q < 65536) : isPrB q = true ↔ q.Prime :=
-  ⟨isPrB_sound, fun h => isPrB_complete h hl⟩
-
-/-- Number of primes below `x` (by the test). -/
-def cntB : ℕ → ℕ
-  | 0 => 0
-  | k + 1 => cntB k + if isPrB k then 1 else 0
-
-theorem count_eq_cntB : ∀ x, x ≤ 65536 → Nat.count Nat.Prime x = cntB x
-  | 0, _ => by simp [cntB]
-  | k + 1, hx => by
-    rw [Nat.count_succ, cntB, count_eq_cntB k (by omega)]
-    congr 1
-    by_cases h : k.Prime
-    · simp [h, isPrB_complete h (by omega)]
-    · have : isPrB k = false := by
-        cases e : isPrB k
-        · rfl
-        · exact absurd (isPrB_sound e) h
-      simp [h, this]
-
-
 open OMA.S_oeis_a093504
 
 theorem isPrB_complete' {q : ℕ} (hq : q.Prime) (hl : q < 401 * 401) : isPrB q = true := by
