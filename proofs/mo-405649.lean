@@ -17,61 +17,6 @@ variable {O Γ₀ : Type*} [CommRing O] [LinearOrderedCommGroupWithZero Γ₀]
 variable {p : ℕ} [Fact p.Prime] [Fact ¬ IsUnit (p : O)]
 variable [IsAdicComplete (Ideal.span {(p : O)}) O]
 
-private noncomputable def sharpCoordinate (a : PreTilt O p) (n : ℕ) : O :=
-  (((frobeniusEquiv (PreTilt O p) p).symm^[n]) a).untilt
-
-private theorem sharpCoordinate_spec (a : PreTilt O p) (n : ℕ) :
-    sharpCoordinate a (n + 1) ^ p = sharpCoordinate a n := by
-  rw [sharpCoordinate, ← map_pow, Function.iterate_succ_apply']
-  change ((frobeniusEquiv (PreTilt O p) p)
-    ((frobeniusEquiv (PreTilt O p) p).symm
-      (((frobeniusEquiv (PreTilt O p) p).symm^[n]) a))).untilt = sharpCoordinate a n
-  rw [RingEquiv.apply_symm_apply]
-  rfl
-
-private theorem sharpCoordinate_mod_p (a : PreTilt O p) (n : ℕ) :
-    Ideal.Quotient.mk (Ideal.span {(p : O)}) (sharpCoordinate a n) = PreTilt.coeff n a := by
-  simp only [sharpCoordinate, PreTilt.mk_untilt_eq_coeff_zero,
-    PreTilt.coeff_iterate_frobeniusEquiv_symm, zero_add]
-
-/-- This is the compatible-power-sequence description of the integral tilt used by Scholze.
-Its zeroth projection is the canonical untilt. -/
-noncomputable def compatiblePowerSequenceEquiv :
-    PreTilt O p ≃ {z : ℕ → O // ∀ n, z (n + 1) ^ p = z n} := by
-  let φ : PreTilt O p → {z : ℕ → O // ∀ n, z (n + 1) ^ p = z n} :=
-    fun a => ⟨sharpCoordinate a, sharpCoordinate_spec a⟩
-  apply Equiv.ofBijective φ
-  constructor
-  · intro a b hab
-    apply Perfection.ext
-    intro n
-    change PreTilt.coeff n a = PreTilt.coeff n b
-    rw [← sharpCoordinate_mod_p, ← sharpCoordinate_mod_p]
-    exact congrArg (fun s => Ideal.Quotient.mk (Ideal.span {(p : O)}) (s.val n)) hab
-  · intro s
-    let I : Ideal O := Ideal.span {(p : O)}
-    let a : PreTilt O p := ⟨fun k => Ideal.Quotient.mk I (s.val k), fun k => by
-      rw [← map_pow, s.property k]⟩
-    have hpow (k n : ℕ) : s.val (k + n) ^ (p ^ n) = s.val k := by
-      induction n with
-      | zero => simp
-      | succ n ih => rw [pow_succ', pow_mul, ← Nat.add_assoc, s.property, ih]
-    use a
-    apply Subtype.ext
-    funext k
-    change Perfection.teichmuller p I (((frobeniusEquiv (PreTilt O p) p).symm^[k]) a) = s.val k
-    apply Perfection.teichmuller_spec
-    intro n
-    refine ⟨s.val (k + n), ?_, ?_⟩
-    · change Ideal.Quotient.mk I (s.val (k + n)) =
-        PreTilt.coeff n (((frobeniusEquiv (PreTilt O p) p).symm^[k]) a)
-      rw [PreTilt.coeff_iterate_frobeniusEquiv_symm, Nat.add_comm n k]
-      rfl
-    · rw [hpow]
-
-theorem compatiblePowerSequenceEquiv_zero (a : PreTilt O p) :
-    ((compatiblePowerSequenceEquiv a).val 0) = a.untilt := rfl
-
 private theorem eventually_dvd_sub_partial_sum {ι : Type*} {π : PreTilt O p}
     {terms : ι → PreTilt O p} {b : PreTilt O p} (h : AdicSum π terms b) (n : ℕ) :
     ∀ᶠ s : Finset ι in atTop, π ^ n ∣ b - ∑ i ∈ s, terms i := by
@@ -279,5 +224,5 @@ theorem large_value_bound (v : Valuation O Γ₀) (hO : ∀ t, v t ≤ 1)
 
 end OMA.S_mo_405649
 
-theorem OMA.solution : type_of% @OMA.S_mo_405649.main := by
-  exact @OMA.S_mo_405649.large_value_bound
+theorem OMA.solution : type_of% @OMA.S_mo_405649.main :=
+  @OMA.S_mo_405649.large_value_bound
