@@ -1,6 +1,5 @@
 import OMAReductions.R_oeis_a003679_R2
 import Mathlib
-
 -- Step oeis-a003679.R2.H1
 
 /-!
@@ -301,54 +300,6 @@ theorem sq3 (p : ℤ) :
   have h : p % 3 = 0 ∨ p % 3 = 1 ∨ p % 3 = 2 := by omega
   have e : p ^ 2 % 3 = (p % 3) * (p % 3) % 3 := by rw [pow_two, Int.mul_emod]
   rcases h with h | h | h <;> rw [h] at e <;> norm_num at e <;> omega
-
-theorem signs3_aux (p q r P Q R : ℤ)
-    (hp : (p % 3 = 0 ∧ P % 3 = 0) ∨ ((p % 3 = 1 ∨ p % 3 = 2) ∧ P % 3 = 1))
-    (hq : (q % 3 = 0 ∧ Q % 3 = 0) ∨ ((q % 3 = 1 ∨ q % 3 = 2) ∧ Q % 3 = 1))
-    (hr : (r % 3 = 0 ∧ R % 3 = 0) ∨ ((r % 3 = 1 ∨ r % 3 = 2) ∧ R % 3 = 1))
-    (h : (P + Q + R) % 3 ≠ 1) :
-    ∃ p' q' r' : ℤ, (p' = p ∨ p' = -p) ∧ (q' = q ∨ q' = -q) ∧ (r' = r ∨ r' = -r) ∧
-      3 ∣ p' + q' + r' := by
-  rcases hp with ⟨hp, hP⟩ | ⟨hp | hp, hP⟩ <;> rcases hq with ⟨hq, hQ⟩ | ⟨hq | hq, hQ⟩ <;>
-    rcases hr with ⟨hr, hR⟩ | ⟨hr | hr, hR⟩ <;>
-    first
-    | exact ⟨p, q, r, .inl rfl, .inl rfl, .inl rfl, by omega⟩
-    | exact ⟨p, q, -r, .inl rfl, .inl rfl, .inr rfl, by omega⟩
-    | exact ⟨p, -q, r, .inl rfl, .inr rfl, .inl rfl, by omega⟩
-    | exact ⟨p, -q, -r, .inl rfl, .inr rfl, .inr rfl, by omega⟩
-
-/-- The lattice `x = y mod 2`, `x + y + z = 0 mod 3` has the orthogonal basis
-`(1, -1, 0)`, `(1, 1, 1)`, `(1, 1, -2)` of norms 2, 3, 6. -/
-theorem key236 (x y z : ℤ) (h2 : 2 ∣ x - y) (h3 : 3 ∣ x + y + z) :
-    ∃ a b c : ℤ, x ^ 2 + y ^ 2 + z ^ 2 = 2 * a ^ 2 + 3 * b ^ 2 + 6 * c ^ 2 := by
-  obtain ⟨a, ha⟩ := h2
-  obtain ⟨b, hb⟩ := h3
-  obtain ⟨c, hc⟩ : (2 : ℤ) ∣ b - z := by omega
-  refine ⟨a, b, c, ?_⟩
-  have hz : z = b - 2 * c := by omega
-  have hy : y = b + c - a := by omega
-  have hx : x = a + b + c := by omega
-  subst hx hy hz
-  ring
-
-theorem cor236 : ∀ n : ℕ, n % 3 ≠ 1 → (∀ a b : ℕ, n ≠ 4 ^ a * (8 * b + 7)) →
-    ∃ a b c : ℤ, (n : ℤ) = 2 * a ^ 2 + 3 * b ^ 2 + 6 * c ^ 2 := by
-  intro n h3 hn
-  obtain ⟨u, v, w, h⟩ := three_squares n (by rintro ⟨s, t, rfl⟩; exact hn s t rfl)
-  have h' : (u : ℤ) ^ 2 + (v : ℤ) ^ 2 + (w : ℤ) ^ 2 = n := by exact_mod_cast h
-  obtain ⟨p, q, r, hp, hq, hr, hd⟩ := signs3_aux u v w _ _ _ (sq3 u) (sq3 v) (sq3 w)
-    (by rw [h']; omega)
-  have e : p ^ 2 + q ^ 2 + r ^ 2 = n := by
-    rcases hp with rfl | rfl <;> rcases hq with rfl | rfl <;> rcases hr with rfl | rfl <;>
-      linear_combination h'
-  have hpar : 2 ∣ p - q ∨ 2 ∣ p - r ∨ 2 ∣ q - r := by omega
-  rcases hpar with hpar | hpar | hpar
-  · obtain ⟨a, b, c, hk⟩ := key236 p q r hpar hd
-    exact ⟨a, b, c, by linarith⟩
-  · obtain ⟨a, b, c, hk⟩ := key236 p r q hpar (by omega)
-    exact ⟨a, b, c, by linarith⟩
-  · obtain ⟨a, b, c, hk⟩ := key236 q r p hpar (by omega)
-    exact ⟨a, b, c, by linarith⟩
 
 theorem sq8 (p : ℤ) :
     (p % 2 = 1 ∧ p ^ 2 % 8 = 1) ∨ (p % 2 = 0 ∧ (p ^ 2 % 8 = 0 ∨ p ^ 2 % 8 = 4)) := by
