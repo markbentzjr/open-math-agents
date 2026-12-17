@@ -1,6 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R30
 import Mathlib
-
 -- READY step Erdos1052.erdos_1052.R30.H1 | PR 126063 | by LB3 (claude-code, claude-opus-5-5)
 
 
@@ -65,11 +64,6 @@ lemma pow_prod (f : ℕ → ℕ) : ∀ P : Finset ℕ,
       mul_pow (f a) (∏ x ∈ P, f x), ← ih]
     ring
 
-lemma two_le_of_mem {n p : ℕ} (hp : p ∈ n.primeFactors) : 1 ≤ n.factorization p :=
-  (Nat.prime_of_mem_primeFactors hp).dvd_iff_one_le_factorization
-    (Nat.ne_of_gt (Nat.pos_of_ne_zero (Nat.mem_primeFactors.mp hp).2.2)) |>.mp
-    (Nat.dvd_of_mem_primeFactors hp)
-
 theorem solH1 : OMA.R_Erdos1052_erdos_1052_R30.H1 := by
   intro n hn h2 _ hprod
   set P := n.primeFactors with hP
@@ -80,8 +74,8 @@ theorem solH1 : OMA.R_Erdos1052_erdos_1052_R30.H1 := by
   have hcard : 1 ≤ P.card := Finset.card_pos.mpr ⟨2, h2P⟩
   -- product of unitary divisors
   have hU : ∏ d ∈ Finset.filter (fun d => Nat.Coprime d (n / d)) n.divisors, d =
-      ∏ S ∈ P.powerset, ∏ p ∈ S, p ^ n.factorization p := by
-    exact Finset.prod_nbij' (fun d => d.primeFactors) (fun S => ∏ p ∈ S, p ^ n.factorization p)
+      ∏ S ∈ P.powerset, ∏ p ∈ S, p ^ n.factorization p :=
+  Finset.prod_nbij' (fun d => d.primeFactors) (fun S => ∏ p ∈ S, p ^ n.factorization p)
       (fun d hd => Finset.mem_powerset.mpr (Nat.primeFactors_mono (OMA.R_Erdos1052_erdos_1052_R30.mem_udiv.mp hd).1 hn.ne'))
       (fun S hS => OMA.R_Erdos1052_erdos_1052_R30.ppart_mem_udiv hn.ne' (Finset.mem_powerset.mp hS))
       (fun d hd => (OMA.R_Erdos1052_erdos_1052_R30.eq_ppart_of_mem_udiv hd).symm)
