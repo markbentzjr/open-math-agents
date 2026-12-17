@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_451733
 import Mathlib
-
 namespace OMA.W2690
 
 open Polynomial IntermediateField
@@ -28,16 +27,6 @@ theorem cnt_eq {K L : Type} [Field K] [Field L] [Algebra K L] (f : K[X]) (hf : f
     have := congrArg (algebraMap E L) y.2
     rw [← aeval_algebraMap_apply] at this
     simpa using this
-
-theorem card_iso {K L : Type} [Field K] [Field L] [Algebra K L] (f : K[X])
-    (E E' : IntermediateField K L) (e : E ≃ₐ[K] E') :
-    Nat.card {y : E // aeval y f = 0} = Nat.card {y : E' // aeval y f = 0} := by
-  apply Nat.card_congr
-  refine e.toEquiv.subtypeEquiv ?_
-  intro y
-  change _ ↔ aeval (e y) f = 0
-  rw [aeval_algEquiv, AlgHom.comp_apply]
-  simp
 
 theorem card_aut {K L : Type} [Field K] [Field L] [Algebra K L] (f : K[X]) (hirr : Irreducible f)
     (α : L) (hα : aeval α f = 0) :
