@@ -93,26 +93,6 @@ private lemma soft_rows (k : ℕ) (x : G k) :
   rw [Finset.mul_sum]
   simp_rw [hh,Finset.sum_add_distrib,count]
   simp
-private lemma new_norm (k : ℕ) : ((Fintype.card (G k):ℝ)+2)/3 ≤ op (soft 1 (ternary k)) := by
-  let n : ℝ := Fintype.card (G k)
-  let B := soft 1 (ternary k)
-  let v : EuclideanSpace ℝ (G k) := WithLp.toLp 2 (fun _ => 1)
-  have hn : 0<n := by dsimp [n];positivity
-  have hv : ‖v‖^2=n := by rw [EuclideanSpace.real_norm_sq_eq];simp [v,n]
-  have h : inner ℝ v (B.toEuclideanLin v) ≤ op B*‖v‖^2 :=
-    calc _ ≤ ‖v‖*‖B.toEuclideanLin v‖ := real_inner_le_norm _ _
-         _ ≤ ‖v‖*(op B*‖v‖) := mul_le_mul_of_nonneg_left (B.toEuclideanLin.toContinuousLinearMap.le_opNorm _) (norm_nonneg _)
-         _ = _ := by ring
-  have hsum := Finset.sum_congr (rfl : (Finset.univ : Finset (G k))=Finset.univ) (fun x _ => soft_rows k x)
-  simp only [←Finset.mul_sum,Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,Finset.sum_ite_eq',Finset.mem_univ,if_true] at hsum
-  have he : inner ℝ v (B.toEuclideanLin v)=∑ x,∑ y,B x y := by
-    rw [EuclideanSpace.inner_eq_star_dotProduct]
-    simp [v,Matrix.toLpLin_apply,dotProduct,Matrix.mulVec]
-  rw [he,hv] at h
-  change 3*(∑ x,∑ y,B x y)=n*n+2*n at hsum
-  change (n+2)/3 ≤ op B
-  apply (le_of_mul_le_mul_right _ hn)
-  nlinarith only [h,hsum]
 end OMA.S_mo_319885
 namespace OMA.S_mo_319885
 open Matrix Finset
