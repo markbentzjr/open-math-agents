@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_419161
-import Mathlib
 -- Credit: @pankajarm
 namespace OMA.X217w8F
 
@@ -8,10 +7,6 @@ def zEnd (k G V : Type) [Field k] [Group G] [AddCommGroup V] [Module k V]
   toFun v := z • v
   map_add' := smul_add z
   map_smul' c v := (smul_comm c z v).symm
-
-theorem zEnd_apply (k G V : Type) [Field k] [Group G] [AddCommGroup V] [Module k V]
-    [DistribMulAction G V] [SMulCommClass k G V] (z : G) (v : V) :
-    zEnd k G V z v = z • v := rfl
 
 end OMA.X217w8F
 
