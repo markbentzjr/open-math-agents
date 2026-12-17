@@ -81,15 +81,6 @@ theorem obstruction (n a b c d F : ℕ) (k : ℝ) (kp : 0<k) (np : 0<n)
     nlinarith only [prod,cube,weight,mass]
   exact (mul_lt_mul_iff_left₀ (show 0<(n:ℝ)^3 by positivity)).mp merged
 
-/-- A rational sufficient cutoff, slightly below 1/9. -/
-theorem rational_cutoff (k : ℝ) (hk : 8/75≤k) : (1-Real.sqrt k)^3≤27*k^2 := by
-  have root : (16/49:ℝ)≤Real.sqrt k := (Real.le_sqrt (by norm_num) (by linarith)).mpr (by nlinarith)
-  have cube : StrictMono (fun x : ℝ => x^3) := Odd.strictMono_pow (n:=3) (by decide)
-  have bound := cube.monotone (show 1-Real.sqrt k≤1-16/49 by linarith)
-  have sq := pow_le_pow_left₀ (by norm_num : (0:ℝ)≤8/75) hk 2
-  nlinarith only [bound,sq]
-
-
 end Erdos101Neighbors
 
 open Finset EuclideanGeometry
