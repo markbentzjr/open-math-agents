@@ -37,7 +37,6 @@ private theorem residue_eq (b m s : ℕ) : b^(2^s)%m=residue b m s := by
     rw [pow_succ (2:ℕ) s,pow_mul,pow_two,Nat.mul_mod,ih]
     rfl
 
-abbrev P : ℕ := 59649589127497217
 abbrev Q : ℕ := 5704689200685129054721
 abbrev F : Finset ℕ := {3,5,7,19,31,223,607,3967,8191}
 abbrev rows : Finset (ℕ×ℕ×ℕ) := {(114689,14,7),(147457,36,18),(163841,40,20),
@@ -157,91 +156,9 @@ private theorem red_split {n z r : ℕ} {S : Finset ℕ} (D : Data n S)
   have square : z^2∣A := ⟨2*k,by rw [rep,hk];ring⟩
   exact csq ((mod_at Q (z^2) 12 r).symm.trans (Nat.mod_eq_zero_of_dvd square))
 namespace SeventeenPratt
-def modPow (m a : Nat) : Nat → Nat → Nat
-  | 0, _ => 1 % m
-  | fuel+1, e =>
-    if e=0 then 1 % m else
-      let r := modPow m a fuel (e/2)
-      (r*r*(a^(e%2))) % m
-theorem modPow_lt (m a fuel e : Nat) (hm : 0 < m) :
-    modPow m a fuel e < m := by
-  cases fuel with
-  | zero => exact Nat.mod_lt _ hm
-  | succ fuel =>
-    simp only [modPow]
-    split <;> exact Nat.mod_lt _ hm
-theorem modPow_modEq (m a fuel e : Nat) (he : e < 2^fuel) :
-    modPow m a fuel e ≡ a^e [MOD m] := by
-  induction fuel generalizing e with
-  | zero =>
-    have he0 : e=0 := by simpa using he
-    simp [he0,modPow,Nat.ModEq]
-  | succ fuel ih =>
-    by_cases he0 : e=0
-    · simp [he0,modPow,Nat.ModEq]
-    · have hh : e/2 < 2^fuel := by rw [pow_succ] at he; omega
-      let r := modPow m a fuel (e/2)
-      have hr : r ≡ a^(e/2) [MOD m] := ih (e/2) hh
-      simp only [modPow,if_neg he0]
-      change (r*r*a^(e%2))%m ≡ a^e [MOD m]
-      calc
-        (r*r*a^(e%2))%m ≡ r*r*a^(e%2) [MOD m] := by simp [Nat.ModEq]
-        _ ≡ a^(e/2)*a^(e/2)*a^(e%2) [MOD m] :=
-          (hr.mul hr).mul (Nat.ModEq.refl _)
-        _ ≡ a^e [MOD m] := by
-          rw [← pow_add,← pow_add]
-          have heq : e/2+e/2+e%2=e := by omega
-          rw [heq]
-theorem modPow_correct (m a fuel e : Nat) (hm : 0 < m) (he : e < 2^fuel) :
-    modPow m a fuel e = a^e % m := by
-  have h := modPow_modEq m a fuel e he
-  change modPow m a fuel e % m = a^e % m at h
-  rwa [Nat.mod_eq_of_lt (modPow_lt m a fuel e hm)] at h
-
-
-
-
-
-
-theorem certify (n g bits : ℕ) (fs : List ℕ) (hn : 1<n)
-    (power : n-1 < 2^bits) (decomp : fs.prod = n-1)
-    (primes : ∀ p ∈ fs, Nat.Prime p)
-    (check : modPow n g bits (n-1) = 1 ∧
-      fs.all (fun p => !(modPow n g bits ((n-1)/p) == 1)) = true) : n.Prime := by
-  have translate (e : ℕ) (he : e < 2^bits) :
-      (g : ZMod n)^e = 1 ↔ modPow n g bits e = 1 := by
-    rw [modPow_correct _ _ _ _ (by omega) he]
-    simpa only [Nat.cast_pow, Nat.cast_one, Nat.mod_eq_of_lt hn] using
-      (ZMod.natCast_eq_natCast_iff' (g^e) 1 n)
-  apply lucas_primality n (g : ZMod n) ((translate (n-1) power).mpr check.1)
-  intro p hp hd
-  rw [←decomp] at hd
-  obtain ⟨q,hq,d⟩ := (Prime.dvd_prod_iff hp.prime).mp hd
-  have eq := (Nat.prime_dvd_prime_iff_eq hp (primes q hq)).mp d
-  subst q
-  have test := List.all_eq_true.mp check.2 p hq
-  have notone : modPow n g bits ((n-1)/p) ≠ 1 := by simpa using test
-  exact fun h => notone ((translate _ (lt_of_le_of_lt (Nat.div_le_self _ _) power)).mp h)
-
-
-
 end SeventeenPratt
 
 
-
-private theorem prime2 : Nat.Prime 2 := by norm_num
-
-private theorem prime3 : Nat.Prime 3 := by norm_num
-
-private theorem prime5 : Nat.Prime 5 := by norm_num
-
-private theorem prime7 : Nat.Prime 7 := by norm_num
-
-private theorem prime13 : Nat.Prime 13 := by norm_num
-
-private theorem prime17 : Nat.Prime 17 := by norm_num
-
-private theorem prime23 : Nat.Prime 23 := by norm_num
 
 private theorem prime114689 : Nat.Prime 114689 := by norm_num
 
