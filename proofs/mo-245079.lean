@@ -406,11 +406,6 @@ noncomputable def coordYoneda (K : Type u) [CommRing K]
   left_inv f := (MvPolynomial.aeval_unique f).symm
   right_inv a := funext fun i => MvPolynomial.aeval_X a i
 
-theorem coordYoneda_natural (K : Type u) [CommRing K]
-    {A B : Type v} [CommRing A] [CommRing B] [Algebra K A] [Algebra K B]
-    (f : A →ₐ[K] B) (a : Coord K →ₐ[K] A) :
-    coordYoneda K B (f.comp a) = f ∘ coordYoneda K A a := rfl
-
 theorem affine_connected (K : Type u) [Field K] :
     ConnectedSpace (Spec (CommRingCat.of (Coord K))) := by
   infer_instance
@@ -426,26 +421,6 @@ theorem affine_smooth (K : Type u) [Field K] :
 def coordMul {A : Type v} [CommRing A] (a b : Fin 6 → A) : Fin 6 → A :=
   ![a 0 + b 0, a 1 + b 1, a 2 + b 2 + a 0 * b 1,
     a 3 + b 3, a 4 + b 4, a 5 + b 5 + a 3 * b 4]
-
-def matrixCoords {A : Type v} (M : Matrix (Fin 6) (Fin 6) A) : Fin 6 → A :=
-  ![M 0 1, M 1 2, M 0 2, M 3 4, M 4 5, M 3 5]
-
-theorem matrixCoords_blockMatrix {A : Type v} [CommRing A] (a : Fin 6 → A) :
-    matrixCoords (blockMatrix a) = a := by
-  funext i
-  fin_cases i <;> rfl
-
-theorem blockMatrix_injective {A : Type v} [CommRing A] :
-    Function.Injective (blockMatrix (A := A)) :=
-  Function.LeftInverse.injective matrixCoords_blockMatrix
-
-theorem range_blockMatrix_iff {A : Type v} [CommRing A]
-    (M : Matrix (Fin 6) (Fin 6) A) :
-    M ∈ Set.range blockMatrix ↔ blockMatrix (matrixCoords M) = M := by
-  constructor
-  · rintro ⟨a, rfl⟩
-    rw [matrixCoords_blockMatrix]
-  · exact fun h => ⟨matrixCoords M, h⟩
 
 theorem blockMatrix_mul {A : Type v} [CommRing A] (a b : Fin 6 → A) :
     blockMatrix (coordMul a b) = blockMatrix a * blockMatrix b := by
@@ -465,12 +440,6 @@ theorem blockMatrix_below {A : Type v} [CommRing A] (a : Fin 6 → A)
 theorem blockMatrix_diag {A : Type v} [CommRing A] (a : Fin 6 → A) (i : Fin 6) :
     blockMatrix a i i = 1 := by
   fin_cases i <;> rfl
-
-theorem blockMatrix_natural {A B : Type v} [CommRing A] [CommRing B]
-    (f : A →+* B) (a : Fin 6 → A) :
-    (blockMatrix a).map f = blockMatrix (f ∘ a) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [blockMatrix]
 
 end AffineModel
 
@@ -496,10 +465,6 @@ noncomputable def affinePoints (R : Type*) [CommRing R] [Algebra ℂ R] :
     (Coord ℂ →ₐ[ℂ] R) ≃ U R :=
   (coordYoneda ℂ R).trans coords.symm
 
-theorem affinePoints_natural {S : Type*} [CommRing S] [Algebra ℂ R] [Algebra ℂ S]
-    (f : R →ₐ[ℂ] S) (q : Coord ℂ →ₐ[ℂ] R) :
-    affinePoints S (f.comp q) = mapU f.toRingHom (affinePoints R q) := rfl
-
 def embedding (R : Type*) [CommRing R] : U R →* Matrix (Fin 6) (Fin 6) R where
   toFun q := blockMatrix (coords q)
   map_one' := by rw [coords_one, blockMatrix_one]
@@ -507,61 +472,11 @@ def embedding (R : Type*) [CommRing R] : U R →* Matrix (Fin 6) (Fin 6) R where
     change blockMatrix (coords (q * r)) = blockMatrix (coords q) * blockMatrix (coords r)
     rw [coords_mul, blockMatrix_mul]
 
-theorem embedding_injective : Function.Injective (embedding R) :=
-  blockMatrix_injective.comp coords.injective
-
 theorem embedding_upper (q : U R) (i j : Fin 6) (h : j < i) :
     embedding R q i j = 0 := blockMatrix_below _ _ _ h
 
 theorem embedding_diag (q : U R) (i : Fin 6) : embedding R q i i = 1 :=
   blockMatrix_diag _ _
-
-noncomputable def idempotentAlg [Algebra ℂ R] (e : Idem R) : ℂ × ℂ →ₐ[ℂ] R where
-  toFun a := e.1 * algebraMap ℂ R a.1 + (1 - e.1) * algebraMap ℂ R a.2
-  map_one' := by simp
-  map_mul' a b := by
-    simp only [Prod.fst_mul, Prod.snd_mul, map_mul]
-    linear_combination -
-      (algebraMap ℂ R a.1 - algebraMap ℂ R a.2) *
-      (algebraMap ℂ R b.1 - algebraMap ℂ R b.2) * e.2
-  map_zero' := by simp
-  map_add' a b := by simp only [Prod.fst_add, Prod.snd_add, map_add]; ring
-  commutes' a := by
-    change e.1 * algebraMap ℂ R a + (1 - e.1) * algebraMap ℂ R a = algebraMap ℂ R a
-    ring
-
-noncomputable def algIdempotent [Algebra ℂ R] (f : ℂ × ℂ →ₐ[ℂ] R) : Idem R :=
-  ⟨f (1, 0), by rw [← map_mul]; simp⟩
-
-noncomputable def idempotentPoints (R : Type*) [CommRing R] [Algebra ℂ R] :
-    Idem R ≃ (ℂ × ℂ →ₐ[ℂ] R) where
-  toFun := idempotentAlg
-  invFun := algIdempotent
-  left_inv e := by
-    apply Subtype.ext
-    change e.1 * algebraMap ℂ R 1 + (1 - e.1) * algebraMap ℂ R 0 = e.1
-    simp
-  right_inv f := by
-    ext a
-    change f (1, 0) * algebraMap ℂ R a.1 + (1 - f (1, 0)) * algebraMap ℂ R a.2 = f a
-    have hsum : f (1, 0) + f (0, 1) = 1 := by
-      rw [← map_add, show ((1, 0) : ℂ × ℂ) + (0, 1) = 1 by ext <;> simp, map_one]
-    have ha : ((1, 0) : ℂ × ℂ) * algebraMap ℂ (ℂ × ℂ) a.1 +
-        (0, 1) * algebraMap ℂ (ℂ × ℂ) a.2 = a := by
-      apply Prod.ext <;> simp
-    rw [show 1 - f (1, 0) = f (0, 1) by linear_combination -hsum]
-    calc
-      _ = f ((1, 0) * algebraMap ℂ (ℂ × ℂ) a.1 + (0, 1) * algebraMap ℂ (ℂ × ℂ) a.2) := by
-        rw [map_add, map_mul, map_mul, f.commutes, f.commutes]
-      _ = f a := congrArg f ha
-
-theorem idempotentPoints_natural {S : Type*} [CommRing S] [Algebra ℂ R] [Algebra ℂ S]
-    (f : R →ₐ[ℂ] S) (e : Idem R) :
-    idempotentPoints S (Idem.map f.toRingHom e) = f.comp (idempotentPoints R e) := by
-  ext a
-  change f e.1 * algebraMap ℂ S a.1 + (1 - f e.1) * algebraMap ℂ S a.2 =
-    f (e.1 * algebraMap ℂ R a.1 + (1 - e.1) * algebraMap ℂ R a.2)
-  simp
 
 noncomputable def diagonalAction (R : Type*) [CommRing R] [Algebra ℂ R] :
     rootsTwo R →* (U R ≃* U R) :=
