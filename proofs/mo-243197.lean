@@ -144,8 +144,8 @@ theorem dir_raw {m n : ℕ} {F : (Fin m → ℝ) → (Fin n → ℂ)} (hF : Cont
   have hE : ∀ t, HasDerivAt E (E' t) t := by
     intro t
     exact ((hP t).fun_pow 2).congr_deriv (by simp only [hE'def]; norm_num <;> ring)
-  have hE' : HasDerivAt E' (8 * d ^ 2 - 4 * s) 0 := by
-    exact (((hP 0).const_mul 2).fun_mul (hP' 0)).congr_deriv (by norm_num <;> ring)
+  have hE' : HasDerivAt E' (8 * d ^ 2 - 4 * s) 0 :=
+  (((hP 0).const_mul 2).fun_mul (hP' 0)).congr_deriv (by norm_num <;> ring)
   set h : ℝ → ℝ := fun t => E t * U t with hhdef
   set h' : ℝ → ℝ := fun t => E' t * U t + E t * U' t with hh'def
   have hh : ∀ t, HasDerivAt h (h' t) t := fun t => (hE t).fun_mul (hU t)
@@ -191,53 +191,6 @@ theorem dir_alg (s d u p q : ℝ) (hs : 0 < s)
     · linarith
   have h3 : 2 * (2 * s * (-2 * d)) * p = -32 * d ^ 2 * u := by linear_combination (-8 * d) * hp
   nlinarith [h2, h3]
-
-theorem bound_A_term {n : ℕ} (hn : 0 < n) (M : ℝ) (A : Matrix (Fin n) (Fin n) ℂ)
-    (hA : ∀ j k, ‖A j k‖ ≤ M) (a b : Fin n → ℂ) :
-    -(∑ j, ‖b j‖ ^ 2 + (n : ℝ) ^ 2 * M ^ 2 * ∑ j, ‖a j‖ ^ 2) ≤
-      2 * ∑ j, ⟪a j, A.mulVec b j⟫ := by
-  have hnR : 0 < (n : ℝ) := by exact_mod_cast hn
-  have hrow (j : Fin n) :
-      -2 * ⟪a j, A.mulVec b j⟫ ≤
-        ∑ k : Fin n, (‖b k‖ ^ 2 / (n : ℝ) + (n : ℝ) * M ^ 2 * ‖a j‖ ^ 2) := by
-    have hnorm : ‖A.mulVec b j‖ ≤ ∑ k : Fin n, M * ‖b k‖ := by
-      rw [Matrix.mulVec_apply_eq_sum]
-      calc
-        ‖∑ k : Fin n, A j k * b k‖ ≤ ∑ k : Fin n, ‖A j k * b k‖ :=
-          norm_sum_le _ _
-        _ ≤ ∑ k : Fin n, M * ‖b k‖ := by
-          apply Finset.sum_le_sum
-          intro k hk
-          rw [norm_mul]
-          exact mul_le_mul_of_nonneg_right (hA j k) (norm_nonneg _)
-    calc
-      -2 * ⟪a j, A.mulVec b j⟫ ≤ 2 * ‖a j‖ * ‖A.mulVec b j‖ := by
-        have h := abs_real_inner_le_norm (a j) (A.mulVec b j)
-        have h' := neg_abs_le (⟪a j, A.mulVec b j⟫)
-        linarith
-      _ ≤ 2 * ‖a j‖ * (∑ k : Fin n, M * ‖b k‖) :=
-        mul_le_mul_of_nonneg_left hnorm (by positivity)
-      _ = ∑ k : Fin n, 2 * M * ‖a j‖ * ‖b k‖ := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro k hk
-        ring
-      _ ≤ ∑ k : Fin n, (‖b k‖ ^ 2 / (n : ℝ) + (n : ℝ) * M ^ 2 * ‖a j‖ ^ 2) := by
-        apply Finset.sum_le_sum
-        intro k hk
-        apply (mul_le_mul_iff_left₀ hnR).mp
-        have hc := div_mul_cancel₀ (‖b k‖ ^ 2) (ne_of_gt hnR)
-        nlinarith only [sq_nonneg (‖b k‖ - (n : ℝ) * M * ‖a j‖), hc]
-  have hs := Finset.sum_le_sum fun (j : Fin n) (_ : j ∈ Finset.univ) => hrow j
-  have he : (∑ j : Fin n, ∑ k : Fin n,
-      (‖b k‖ ^ 2 / (n : ℝ) + (n : ℝ) * M ^ 2 * ‖a j‖ ^ 2)) =
-      (∑ k : Fin n, ‖b k‖ ^ 2) + (n : ℝ) ^ 2 * M ^ 2 * ∑ j : Fin n, ‖a j‖ ^ 2 := by
-    simp only [Finset.sum_add_distrib, ← Finset.sum_div, Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum]
-    field_simp [ne_of_gt hnR]
-    <;> ring
-  rw [he, ← Finset.mul_sum] at hs
-  linarith
 
 theorem bound_B_term {n : ℕ} (M : ℝ) (Bm : Matrix (Fin n) (Fin n) ℂ)
     (hB : ∀ j k, ‖Bm j k‖ ≤ M) (a : Fin n → ℂ) :
