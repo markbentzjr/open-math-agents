@@ -1,6 +1,5 @@
 import OMAReductions.R_oeis_a284760_R1_H4_R2
 import Mathlib
-
 /-!
 For a prime `p ≥ 7` put `k = p - 3` (even, `k ≥ 4`). Faulhaber's formula gives
 `∑_{i<p} i^k = p · B_k + p³ · Q`, where `Q = ∑_{j<k-1} B_j C(k+1,j) p^(k-2-j)/(k+1)` (the terms `j = k-1`
@@ -45,12 +44,6 @@ theorem den_dvd_of_mul (x : ℚ) (D : ℕ) (hD : D ≠ 0) (w : ℤ) (h : (D : �
   push_cast at this
   rwa [← hx] at this
 
-theorem mem_P {n p : ℕ} (hn : 0 < n) (hp : p.Prime) (hd : (p - 1) ∣ n) : p ∈ P n := by
-  simp only [mem_filter, mem_range]
-  refine ⟨?_, hp, hd⟩
-  have := Nat.le_of_dvd hn hd
-  omega
-
 theorem h1 : ∀ n p : ℕ, 0 < n → Even n → p.Prime → p ∣ (bernoulli' n).den → (p - 1) ∣ n := by
   intro n p hn he hp hdvd
   obtain ⟨z, hz⟩ := vsc n he
@@ -73,19 +66,12 @@ theorem h1 : ∀ n p : ℕ, 0 < n → Even n → p.Prime → p ∣ (bernoulli' n
 /-- `x` is `p`-integral. -/
 def PInt (p : ℕ) (x : ℚ) : Prop := ¬ p ∣ x.den
 
-theorem pInt_add {p : ℕ} (hp : p.Prime) {x y : ℚ} (hx : PInt p x) (hy : PInt p y) :
-    PInt p (x + y) := fun h =>
-  (Nat.Prime.dvd_mul hp).1 (h.trans (Rat.add_den_dvd x y)) |>.elim hx hy
-
 theorem pInt_mul {p : ℕ} (hp : p.Prime) {x y : ℚ} (hx : PInt p x) (hy : PInt p y) :
     PInt p (x * y) := fun h =>
   (Nat.Prime.dvd_mul hp).1 (h.trans (Rat.mul_den_dvd x y)) |>.elim hx hy
 
 theorem pInt_nat {p : ℕ} (hp : p.Prime) (n : ℕ) : PInt p (n : ℚ) := by
   unfold PInt; rw [Rat.den_natCast]; exact hp.not_dvd_one
-
-theorem pInt_int {p : ℕ} (hp : p.Prime) (n : ℤ) : PInt p (n : ℚ) := by
-  unfold PInt; rw [Rat.den_intCast]; exact hp.not_dvd_one
 
 theorem pInt_inv_nat {p : ℕ} (hp : p.Prime) {a : ℕ} (ha : ¬ p ∣ a) : PInt p ((a : ℚ)⁻¹) := by
   unfold PInt; rw [Rat.inv_natCast_den]; split_ifs
