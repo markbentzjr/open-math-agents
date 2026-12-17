@@ -1,26 +1,12 @@
 import OMAStatements.S_arxiv_1810_08963
 import Mathlib
-
 namespace W291A
 open OMA.S_arxiv_1810_08963
-
-theorem op_le (x y : ℕ) : op x y ≤ 7 := by
-  unfold op
-  apply Finset.sup_le
-  intro c hc
-  have := (Finset.mem_filter.1 hc).1
-  simp [S] at this
-  simp only [id]
-  omega
 
 theorem times_one (n : ℕ) : times (n + 1) 1 = 1 := by
   induction n with
   | zero => rfl
   | succ k ih => show op (times (k + 1) 1) 1 = 1; rw [ih]; decide
-
-theorem times_le (n a : ℕ) (h : 2 ≤ n) : times n a ≤ 7 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  exact op_le _ _
 
 theorem arch_iff (a b : ℕ) (ha : a ∈ S) (hb : b ∈ S) :
     (∃ n, 1 ≤ n ∧ b ≤ times n a) ↔ b ≤ times 7 a := by
@@ -162,6 +148,6 @@ theorem part4 (hd : IsSMetric d) (u0 v0 : A) (hne : ball d u0 ≠ ball d v0) :
 end
 end W291A
 
-open OMA.S_arxiv_1810_08963 in
+open OMA.S_arxiv_1810_08963
 theorem OMA.solution : type_of% @OMA.S_arxiv_1810_08963.main :=
   ⟨by decide, by decide, W291A.block_iff, fun _ _ hd u0 v0 hne => W291A.part4 hd u0 v0 hne⟩
