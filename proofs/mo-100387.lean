@@ -37,8 +37,8 @@ private lemma diagonal_nonneg {n : ℕ} [Nonempty (Fin n)]
   classical
   obtain ⟨i, _, hmin⟩ := Finset.exists_min_image Finset.univ t Finset.univ_nonempty
   have hle (j) := hmin j (mem_univ j)
-  have hs : (G i i)^2 ≤ G i i := by
-    exact (Finset.single_le_sum (fun j _ => sq_nonneg (G i j)) (mem_univ i)).trans_eq (hg i)
+  have hs : (G i i)^2 ≤ G i i :=
+  (Finset.single_le_sum (fun j _ => sq_nonneg (G i j)) (mem_univ i)).trans_eq (hg i)
   have hge : 0 ≤ G i i := le_trans (sq_nonneg _) hs
   have h1 : G i i ≤ 1 := by nlinarith [sq_nonneg (G i i-1)]
   have hsum : G i i*t i ≤ ∑ j, (G i j)^2*t j := by
@@ -104,24 +104,9 @@ theorem solution_posDef {n r : ℕ} [Nonempty (Fin n)]
   simpa using hps
 
 
-/-- Will Sawin's observation from the source comments. For the first two
-columns of the identity, the left side always has a zero first diagonal entry. -/
-theorem identity_has_no_solution (S : Matrix (Fin 2) (Fin 2) ℝ) :
-    let P := firstColumns (by decide : 2 ≤ 3) (1 : Matrix (Fin 3) (Fin 3) ℝ)
-    P.transpose * ((mask 3).hadamard (P*S*P.transpose)) * P ≠ 1 := by
-  intro P h
-  have pc (k : Fin 3) : P k 0 = if k=0 then 1 else 0 := by
-    change (1 : Matrix (Fin 3) (Fin 3) ℝ) k 0 = _
-    simp [Matrix.one_apply]
-  have extract (M : Matrix (Fin 3) (Fin 3) ℝ) : (P.transpose*M*P) 0 0 = M 0 0 := by
-    simp [Matrix.mul_apply, Matrix.transpose_apply, pc, mul_ite, ite_mul]
-  have he := congrFun (congrFun h (0 : Fin 2)) (0 : Fin 2)
-  rw [extract] at he
-  norm_num [Matrix.hadamard_apply, mask] at he
-
 end OMA.S_mo_100387
 
-open OMA.S_mo_100387 in
+open OMA.S_mo_100387
 theorem OMA.solution : type_of% @OMA.S_mo_100387.main := by
   intro n r hr h Q hQ S _ P heq
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
