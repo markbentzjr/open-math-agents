@@ -57,30 +57,8 @@ private lemma pair_sub_left {d : Nat} (a b u : Lat d) :
       simp only [List.map_cons, List.foldr_cons]; rw [ih, Int.sub_mul]; omega
   exact haux (List.ofFn (fun i : Fin d => i))
 
-private lemma pair_neg_left {d : Nat} (a u : Lat d) :
-    pair (latNeg a) u = -pair a u := by
-  unfold pair latNeg
-  rw [list_ofFn_eq_map, list_ofFn_eq_map]
-  have haux : ∀ (l : List (Fin d)),
-      (l.map (fun i => (-a i) * u i)).foldr (· + ·) 0 =
-      -((l.map (fun i => a i * u i)).foldr (· + ·) 0) := by
-    intro l
-    induction l with
-    | nil => rfl
-    | cons x l ih =>
-      simp only [List.map_cons, List.foldr_cons]; rw [ih, Int.neg_mul]; omega
-  exact haux (List.ofFn (fun i : Fin d => i))
-
 private lemma latSub_self {d : Nat} (a : Lat d) : latSub a a = latZero := by
   funext i; change a i - a i = 0; omega
-
-private lemma isSubLat_zero (d : Nat) : IsSubLat (zeroSubLat d) :=
-  ⟨rfl,
-   fun _ _ ha hb => by funext i; rw [ha, hb]; rfl,
-   fun _ ha => by funext i; rw [ha]; rfl⟩
-
-private lemma isSubLat_full (d : Nat) : IsSubLat (fullSubLat d) :=
-  ⟨trivial, fun _ _ _ _ => trivial, fun _ _ => trivial⟩
 
 private lemma isSubLat_even : IsSubLat evenSubLat :=
   ⟨⟨0, rfl⟩,
