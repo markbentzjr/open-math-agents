@@ -54,33 +54,6 @@ lemma tangentialGradient_coord0 (n : ℕ) (x : Sphere n) :
   rw [gradient_coord0, ← coord0_eq_inner]
   rfl
 
-lemma norm_sq_tangentialGradient_coord0 (n : ℕ) (x : Sphere n) :
-    ‖tangentialGradient (coord0 n) x‖ ^ 2 = 1 - (x.val 0) ^ 2 := by
-  rw [tangentialGradient_coord0]
-  have hx : ‖x.val‖ = 1 := mem_sphere_zero_iff_norm.mp x.prop
-  have he0 : ‖e0 n‖ = 1 := by
-    simp [e0]
-  have hinner : inner ℝ (e0 n) x.val = x.val 0 := (coord0_eq_inner n x.val).symm
-  rw [norm_sub_sq_real, norm_smul, Real.norm_eq_abs, inner_smul_right, hinner, he0, hx]
-  have habs : |x.val 0| ^ 2 = (x.val 0) ^ 2 := sq_abs (x.val 0)
-  nlinarith [habs]
-
-lemma integral_norm_sq_tangentialGradient_coord0 (n : ℕ) :
-    ∫ x : Sphere n, ‖tangentialGradient (coord0 n) x‖ ^ 2 ∂(surface n) =
-      ((n : ℝ) / ((n : ℝ) + 1)) * ((surface n) Set.univ).toReal := by
-  have : IsFiniteMeasure (surface n) := surface_isFiniteMeasure n
-  simp_rw [norm_sq_tangentialGradient_coord0]
-  have h1 : Integrable (fun _ : Sphere n => (1 : ℝ)) (surface n) := integrable_const 1
-  have h2 : Integrable (fun x : Sphere n => (x.val 0) ^ 2) (surface n) :=
-    (((PiLp.continuous_apply 2 (fun _ : Fin (n + 1) => ℝ) 0).comp
-      continuous_subtype_val).pow 2).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  rw [integral_sub h1 h2, integral_const, smul_eq_mul, mul_one, Measure.real_def,
-    integral_coord_sq n 0]
-  have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-  field_simp [hn1.ne']
-  ring
-
 lemma sobolevGraph_coord0 (n : ℕ) :
     SobolevGraph (fun x : Sphere n => coord0 n x.val) (tangentialGradient (coord0 n)) := by
   have : IsFiniteMeasure (surface n) := surface_isFiniteMeasure n
