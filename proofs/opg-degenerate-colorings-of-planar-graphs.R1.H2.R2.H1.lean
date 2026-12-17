@@ -11,21 +11,9 @@ import OMAReductions.R_opg_degenerate_colorings_of_planar_graphs_R1_H2_R2
 
 namespace OMA.DegenerateForestPath
 
-theorem rank_cmp {M d1 d2 c1 c2 : ℕ} (h1 : c1 < M) (h2 : c2 < M)
-    (h : d1 * M + c1 < d2 * M + c2) : d1 < d2 ∨ (d1 = d2 ∧ c1 < c2) := by
-  rcases lt_trichotomy d1 d2 with hd | hd | hd
-  · exact Or.inl hd
-  · subst hd
-    right
-    omega
-  · exfalso
-    have := Nat.mul_le_mul (show d2 + 1 ≤ d1 by omega) (le_refl M)
-    rw [Nat.add_mul, one_mul] at this
-    omega
-
 end OMA.DegenerateForestPath
 
-open OMA.DegenerateForestPath in
+open OMA.DegenerateForestPath
 theorem OMA.solution : OMA.R_opg_degenerate_colorings_of_planar_graphs_R1_H2_R2.H1 := by
   intro m H hex
   obtain ⟨row, col, parent, depth, hinj, hadj⟩ := hex
