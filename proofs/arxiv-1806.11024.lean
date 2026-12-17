@@ -1,6 +1,5 @@
 import OMAStatements.S_arxiv_1806_11024
 import Mathlib
-
 open OMA.S_arxiv_1806_11024
 
 private lemma delta_iter_zero {R : Type*} [Ring R] (σ : R ≃+* R) (n : ℕ) :
@@ -14,17 +13,6 @@ private lemma delta_iter_eq_zero_of_le {R : Type*} [Ring R] (σ : R ≃+* R) {x 
     (fun h : R => σ h - h)^[j] x = 0 := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hij
   rw [add_comm, Function.iterate_add_apply, h, delta_iter_zero]
-
-private lemma delta_comm_sigma {R : Type*} [Ring R] (σ : R ≃+* R) (n : ℕ) (x : R) :
-    (fun h : R => σ h - h)^[n] (σ x) = σ ((fun h : R => σ h - h)^[n] x) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, map_sub]
-
-private lemma delta_add {R : Type*} [Ring R] (σ : R ≃+* R) (x y : R) :
-    (σ (x + y) - (x + y)) = (σ x - x) + (σ y - y) := by
-  rw [map_add]; abel
 
 private lemma delta_sum {R : Type*} [Ring R] {ι : Type*} (σ : R ≃+* R)
     (s : Finset ι) (f : ι → R) :
