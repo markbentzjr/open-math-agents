@@ -5,128 +5,16 @@ open scoped ComplexConjugate
 noncomputable section
 namespace OMA.S_mo_441816
 
-def phase (z : ℂ) : ℝ := z.re / 8 + ‖z‖ ^ 2 / 128
-def wave (φ : ℝ → ℝ) (z : ℂ) : ℂ :=
-  Complex.exp ((phase z : ℂ) * I) * (φ ‖z‖ : ℂ) ^ 2
-
-lemma positiveWave (φ : ℝ → ℝ) (hc : Continuous φ)
-    (hs : ∀ r, φ r ≠ 0 → r ∈ Set.Icc (1 / 2 : ℝ) 2)
-    (hn : ∃ r, φ r ≠ 0) : 0 < ‖∫ z : ℂ, wave φ z‖ := by
-  have cw : Continuous (wave φ) := by unfold wave phase; fun_prop
-  have hw : ∀ z : ℂ, 2 < ‖z‖ → wave φ z = 0 := by
-    intro z hz
-    have h : φ ‖z‖ = 0 := by by_contra h; exact hz.not_ge (hs _ h).2
-    simp [wave, h]
-  have compact : HasCompactSupport (wave φ) := by
-    apply HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : ℂ) 2)
-    intro z hz
-    rw [mem_closedBall, dist_zero_right]
-    exact le_of_not_gt (fun h => hz (hw z h))
-  have hp : ∀ z : ℂ, φ ‖z‖ ≠ 0 → 0 < (wave φ z).re := by
-    intro z hz
-    have h := (hs _ hz).2
-    obtain ⟨l,u⟩ := abs_le.mp (abs_re_le_norm z)
-    have hsq : ‖z‖ ^ 2 ≤ 4 := by nlinarith [norm_nonneg z]
-    have ha : |phase z| ≤ 1 := by
-      unfold phase
-      rw [abs_le]
-      constructor <;> nlinarith [sq_nonneg ‖z‖]
-    have hb := sq_le_sq.mpr (show |phase z| ≤ |(1:ℝ)| by simpa using ha)
-    have ht : 0 < Real.cos (phase z) := by
-      linarith [Real.one_sub_sq_div_two_le_cos (x := phase z)]
-    unfold wave
-    rw [← ofReal_pow, mul_re, exp_ofReal_mul_I_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
-    exact mul_pos ht (sq_pos_of_ne_zero hz)
-  have nn : 0 ≤ fun z => (wave φ z).re := by
-    intro z
-    change 0 ≤ (wave φ z).re
-    by_cases h : φ ‖z‖ = 0
-    · simp [wave, h]
-    exact (hp z h).le
-  obtain ⟨r, hr⟩ := hn
-  have hr0 : 0 ≤ r := by linarith [(hs _ hr).1]
-  have he : φ ‖(r : ℂ)‖ ≠ 0 := by simpa [Real.norm_eq_abs, abs_of_nonneg hr0] using hr
-  have hi : 0 < ∫ z : ℂ, (wave φ z).re :=
-    (Complex.continuous_re.comp cw).integral_pos_of_hasCompactSupport_nonneg_nonzero
-      (compact.comp_left (show Complex.re 0 = 0 from rfl)) nn (hp _ he).ne'
-  have eq : (∫ z : ℂ, (wave φ z).re) = (∫ z : ℂ, wave φ z).re :=
-    integral_re (cw.integrable_of_hasCompactSupport compact)
-  rw [eq] at hi
-  exact lt_of_lt_of_le hi (le_trans (le_abs_self _) (abs_re_le_norm _))
-
-lemma scaled (φ : ℝ → ℝ) (N : ℝ) (hN : 0 < N) :
-    kernel φ N ((1 / (8 * N) : ℝ) : ℂ) ((1 / (8 * N)) ^ 2 / 2) =
-      N ^ 2 • ∫ z : ℂ, wave φ z := by
-  have e := Measure.integral_comp_inv_smul (volume : Measure ℂ) (wave φ) N
-  rw [Complex.finrank_real_complex, abs_of_nonneg (sq_nonneg N)] at e
-  rw [← e]
-  unfold kernel
-  apply integral_congr_ae
-  filter_upwards with z
-  have en : ‖N⁻¹ • z‖ = ‖z‖ / N := by
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hN), div_eq_inv_mul]
-  have ep : phase (N⁻¹ • z) =
-      (((1 / (8 * N) : ℝ) : ℂ) * conj z).re + (1 / (8 * N)) ^ 2 / 2 * ‖z‖ ^ 2 := by
-    simp [phase, abs_of_pos hN, Complex.real_smul]
-    ring
-  rw [wave, ep, en]
-
 end OMA.S_mo_441816
 open OMA.S_mo_441816
-
-lemma failureOfOriginal : originalFailure := by
-  constructor
-  · intro x hx
-    rw [mem_ball, dist_zero_right] at hx
-    unfold time
-    constructor <;> nlinarith [sq_nonneg ‖x‖, norm_nonneg x]
-  intro φ hc hs hn ψ hψ C hC k₀
-  let A := ‖∫ z : ℂ, wave φ z‖
-  have ha : 0 < A := positiveWave φ hc hs hn
-  obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt ((8 * C / A) ^ 2) (show (1:ℝ) < 2 by norm_num)
-  let k := max m k₀
-  let N : ℝ := 2 ^ k
-  have hN : 1 ≤ N := one_le_pow₀ (by norm_num)
-  have h0 : 0 < N := by linarith
-  have hl : (8 * C / A) ^ 2 < N :=
-    hm.trans_le (pow_le_pow_right₀ (by norm_num) (le_max_left m k₀))
-  have hb : 8 * C < Real.sqrt N * A :=
-    (div_lt_iff₀ ha).mp (Real.lt_sqrt_of_sq_lt hl)
-  let r := 1 / (8 * N)
-  have hr : 0 < r := by unfold r; positivity
-  have hr1 : r < 1 := by
-    unfold r
-    rw [div_lt_iff₀ (by positivity : 0 < 8 * N)]
-    linarith
-  have er : ‖(r : ℂ)‖ = r := by simp [Real.norm_eq_abs, abs_of_pos hr]
-  have et : time (r : ℂ) - time 0 = r ^ 2 / 2 := by simp [time]
-  refine ⟨k, le_max_right _ _, (r : ℂ), ?_, 0, mem_ball_self (by norm_num), ?_, ?_, ?_⟩
-  · rwa [mem_ball, dist_zero_right, er]
-  · exact ofReal_ne_zero.mpr hr.ne'
-  · exact sub_pos.mp (et.symm ▸ (by positivity : 0 < r ^ 2 / 2))
-  rw [sub_zero, er, et]
-  change C * Real.sqrt N / r < ‖kernel φ N (r : ℂ) (r ^ 2 / 2) - leading ψ N r (r ^ 2 / 2)‖
-  have ef : r / (2 * (r ^ 2 / 2)) / N = 8 := by
-    unfold r
-    field_simp
-  have el : leading ψ N r (r ^ 2 / 2) = 0 := by
-    simp [leading, ef, hψ 8 (by norm_num)]
-  rw [el, sub_zero, scaled φ N h0, norm_smul, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg N)]
-  calc
-    _ = 8 * C * (Real.sqrt N * N) := by unfold r; rw [one_div, div_inv_eq_mul]; ring
-    _ < Real.sqrt N * A * (Real.sqrt N * N) :=
-      mul_lt_mul_of_pos_right hb (by positivity)
-    _ = N ^ 2 * A := by
-      rw [show Real.sqrt N * A * (Real.sqrt N * N) = Real.sqrt N ^ 2 * N * A by ring,
-        Real.sq_sqrt h0.le, sq]
 
 namespace OMA.S_mo_441816
 open Set
 def osc (z : ℂ) (t : ℝ) (w : ℂ) : ℂ :=
   exp ((((z * conj w).re + t * ‖w‖ ^ 2 : ℝ) : ℂ) * I)
 
-lemma unitOsc (z : ℂ) (t : ℝ) (w : ℂ) : ‖osc z t w‖ = 1 := by
-  exact norm_exp_ofReal_mul_I _
+lemma unitOsc (z : ℂ) (t : ℝ) (w : ℂ) : ‖osc z t w‖ = 1 :=
+  norm_exp_ofReal_mul_I _
 
 lemma compactAmp {a : ℂ → ℂ} (hs : ∀ w, 2 < ‖w‖ → a w = 0) : HasCompactSupport a := by
   apply HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : ℂ) 2)
@@ -366,44 +254,6 @@ lemma kernelBound (φ : ℝ → ℝ) (hc : ContDiff ℝ 1 φ)
   rw [e,norm_smul,Real.norm_eq_abs,abs_of_nonneg (sq_nonneg N)]
   rw [show ‖Z‖ = N*‖z‖ by rw [norm_smul,Real.norm_eq_abs,abs_of_pos hN]] at h
   exact le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_right h hN.le)
-
-/-- A nonzero profile value forces r ≤ 4N|t|. -/
-lemma leadBound (ψ : ℝ → ℝ) (hc : Continuous ψ) (hs : ∀ r, 2 < |r| → ψ r = 0) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ N : ℝ, 0 < N → ∀ r : ℝ, 0 < r → ∀ t : ℝ, t ≠ 0 →
-      ‖leading ψ N r t‖ ≤ B*N/r := by
-  have sc : HasCompactSupport ψ := by
-    apply HasCompactSupport.of_support_subset_isCompact (isCompact_Icc (a := (-2:ℝ)) (b := 2))
-    intro r hr
-    exact abs_le.mp (le_of_not_gt fun h => hr (hs _ h))
-  obtain ⟨M,hM⟩ := sc.exists_bound_of_continuous hc
-  have m0 := (norm_nonneg _).trans (hM 0)
-  refine ⟨2*M, by positivity, fun N hn r hr t ht => ?_⟩
-  let s := r / (2*t) / N
-  by_cases h : 2 < |s|
-  · have hz : ψ (r / (2*t) / N) = 0 := hs s h
-    simp only [leading, hz, ofReal_zero, mul_zero, zero_mul, zero_div, norm_zero]
-    positivity
-  have ht' := abs_pos.mpr ht
-  have hl : r ≤ 4*N*|t| := by
-    have he := le_of_not_gt h
-    rw [show s = r/(2*t)/N from rfl, abs_div, abs_div, abs_mul, abs_of_pos hr,
-      abs_of_pos hn, abs_of_pos (by norm_num : (0:ℝ)<2), div_le_iff₀ hn,
-      div_le_iff₀ (by positivity : 0 < 2*|t|)] at he
-    linarith
-  have hsq : Real.sqrt N * r ≤ 2*N*(Real.sqrt r*Real.sqrt |t|) := by
-    apply le_of_sq_le_sq _ (by positivity)
-    simp only [mul_pow, Real.sq_sqrt hn.le, Real.sq_sqrt hr.le, Real.sq_sqrt ht'.le]
-    nlinarith [mul_le_mul_of_nonneg_left hl (show 0 ≤ N*r by positivity)]
-  unfold leading
-  rw [norm_div, norm_mul, norm_exp_ofReal_mul_I, mul_one, norm_mul, norm_mul,
-    norm_real, norm_real, norm_real, norm_real, Real.norm_eq_abs,
-    abs_of_nonneg (Real.sqrt_nonneg _)]
-  simp only [Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
-  rw [div_le_div_iff₀ (by positivity) hr]
-  calc
-    _ = (Real.sqrt N * r) * ‖ψ s‖ := by rw [Real.norm_eq_abs]; unfold s; ring
-    _ ≤ (2*N*(Real.sqrt r*Real.sqrt |t|)) * M := mul_le_mul hsq (hM s) (norm_nonneg _) (by positivity)
-    _ = _ := by ring
 
 end OMA.S_mo_441816
 
