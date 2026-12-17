@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_301340
 import Mathlib
-
 namespace OMA.Helpers.Conv301340
 
 open OMA.S_mo_301340 Filter
@@ -42,28 +41,6 @@ theorem exists_weight (s : State) (h : active s ≠ 0) : ∃ j, weight s j ≠ 0
   by_contra hc
   push Not at hc
   exact h (Finset.sum_eq_zero (fun j _ => hc j))
-
-theorem stable (n : ℕ) : ∀ m s, psi s ≤ 3 * m → reactionSum n (m + 1) s = reactionSum n m s := by
-  intro m
-  induction m with
-  | zero =>
-    intro s hs
-    have hA : active s = 0 := by
-      by_contra hA
-      obtain ⟨j, hj⟩ := exists_weight s hA
-      have := psi_react s j hj
-      omega
-    simp [reactionSum, hA]
-  | succ m ih =>
-    intro s hs
-    by_cases hA : active s = 0
-    · simp [reactionSum, hA]
-    · rw [rs_succ, rs_succ, if_neg hA, if_neg hA]
-      congr 1
-      refine Finset.sum_congr rfl (fun j _ => ?_)
-      split_ifs with hw
-      · rfl
-      · rw [ih (react s j) (by have := psi_react s j hw; omega)]
 
 theorem lin_rec (x u : ℕ → ℝ) (l U : ℝ) (h0 : 0 ≤ l) (h1 : l < 1)
     (hrec : ∀ t, x (t + 1) = l * x t + u t) (hu : Tendsto u atTop (𝓝 U)) :
@@ -206,7 +183,7 @@ theorem psi_initial (n : ℕ) : psi (initial n) = 3 * (2 * n) := by
 
 end OMA.Helpers.Conv301340
 
-open OMA.Helpers.Conv301340 in
+open OMA.Helpers.Conv301340
 theorem OMA.solution : type_of% @OMA.S_mo_301340.main := by
   intro n
   have h2 : OMA.S_mo_301340.conversionProbability n =
