@@ -81,21 +81,6 @@ lemma len_ge (k : ℕ) : k ≤ (stage k).eraseDups.length := by
     List.toFinset_card_of_nodup (nd _)] at h1
   exact h1
 
-lemma stage_pos (k : ℕ) : ∀ x ∈ stage k, 0 < x := by
-  induction k with
-  | zero => intro x hx; simp [stage] at hx; omega
-  | succ k ih =>
-    intro x hx
-    simp only [stage, List.mem_append] at hx
-    rcases hx with hx | hx
-    · exact ih x hx
-    · unfold nextSegment at hx
-      simp only [List.mem_flatMap, List.mem_eraseDups, List.mem_cons, List.not_mem_nil,
-        or_false] at hx
-      obtain ⟨y, hy, rfl | rfl⟩ := hx
-      · exact ih _ hy
-      · exact List.count_pos_iff.2 hy
-
 lemma idx_mem (n : ℕ) (hn : 1 ≤ n) :
     n - 1 < (stage (sInf {k : ℕ | n - 1 < (stage k).eraseDups.length})).eraseDups.length := by
   have hne : {k : ℕ | n - 1 < (stage k).eraseDups.length}.Nonempty :=
@@ -118,14 +103,6 @@ lemma a_eq (n K : ℕ) (hn : 1 ≤ n)
   have h0 := idx_mem n hn
   rw [List.getD_eq_getElem _ _ h0]
   exact (ed_prefix (stage_prefix _ _ hK)).getElem h0
-
-lemma a_pos (n : ℕ) (hn : 1 ≤ n) : 1 ≤ a n := by
-  have h0 := idx_mem n hn
-  unfold a
-  rw [List.getD_eq_getElem _ _ h0]
-  have hm := List.getElem_mem h0
-  rw [List.mem_eraseDups] at hm
-  exact stage_pos _ _ hm
 
 end OMA.A055173K
 
