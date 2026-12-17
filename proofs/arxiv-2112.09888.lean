@@ -10,13 +10,6 @@ open OMA.S_arxiv_2112_09888
 
 namespace OMA.P_arxiv_2112_09888
 
-/-- The distance formula in the planar Euclidean coordinates. -/
-theorem len_eq_dist (p q : Point) :
-    len p q = dist (WithLp.toLp 2 (![p.1,p.2] : Fin 2 → ℝ) : EuclideanSpace ℝ (Fin 2))
-      (WithLp.toLp 2 (![q.1,q.2] : Fin 2 → ℝ) : EuclideanSpace ℝ (Fin 2)) := by
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_two]
-  simp [len, lengthSq, Real.dist_eq, sq_abs]
-
 /-- The barycentric region is the filled triangle on the specified vertices. -/
 theorem region_eq_hull (T : Triangle) : T.region = convexHull ℝ {T.a,T.b,T.c} := by
   apply le_antisymm
@@ -127,45 +120,6 @@ theorem square_top_initial : square ∩ starting.marked.region =
     refine ⟨1-p.1/2,p.1/2,0,by linarith,by positivity,by norm_num,by ring,?_,?_⟩
     · simp [starting]
     · simpa [starting] using hy
-
-/-- The second cut-edge lies on the exterior supporting line of the entire initial mesh. -/
-theorem initial_above_diagonal {p : Point} (h : p ∈ covered starting) : p.2 ≤ p.1 := by
-  change p ∈ square ∨ p ∈ starting.marked.region ∨ ∃ T ∈ starting.unmarked, p ∈ T.region at h
-  rcases h with ⟨hl,hr,hb,ht⟩ | ⟨u,v,w,hu,hv,hw,hs,hx,hy⟩ | ⟨T,hT,_⟩
-  · linarith
-  · simp [starting] at hx hy
-    linarith
-  · simp [starting] at hT
-
-/-- The subdivision vertices lie on the retained square side and stay finite. -/
-theorem top_vertices_geometry {M : State} (h : Relation.ReflTransGen Step starting M) :
-    M.topVertices.Finite ∧ M.topVertices ⊆ Set.Icc 0 2 := by
-  induction h with
-  | refl =>
-    constructor
-    · simp [starting]
-    · intro p hp
-      simp [starting] at hp
-      rcases hp with rfl | rfl <;> norm_num
-  | tail hpath hstep ih =>
-    rcases hstep with ⟨_,_,_,_,hcut,rfl⟩
-    rcases ih with ⟨hfin,hrange⟩
-    cases hcut with
-    | top ha hb hgap =>
-      rw [meshAfterCut]
-      simp only [mid, ha, hb, zero_add, zero_div]
-      refine ⟨hfin.insert _,?_⟩
-      intro p hp
-      rcases Set.mem_insert_iff.mp hp with rfl | hp
-      · obtain ⟨h0,h1,_,_⟩ := hgap
-        have h0' := hrange h0
-        have h1' := hrange h1
-        exact ⟨by linarith [h0'.1,h1'.1],by linarith [h0'.2,h1'.2]⟩
-      · exact hrange hp
-    | exterior ha hb hm =>
-      rw [meshAfterCut]
-      simp only [ne_of_gt hm]
-      exact ⟨hfin,hrange⟩
 
 theorem cut_covers (T : Triangle) : T.region = T.keep.region ∪ T.park.region := by
   ext p
