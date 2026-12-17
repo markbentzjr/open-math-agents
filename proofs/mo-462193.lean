@@ -1,6 +1,4 @@
 import OMAStatements.S_mo_462193
-import Mathlib
-
 namespace OMA.Helpers_mo_462193
 
 open Matrix Finset
@@ -11,12 +9,6 @@ def ofF (n : ℕ) (f : Fin n → Fin n → ℤ) : List (List ℤ) := List.ofFn f
 
 lemma toM_ofF (n : ℕ) (f : Fin n → Fin n → ℤ) (i j : Fin n) : toM n (ofF n f) i j = f i j := by
   simp [toM, ofF, List.getD_eq_getElem?_getD]
-
-def mulL (n : ℕ) (A B : List (List ℤ)) : List (List ℤ) :=
-  ofF n fun i j => ∑ l : Fin n, toM n A i l * toM n B l j
-
-lemma toM_mulL (n : ℕ) (A B : List (List ℤ)) : toM n (mulL n A B) = toM n A * toM n B := by
-  ext i j; rw [mulL, toM_ofF, Matrix.mul_apply]
 
 def Al : List (List ℤ) := ofF 24 fun i j => if j = i ∨ j = i + 1 then 1 else 0
 
@@ -106,7 +98,7 @@ lemma key_real : (∑ i ∈ Finset.range 39, (Pᵀ * P ^ (i + 1)).trace) < 39 :=
 
 end OMA.Helpers_mo_462193
 
-open OMA.Helpers_mo_462193 Matrix in
+open OMA.Helpers_mo_462193 Matrix
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_462193.main) := by
   intro h
   have hrev : OMA.S_mo_462193.reversal P (fun _ => (1 / 24 : ℝ)) = Pᵀ := by
