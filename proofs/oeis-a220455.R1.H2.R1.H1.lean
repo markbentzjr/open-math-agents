@@ -53,15 +53,6 @@ private theorem smallWitness (n : ℕ) (lo : 1008 ≤ n) (hi : n ≤ 1507) :
   rw [decide_eq_true_eq, show 1008 + (n - 1008) = n by omega] at h
   exact ⟨_, h⟩
 
--- The maximum of the least admissible witnesses is attained at 1358.
-private theorem sharpBound (x : ℕ) (h : 0 < x) (hu : x < 323) :
-    ¬ ((3 * x - 2).Prime ∧ (3 * x + 2).Prime ∧ (2 * x * (1358-x) + 1).Prime) := by
-  let : (p : ℕ) → Decidable (Nat.Prime p) := Nat.decidablePrime'
-  have none : (List.range 323).all (fun x => decide (x = 0 ∨ ¬ ((3 * x - 2).Prime ∧ (3 * x + 2).Prime ∧ (2 * x * (1358-x) + 1).Prime))) = true := by
-    decide +kernel
-  have no := List.all_eq_true.mp none x (List.mem_range.mpr hu)
-  exact (of_decide_eq_true no).resolve_left (by omega)
-
 theorem OMA.solution : OMA.R_oeis_a220455_R1_H2_R1.H1 := by
   intro n _ lo hi
   obtain ⟨x, hx, hmax, hp⟩ := smallWitness n lo hi
