@@ -64,20 +64,12 @@ private lemma mvpoly_mul_eq_zero_iff (σ : Type) (a b : MvPolynomial σ (Tropica
     have hcoeff : MvPolynomial.coeff (da + db) (a * b) = 0 := by
       rw [h, MvPolynomial.coeff_zero]
     rw [MvPolynomial.coeff_mul, finset_sum_eq_zero_iff] at hcoeff
-    have hprod : MvPolynomial.coeff da a * MvPolynomial.coeff db b = 0 := by
-      exact hcoeff (da, db) (by simp)
+    have hprod : MvPolynomial.coeff da a * MvPolynomial.coeff db b = 0 :=
+  hcoeff (da, db) (by simp)
     rcases (tropical_mul_eq_zero_iff _ _).mp hprod with h1 | h2
     · exact hca h1
     · exact hcb h2
   · rintro (rfl | rfl) <;> simp
-
-private def zeroEquivCon (σ : Type) : RingCon (MvPolynomial σ (Tropical (WithTop ℤ))) where
-  r a b := a = 0 ↔ b = 0
-  iseqv := ⟨fun _ => Iff.rfl, fun h => h.symm, fun h1 h2 => h1.trans h2⟩
-  add' {a b c d} hab hcd := by
-    rw [mvpoly_add_eq_zero_iff, mvpoly_add_eq_zero_iff, hab, hcd]
-  mul' {a b c d} hab hcd := by
-    rw [mvpoly_mul_eq_zero_iff, mvpoly_mul_eq_zero_iff, hab, hcd]
 
 end OMA_mo_97578_Proof
 
