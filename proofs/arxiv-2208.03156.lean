@@ -1,6 +1,4 @@
 import OMAStatements.S_arxiv_2208_03156
-import Mathlib
-
 open FirstOrder FirstOrder.Language Filter
 open OMA.S_arxiv_2208_03156
 
@@ -12,8 +10,6 @@ private lemma large (f : ℕ → ℕ) (h : ∀ k : ℕ, ∀ᶠ i in U, f i ≠ k
   induction n with
   | zero => filter_upwards [h 0] with i hi; omega
   | succ n ih => filter_upwards [ih, h (n+1)] with i hi hj; omega
-
-private noncomputable def cl (f : ℕ → ℕ) : N := Quotient.mk _ f
 
 private noncomputable def emb : ℕ ↪ₑ[arithmetic] N where
   toFun n := Quotient.mk _ (fun _ => n)
