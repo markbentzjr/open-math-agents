@@ -1,19 +1,11 @@
 import OMAStatements.S_mo_290942
 import Mathlib
-
 namespace OMA.W261SS
 
 open CategoryTheory MonoidalCategory Simplicial SSet
 
 abbrev P (m : ℕ) : SSet.{u} := Δ[m] ⊗ Δ[1]
 
-lemma delta_app {n k : ℕ} (j : Fin (n + 2)) (x : (Δ[n] : SSet.{u}) _⦋k⦌) (t : Fin (k + 1)) :
-    (stdSimplex.{u}.δ j).app _ x t = j.succAbove (x t) := rfl
-
-lemma map_app {n k l : ℕ} (f : ⦋l⦌ ⟶ ⦋k⦌) (y : (Δ[n] : SSet.{u}) _⦋k⦌) (t : Fin (l + 1)) :
-    (Δ[n] : SSet.{u}).map f.op y t = y (f.toOrderHom t) := rfl
-
-/-- vertex value function -/
 noncomputable def F {m n : ℕ} (h : P.{u} m ⟶ Δ[n]) (p : Fin (m + 1) × Fin 2) : Fin (n + 1) :=
   h.app _ (prodStdSimplex.objEquiv.symm (OrderHom.const (Fin 1) p)) 0
 
@@ -106,7 +98,7 @@ lemma H1 {m : ℕ} (i j : Fin (m + 2)) (hij : i < j) :
 
 end OMA.W261SS
 
-open CategoryTheory MonoidalCategory Simplicial OMA.W261SS in
+open CategoryTheory MonoidalCategory Simplicial OMA.W261SS
 theorem OMA.solution : type_of% @OMA.S_mo_290942.main := by
   intro m i j hij
   refine ⟨?_, ⟨H i j hij, ⟨H0 i j hij, H1 i j hij⟩, ?_⟩, ?_⟩
