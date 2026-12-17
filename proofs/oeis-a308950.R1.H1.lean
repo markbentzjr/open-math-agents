@@ -27,41 +27,12 @@ theorem td_sound (n : ℕ) : ∀ f d : ℕ, td n f d = true →
         · exact hne (Nat.mod_eq_zero_of_dvd hdvd)
         · exact ih (d + 1) h m hl hmm hdvd
 
-theorem td_complete (n : ℕ) (hn : n.Prime) : ∀ f d : ℕ, 2 ≤ d → d ≤ n → n < f + d → td n f d = true := by
-  intro f
-  induction f with
-  | zero => intro d _ h1 h2; omega
-  | succ f ih =>
-    intro d hd hdn hf
-    unfold td
-    split
-    · rfl
-    · rename_i hlt
-      have hdlt : d < n := by
-        rcases Nat.eq_or_lt_of_le hdn with rfl | h
-        · exact absurd (Nat.le_mul_self d) (by
-            intro _
-            have : 2 * d ≤ d * d := Nat.mul_le_mul_right d hd
-            omega)
-        · exact h
-      split
-      · rename_i hz
-        have := (Nat.dvd_prime hn).1 (Nat.dvd_of_mod_eq_zero hz)
-        omega
-      · exact ih (d + 1) (by omega) hdlt (by omega)
-
 theorem isP_sound (n : ℕ) (h : isP n = true) : n.Prime := by
   unfold isP at h
   rw [Bool.and_eq_true] at h
   have h2 := of_decide_eq_true h.1
   rw [Nat.prime_def_le_sqrt]
   exact ⟨h2, fun m hm hs => td_sound n n 2 h.2 m hm (Nat.le_sqrt.1 hs)⟩
-
-theorem isP_iff (n : ℕ) : isP n = true ↔ n.Prime := by
-  refine ⟨isP_sound n, fun h => ?_⟩
-  unfold isP
-  rw [Bool.and_eq_true]
-  exact ⟨decide_eq_true h.two_le, td_complete n h n 2 le_rfl h.two_le (by omega)⟩
 
 def run (g : ℕ → Bool) : ℕ → ℕ → Bool
   | 0, s => g s
