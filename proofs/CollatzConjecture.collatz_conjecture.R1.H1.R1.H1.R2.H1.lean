@@ -27,14 +27,6 @@ lemma mod_three_mul_add_one {a b m : ℕ} (h : a % m = b % m) :
     (3 * a + 1) % m = (3 * b + 1) % m := by
   simp [Nat.add_mod, Nat.mul_mod, h]
 
-lemma even_card_mono {x a b : ℕ} (hab : a ≤ b) :
-    ((Finset.range a).filter (fun j => collatzStep^[j] x % 2 = 0)).card ≤
-    ((Finset.range b).filter (fun j => collatzStep^[j] x % 2 = 0)).card := by
-  apply Finset.card_le_card
-  intro j hj
-  simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
-  exact ⟨lt_of_lt_of_le hj.1 hab, hj.2⟩
-
 lemma terras_invariance_aux (n r k m : ℕ) (hmod : n % 2 ^ k = r % 2 ^ k)
     (he : ∀ i < m, ((Finset.range i).filter (fun j => collatzStep^[j] r % 2 = 0)).card < k) :
     collatzStep^[m] n % 2 ^ (k - ((Finset.range m).filter (fun j => collatzStep^[j] r % 2 = 0)).card) =
