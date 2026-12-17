@@ -1,6 +1,5 @@
 import OMAStatements.S_arxiv_2508_04396
 
-open OMA.S_arxiv_2508_04396
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2508_04396.main := by
   intro n r ⟨⟨m, _, hinc, hdec⟩, hsym⟩ i j hij hjn
