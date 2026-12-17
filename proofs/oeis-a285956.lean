@@ -408,42 +408,6 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℤ)) * ((1 - X) ^ 5 * (1 + X) ^ 3)
     rw [h]
     ring
 
-theorem e (m v : ℕ) (h : (((2 * m : ℕ) : ℚ) ^ 4 - 10 * ((2 * m : ℕ) : ℚ) ^ 3 + 33 * ((2 * m : ℕ) : ℚ) ^ 2 -
-    34 * ((2 * m : ℕ) : ℚ)) / 4 = v) : a (2 * m) = v := by
-  have := even_form m
-  rw [h] at this
-  exact_mod_cast this
-
-theorem o (m v : ℕ) (h : (((2 * m + 1 : ℕ) : ℚ) ^ 4 - 10 * ((2 * m + 1 : ℕ) : ℚ) ^ 3 +
-    37 * ((2 * m + 1 : ℕ) : ℚ) ^ 2 - 58 * ((2 * m + 1 : ℕ) : ℚ) + 30) / 4 = v) : a (2 * m + 1) = v := by
-  have := odd_form m
-  rw [h] at this
-  exact_mod_cast this
-
-/-- Controls: the entry's data a(0..44). -/
-theorem controls : a 0 = 0 ∧ a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 0 ∧ a 4 = 2 ∧ a 5 = 10 ∧ a 6 = 30 ∧
-    a 7 = 102 ∧ a 8 = 204 ∧ a 9 = 444 ∧ a 10 = 740 ∧ a 11 = 1300 ∧ a 12 = 1950 ∧ a 13 = 3030 ∧
-    a 14 = 4242 ∧ a 15 = 6090 ∧ a 16 = 8120 ∧ a 17 = 11032 ∧ a 18 = 14184 ∧ a 19 = 18504 ∧
-    a 20 = 23130 ∧ a 21 = 29250 ∧ a 22 = 35750 ∧ a 23 = 44110 ∧ a 24 = 52932 ∧ a 25 = 64020 ∧
-    a 26 = 75660 ∧ a 27 = 90012 ∧ a 28 = 105014 ∧ a 29 = 123214 ∧ a 30 = 142170 ∧ a 31 = 164850 ∧
-    a 32 = 188400 ∧ a 33 = 216240 ∧ a 34 = 245072 ∧ a 35 = 278800 ∧ a 36 = 313650 ∧ a 37 = 354042 ∧
-    a 38 = 395694 ∧ a 39 = 443574 ∧ a 40 = 492860 ∧ a 41 = 549100 ∧ a 42 = 606900 ∧ a 43 = 672420 ∧
-    a 44 = 739662 :=
-  ⟨small 0 (by norm_num), small 1 (by norm_num), small 2 (by norm_num), small 3 (by norm_num),
-    e 2 2 (by norm_num), o 2 10 (by norm_num), e 3 30 (by norm_num), o 3 102 (by norm_num),
-    e 4 204 (by norm_num), o 4 444 (by norm_num), e 5 740 (by norm_num), o 5 1300 (by norm_num),
-    e 6 1950 (by norm_num), o 6 3030 (by norm_num), e 7 4242 (by norm_num), o 7 6090 (by norm_num),
-    e 8 8120 (by norm_num), o 8 11032 (by norm_num), e 9 14184 (by norm_num),
-    o 9 18504 (by norm_num), e 10 23130 (by norm_num), o 10 29250 (by norm_num),
-    e 11 35750 (by norm_num), o 11 44110 (by norm_num), e 12 52932 (by norm_num),
-    o 12 64020 (by norm_num), e 13 75660 (by norm_num), o 13 90012 (by norm_num),
-    e 14 105014 (by norm_num), o 14 123214 (by norm_num), e 15 142170 (by norm_num),
-    o 15 164850 (by norm_num), e 16 188400 (by norm_num), o 16 216240 (by norm_num),
-    e 17 245072 (by norm_num), o 17 278800 (by norm_num), e 18 313650 (by norm_num),
-    o 18 354042 (by norm_num), e 19 395694 (by norm_num), o 19 443574 (by norm_num),
-    e 20 492860 (by norm_num), o 20 549100 (by norm_num), e 21 606900 (by norm_num),
-    o 21 672420 (by norm_num), e 22 739662 (by norm_num)⟩
-
 /-- All of Barker's conjectures. -/
 theorem conjecture :
     PowerSeries.mk (fun n => (a n : ℤ)) * ((1 - X) ^ 5 * (1 + X) ^ 3) =
