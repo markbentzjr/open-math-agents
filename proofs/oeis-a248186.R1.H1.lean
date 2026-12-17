@@ -1,6 +1,5 @@
 import OMAReductions.R_oeis_a248186_R1
 import Mathlib
-
 -- Step oeis-a248186.R1.H1: tail k = 1/(3(k+1)(k+2)(k+3)) and t^3 - t = n^3/3 + 1/(9 n^3) for t = threshold n.
 
 namespace OMA_A248186
@@ -63,9 +62,6 @@ lemma t_gt_two (n : ℕ) (hn : 2 < n) : 2 < threshold n := by
 lemma cube_mono {x t : ℝ} (ht : 1 ≤ t) (hxt : t < x) : t ^ 3 - t < x ^ 3 - x := by
   nlinarith [mul_pos (sub_pos.mpr hxt) (by nlinarith : (0:ℝ) < x ^ 2 + x * t + t ^ 2 - 1)]
 
-lemma cube_mono' {x t : ℝ} (hx : 1 ≤ x) (hxt : x ≤ t) : x ^ 3 - x ≤ t ^ 3 - t := by
-  nlinarith [mul_nonneg (sub_nonneg.mpr hxt) (by nlinarith : (0:ℝ) ≤ x ^ 2 + x * t + t ^ 2 - 1)]
-
 lemma cond_iff (n k : ℕ) (hn : 2 < n) :
     tail k < 1 / (n : ℝ) ^ 3 ↔ (n : ℝ) ^ 3 < 3 * (((k : ℝ) + 2) ^ 3 - ((k : ℝ) + 2)) := by
   rw [tail_eq]
@@ -75,7 +71,7 @@ lemma cond_iff (n k : ℕ) (hn : 2 < n) :
 
 end OMA_A248186
 
-open OMA_A248186 OMA.S_oeis_a248186 in
+open OMA_A248186 OMA.S_oeis_a248186
 theorem OMA.solution : OMA.R_oeis_a248186_R1.H1 := by
   intro n hn
   have hk := key n hn
