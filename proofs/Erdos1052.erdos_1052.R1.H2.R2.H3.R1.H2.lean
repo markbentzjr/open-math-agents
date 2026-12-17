@@ -38,12 +38,6 @@ lemma prod_split {M : Type*} [CommMonoid M] (n : ℕ) (f : ℕ → M) :
         ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1), f p := by
   rw [split n, prod_union (disj n), mul_comm]
 
-lemma sum_split (n : ℕ) (f : ℕ → ℕ) :
-    ∑ p ∈ n.primeFactors.erase 2, f p =
-      (∑ q ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p ≠ 1), f q) +
-        ∑ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1), f p := by
-  rw [split n, sum_union (disj n), add_comm]
-
 lemma prod_S_pow (n : ℕ) :
     ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1), p ^ n.factorization p =
       ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1), p :=
@@ -83,7 +77,7 @@ lemma prod_eq {n : ℕ} (h2 : 2 ∈ n.primeFactors) :
 
 end Erdos1052OddSplit
 
-open Finset Erdos1052OddSplit in
+open Finset Erdos1052OddSplit
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R2_H3_R1.H2 := by
   intro n hn ha h4
   dsimp only
