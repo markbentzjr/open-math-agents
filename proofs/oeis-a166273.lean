@@ -94,20 +94,10 @@ theorem core (N : ℕ) : S4 N = A0 N + A1 N ∧ S6 N = S4 N + A2 N ∧
     simp only [f3, e2, Finset.sum_neg_distrib]
     ring
 
-theorem ev (N : ℕ) (h : N % 2 = 0) : S4 N = 2 * A0 N ∧ S6 N = A0 N := by
-  obtain ⟨a, b, c, d⟩ := core N
-  rw [c2, if_pos h] at c
-  constructor <;> linarith
-
 theorem od (N : ℕ) (h : N % 2 = 1) : S4 N = -2 * A0 N ∧ S6 N = -3 * A0 N := by
   obtain ⟨a, b, c, d⟩ := core N
   rw [c2, if_neg (by omega)] at c
   constructor <;> linarith
-
-theorem zi (n : ℕ) : S4 n = 0 ↔ S6 n = 0 := by
-  rcases Nat.mod_two_eq_zero_or_one n with h | h
-  · obtain ⟨a, b⟩ := ev n h; constructor <;> intro <;> linarith
-  · obtain ⟨a, b⟩ := od n h; constructor <;> intro <;> linarith
 
 theorem e6 (n : ℕ) :
     ∑ i ∈ range (2 * (3 * n + 1) + 2), jacobiSym i (4 * (3 * n + 1) + 3) = S6 n := by
@@ -116,7 +106,7 @@ theorem e6 (n : ℕ) :
 
 end R
 
-open OMA.S_oeis_a166273 R in
+open OMA.S_oeis_a166273 R
 theorem OMA.solution : type_of% @OMA.S_oeis_a166273.main := fun n => by
   rw [show a166273 n = S6 (2 * n + 1) from e6 _]
   exact (od (2 * n + 1) (by omega)).2
