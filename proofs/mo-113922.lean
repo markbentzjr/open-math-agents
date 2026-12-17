@@ -91,9 +91,6 @@ variable {U : Type*} [MeasurableSpace U]
 theorem window_mass : kernelMeasure unitWindow = 1 := by
   simp [kernelMeasure,unitWindow,Measure.prod_prod,Real.volume_Icc]
 
-theorem window_measurable : MeasurableSet unitWindow :=
-  (measurableSet_singleton _).prod measurableSet_Icc
-
 theorem kernel_infinite : kernelMeasure univ = ∞ := by
   change (Measure.count.prod (volume : Measure ℝ)) (univ : Set (ℚˣ × ℝ)) = ∞
   rw [← univ_prod_univ,Measure.prod_prod,Real.volume_univ]
@@ -102,10 +99,6 @@ theorem kernel_infinite : kernelMeasure univ = ∞ := by
   rw [Measure.count_singleton] at bound
   exact (lt_of_lt_of_le zero_lt_one bound).ne'
 
-theorem raw_mass (ν : Measure U) [IsProbabilityMeasure ν] :
-    ((kernelMeasure.prod ν).map Prod.snd) univ = ∞ := by
-  simp [Measure.map_snd_prod,kernel_infinite]
-
 theorem raw_projection (ν : Measure U) [IsProbabilityMeasure ν] :
     (kernelMeasure.prod ν).map Prod.snd = (∞:ℝ≥0∞) • ν := by
   rw [Measure.map_snd_prod,kernel_infinite]
@@ -113,10 +106,6 @@ theorem raw_projection (ν : Measure U) [IsProbabilityMeasure ν] :
 theorem cutoff_projection (ν : Measure U) [IsProbabilityMeasure ν] :
     ((kernelMeasure.restrict unitWindow).prod ν).map Prod.snd = ν := by
   rw [Measure.map_snd_prod,Measure.restrict_apply_univ,window_mass,one_smul]
-
-theorem quotient_rectangle (ν : Measure U) [IsProbabilityMeasure ν] (s : Set U) :
-    kernelMeasure.prod ν (unitWindow ×ˢ s) = ν s := by
-  rw [Measure.prod_prod,window_mass,one_mul]
 
 theorem quotient_unique (ν η : Measure U) [IsProbabilityMeasure ν] [SFinite η]
     (hp : kernelMeasure.prod ν = kernelMeasure.prod η) : ν = η := by
@@ -331,42 +320,6 @@ local instance proof_ratDiscreteReciprocity : MeasurableSpace ℚˣ := ⊤
 instance ideleMeas : MeasurableSpace RationalIdele :=
   MeasurableSpace.comap splitIdele (inferInstanceAs (MeasurableSpace SplitCoord))
 
-def splitMeas : RationalIdele ≃ᵐ SplitCoord where
-  toEquiv := splitIdele
-  measurable_toFun := Measurable.of_comap_le le_rfl
-  measurable_invFun := by
-    intro s hs
-    obtain ⟨u,hu,rfl⟩ := hs
-    simpa using hu
-
-def project (x : RationalIdele) : LocalUnits := (splitMeas x).2
-
-def ideleMeasure (κ : Measure KernelCoord) (ν : Measure LocalUnits) : Measure RationalIdele :=
-  (κ.prod ν).map splitMeas.symm
-
-theorem push_idele (κ : Measure KernelCoord) (ν : Measure LocalUnits) [SFinite ν] :
-    (ideleMeasure κ ν).map project = (κ univ) • ν := by
-  have mp : Measurable project := measurable_snd.comp splitMeas.measurable
-  rw [ideleMeasure,Measure.map_map mp splitMeas.symm.measurable]
-  have hp : project ∘ splitMeas.symm = Prod.snd := by funext x; simp [project]
-  rw [hp,Measure.map_snd_prod]
-
-theorem scale_kernel (ν : Measure LocalUnits) [IsProbabilityMeasure ν] (c : ℝ≥0) (hc : c ≠ 0) :
-    ideleMeasure (c • kernelMeasure) (c⁻¹ • ν) = ideleMeasure kernelMeasure ν := by
-  unfold ideleMeasure
-  rw [Measure.prod_smul_left,Measure.prod_smul_right,smul_smul,mul_inv_cancel₀ hc,one_smul]
-
-theorem measures_agree {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    [MeasurableSpace G] [BorelSpace G]
-    (μ : Measure G) (ν : Measure LocalUnits) [μ.IsHaarMeasure] [ν.IsHaarMeasure]
-    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (f : G →* LocalUnits) (hc : Continuous f) (hs : Function.Surjective f) :
-    (ideleMeasure kernelMeasure ν).map project = (∞:ℝ≥0∞) • ν ∧
-    (ideleMeasure (kernelMeasure.restrict unitWindow) ν).map project = ν ∧
-    μ.map f = ν := by
-  refine ⟨?_,?_,compact_quotient μ ν f hc hs⟩
-  · rw [push_idele,kernel_infinite]
-  · rw [push_idele,Measure.restrict_apply_univ,window_mass,one_smul]
 end
 
 section
@@ -454,5 +407,5 @@ end
 
 end OMA.S_mo_113922
 
-theorem OMA.solution : type_of% @OMA.S_mo_113922.main := by
-  exact OMA.S_mo_113922.full
+theorem OMA.solution : type_of% @OMA.S_mo_113922.main :=
+  OMA.S_mo_113922.full
