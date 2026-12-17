@@ -1,6 +1,4 @@
 import OMAStatements.S_arxiv_2307_01356
-import Mathlib
-
 namespace A2307P
 
 open Finset
@@ -131,14 +129,9 @@ lemma key {n k : ℕ} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (A : Finset (Fin
         unfold OMA.S_arxiv_2307_01356.muP
         exact Finset.sum_congr rfl (fun x _ => (m_eq p x).symm)
 
-lemma muP_nonneg {n k : ℕ} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-    (B : Finset (Fin n → Finset (Fin k))) : 0 ≤ OMA.S_arxiv_2307_01356.muP n k p B := by
-  unfold OMA.S_arxiv_2307_01356.muP
-  exact Finset.sum_nonneg (fun x _ => mul_nonneg (pow_nonneg hp0 _) (pow_nonneg (by linarith) _))
-
 end A2307P
 
-open A2307P in
+open A2307P
 theorem OMA.solution : type_of% @OMA.S_arxiv_2307_01356.main := by
   intro k n p hp0 hp1 A
   have hkey := key hp0.le hp1 A
