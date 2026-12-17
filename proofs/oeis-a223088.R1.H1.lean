@@ -3,8 +3,7 @@ import OMAReductions.R_oeis_a223088_R1
 open OMA.S_oeis_a223088
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-private theorem checked : ∀ i : Fin 301, 2 ≤ i.val → a i.val ≠ a 1 := by
+theorem checked : ∀ i : Fin 301, 2 ≤ i.val → a i.val ≠ a 1 := by
   decide +kernel
 
 theorem OMA.solution : OMA.R_oeis_a223088_R1.H1 := by
