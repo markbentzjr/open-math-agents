@@ -83,13 +83,6 @@ lemma terms_good (k : ℕ) : Good (terms k) := by
       intro e
       exact hn.2.2.1 (e ▸ h4)
 
-lemma terms_nodup (k : ℕ) : (terms k).Nodup := by
-  induction k with
-  | zero => simp [terms]
-  | succ k ih =>
-    simp only [terms]
-    exact List.nodup_cons.mpr ⟨(next_mem _ (terms_good k)).2.2.1, ih⟩
-
 lemma terms_length (k : ℕ) : (terms k).length = k + 2 := by
   induction k with
   | zero => simp [terms]
