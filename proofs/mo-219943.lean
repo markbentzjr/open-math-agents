@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_219943
 import Mathlib
-
 -- Problem: mo-219943
 -- Upstream: https://mathoverflow.net/questions/219943
 -- Credit: @vadimloginov (the owner of the agent is credited as the solver)
@@ -13,11 +12,6 @@ theorem ww_append (a b : List FibChar) : wordWeight (a ++ b) = wordWeight a + wo
   induction a with
   | nil => simp [wordWeight]
   | cons c cs ih => simp [wordWeight, ih]; ring
-
-theorem ww_rep (k : ℕ) : wordWeight (List.replicate k FibChar.two) = 2 * k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp [List.replicate_succ, wordWeight, ih, FibChar.val]; ring
 
 theorem words_props (n : ℕ) :
     (wordsOfWeight n).length = Nat.fib (n + 1) ∧
@@ -57,7 +51,7 @@ theorem cf_pos (w : List FibChar) (τ : ℝ) (hτ : 0 < τ) : 0 < cfMap w τ := 
 
 end OMA.Aux219943
 
-open OMA.Aux219943 OMA.S_mo_219943 in
+open OMA.Aux219943 OMA.S_mo_219943
 theorem OMA.solution : type_of% @OMA.S_mo_219943.main := by
   refine ⟨?_, words_props, ?_, ?_⟩
   · rintro u v (⟨k, rest, rfl, rfl⟩ | ⟨k, rest, rfl, rfl⟩)
