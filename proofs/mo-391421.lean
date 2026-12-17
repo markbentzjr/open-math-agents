@@ -31,20 +31,12 @@ theorem neg_add' (G : LieGroupData.{u}) (a b : G.Alg) :
   symm; apply neg_unique'
   rw [swap4, G.algAdd_right_neg, G.algAdd_right_neg, G.algAdd_zero]
 
-theorem add_neg_cancel' (G : LieGroupData.{u}) (a b : G.Alg) :
-    G.algAdd (G.algAdd a b) (G.algNeg b) = a := by
-  rw [G.algAdd_assoc, G.algAdd_right_neg, G.algAdd_zero]
-
 section
 variable {G H : LieGroupData.{u}} (P : PrincipalBundle G) (EQ : EquivariantPrincipalBundle G H)
   (ωP : PrincipalConnection P) (ωQ : PrincipalConnection EQ.Q)
 
 def rawForm (r : RawAssocTan P EQ) : H.Alg :=
   ωQ.form r.q (EQ.Q.space.tAdd r.vq (EQ.fundG r.q (ωP.form r.p r.vp)))
-
-theorem rawForm_fundG (q : EQ.Q.space.Pt) (ξ : G.Alg) (v : EQ.Q.space.Tan q) :
-    ωQ.form q (EQ.Q.space.tAdd v (EQ.fundG q ξ)) =
-      H.algAdd (ωQ.form q v) (ωQ.form q (EQ.fundG q ξ)) := ωQ.form_add _ _ _
 
 theorem rawForm_resp (hinv : IsGInvariantConnection EQ ωQ) (r s : RawAssocTan P EQ)
     (h : AssocTanRel P EQ r s) : rawForm P EQ ωP ωQ r = rawForm P EQ ωP ωQ s := by
