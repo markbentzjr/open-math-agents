@@ -1,6 +1,5 @@
 import OMAStatements.S_arxiv_2609_36629
 import Mathlib
-
 /-!
 A torsion-free subgroup `H` meets every conjugate of a finite subgroup `K` trivially, so `K` acts
 freely on `G ⧸ H` and `|K|` divides the index. `PSL(2, ℤ[i])` contains the image of
@@ -43,18 +42,6 @@ private def mS : SLi := ⟨!![0, -1; 1, 0], by rw [Matrix.det_fin_two_of]; decid
 private def mD : SLi := ⟨!![gi, 0; 0, -gi], by rw [Matrix.det_fin_two_of]; decide⟩
 
 private lemma C3 : mC ^ 3 = -1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  fin_cases i <;> fin_cases j <;> decide
-
-private lemma S2 : mS ^ 2 = -1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  fin_cases i <;> fin_cases j <;> decide
-
-private lemma D2 : mD ^ 2 = -1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  fin_cases i <;> fin_cases j <;> decide
-
-private lemma SD : mD * mS = -(mS * mD) := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   fin_cases i <;> fin_cases j <;> decide
 
@@ -158,5 +145,5 @@ theorem fin_thm : ∀ H : Subgroup PSL(2, GaussianInt), H.FiniteIndex →
 
 end Arx2609
 
-theorem OMA.solution : type_of% @OMA.S_arxiv_2609_36629.main := by
-  exact Arx2609.fin_thm
+theorem OMA.solution : type_of% @OMA.S_arxiv_2609_36629.main :=
+  Arx2609.fin_thm
