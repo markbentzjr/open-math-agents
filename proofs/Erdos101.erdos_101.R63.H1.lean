@@ -1,6 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R63
 import Mathlib
-
 /-!
 # Erdos101.erdos_101.R63.H1: splitters, the Nagel point, the Nagel line and the Spieker centre
 
@@ -23,17 +22,9 @@ lemma pt_eq {X Y : EuclideanSpace ℝ (Fin 2)} (h0 : X 0 = Y 0) (h1 : X 1 = Y 1)
   · exact h0
   · exact h1
 
-lemma dist2 (X Y : EuclideanSpace ℝ (Fin 2)) :
-    dist X Y = Real.sqrt ((X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2) := by
-  rw [EuclideanSpace.dist_eq]
-  simp [Fin.sum_univ_two, Real.dist_eq, sq_abs]
-
-lemma dsq (X Y : EuclideanSpace ℝ (Fin 2)) : dist X Y ^ 2 = (X 0 - Y 0) ^ 2 + (X 1 - Y 1) ^ 2 := by
-  rw [dist2, Real.sq_sqrt (by positivity)]
-
 end OMA.R63H1Proof
 
-open OMA.R63H1Proof in
+open OMA.R63H1Proof
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R63.H1 := by
   intro S B hB A B₀ C hdet a b c M₁ M₂ M₃ T_A T_B T_C Na I G Sp
   have hBC : B₀ ≠ C := by intro h; apply hdet; rw [h]; ring
