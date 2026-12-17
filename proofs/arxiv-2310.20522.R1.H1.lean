@@ -238,28 +238,6 @@ private theorem hasLogarithmicLabels_degenerate (d : ℕ) :
     mem_map_encodeNat_iff hb, hpad_mem v u huv.symm, hpad_mem u v huv]
   exact horient u v
 
-/-- Corollary combining Kannan-Naor-Rudich with R1's complement invariance, union closure, and
-subclass monotonicity: any class whose members are all `d`-degenerate or co-`d`-degenerate for
-a fixed `d` admits logarithmic adjacency labels. -/
-private theorem hasLogarithmicLabels_bounded_degeneracy_or_compl {C : GraphClass}
-    (h : ∃ d : ℕ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)), G ∈ C n →
-      (∀ S : Finset (Fin n), S.Nonempty →
-        ∃ v ∈ S, (S.filter (fun u => G.Adj v u)).card ≤ d) ∨
-      (∀ S : Finset (Fin n), S.Nonempty →
-        ∃ v ∈ S, (S.filter (fun u => Gᶜ.Adj v u)).card ≤ d)) :
-    HasLogarithmicLabels C := by
-  obtain ⟨d, hd⟩ := h
-  have hD := hasLogarithmicLabels_degenerate d
-  have hCD := hasLogarithmicLabels_compl_of hD
-  refine hasLogarithmicLabels_mono (fun n G hG => ?_) (hasLogarithmicLabels_union hD hCD)
-  rcases hd n G hG with h1 | h2
-  · exact Or.inl h1
-  · right
-    intro S hS
-    obtain ⟨v, hv, hcard⟩ := h2 S hS
-    refine ⟨v, hv, ?_⟩
-    convert hcard
-
 end OMAProof.ImplicitLabel
 
 theorem OMA.solution : OMA.R_arxiv_2310_20522_R1.H1 :=
