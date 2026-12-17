@@ -38,11 +38,6 @@ lemma framed (t) (ds : List ℕ) (hl : ds.length = 5) (hd : ∀ d ∈ ds, d < 10
 lemma root_digits (t) : digits 10 (root t 10901) = word t :=
   framed t [1,0,9,0,1] rfl (by simp)
 
-lemma partner_digits (t) : digits 10 (root t 9911) = frame t [1,1,9,9,0] :=
-  framed t [1,1,9,9,0] rfl (by simp)
-
--- Coefficients of the square, each in nine little-endian digits.
--- At t = k+6 the radix is 10^(k+9), leaving k zeros between them.
 def blocks (k : ℕ) : List ℕ :=
   [1,2,3,2,1,0,0,0,0] ++ List.replicate k 0 ++
   [2,2,0,0,2,4,2,0,0] ++ List.replicate k 0 ++
@@ -81,15 +76,9 @@ lemma family (t) : root t 10901 ∈ terms ∧
   · rw [root_digits]
     simp [frame, word]; omega
 
-lemma odd_lengths (n : ℕ) (h : Odd n) (hn : 11 ≤ n) :
-    ∃ p ∈ terms, (digits 10 p).length = n := by
-  obtain ⟨t, ht⟩ := h
-  obtain ⟨mem, len⟩ := family (t-5)
-  exact ⟨_, mem, by omega⟩
-
 end PalindromeSquares
 
-open PalindromeSquares in
+open PalindromeSquares
 theorem OMA.solution : type_of% @OMA.S_oeis_a133901.main := by
   apply Set.infinite_of_forall_exists_gt
   intro n
