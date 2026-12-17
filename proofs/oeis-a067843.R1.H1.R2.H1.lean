@@ -1,7 +1,6 @@
 -- Credit: @MBimrose
 import OMAReductions.R_oeis_a067843_R1_H1_R2
 import Mathlib
-
 -- Forced 23-prime prefix machinery, verbatim from proofs/A067843ForcedPrefix34.lean
 -- (copied verbatim from proofs/A067843ForcedPrefix34.lean, lefttosolve swarm artifact).
 
@@ -249,136 +248,12 @@ lemma efac_getD_nonneg (i : ℕ) : (0 : ℚ) ≤ efac (small.getD i 0) := by
   · have h0 : small.getD i 0 = 0 := List.getD_eq_default _ _ (by rw [small_length]; exact h)
     rw [h0, efac]; norm_num
 
-/-- OS: a `k`-element set of admissible primes has Euler product at least the product over the `k` smallest. -/
-theorem prod_ge_prefix : ∀ k : ℕ, ∀ s : Finset ℕ, (∀ p ∈ s, AllowedOdd p) → s.card = k → k ≤ 33 →
-    (∏ i ∈ Finset.range k, efac (small.getD i 0)) ≤ ∏ p ∈ s, efac p := by
-  classical
-  intro k
-  induction k with
-  | zero =>
-    intro s _ hc _
-    have hs0 : s = ∅ := Finset.card_eq_zero.mp hc
-    subst hs0
-    simp
-  | succ k ih =>
-    intro s hs hc hkle
-    have hne : s.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
-      intro h0; rw [h0] at hc; simp at hc
-    let m : ℕ := s.max' hne
-    have hms : m ∈ s := Finset.max'_mem s hne
-    have hle : ∀ q ∈ s, q ≤ m := fun q hq => Finset.le_max' s q hq
-    have hs' : ∀ q ∈ s.erase m, AllowedOdd q := fun q hq => hs q (Finset.mem_of_mem_erase hq)
-    have hc1 : (s.erase m).card + 1 = s.card := Finset.card_erase_add_one hms
-    have hc' : (s.erase m).card = k := by omega
-    have ih' := ih (s.erase m) hs' hc' (by omega)
-    have hk33 : k < 33 := by omega
-    have hrank : small.getD k 0 ≤ m := by
-      by_contra hlt
-      rw [not_le] at hlt
-      have hsub : s ⊆ (Finset.range (small.getD k 0)).filter (fun q => AllowedOdd q) := by
-        intro q hq
-        rw [Finset.mem_filter, Finset.mem_range]
-        exact ⟨lt_of_le_of_lt (hle q hq) hlt, hs q hq⟩
-      have hcardle := Finset.card_le_card hsub
-      have hck : ((Finset.range (small.getD k 0)).filter (fun q => AllowedOdd q)).card = k :=
-        card_allowedBelow ⟨k, hk33⟩
-      rw [hck] at hcardle
-      omega
-    have hmono : efac (small.getD k 0) ≤ efac m :=
-      efac_mono (small_allowed ⟨k, hk33⟩).2.2 hrank
-    have hprodnonneg : (0 : ℚ) ≤ ∏ i ∈ Finset.range k, efac (small.getD i 0) :=
-      Finset.prod_nonneg (fun i _ => efac_getD_nonneg i)
-    rw [Finset.prod_range_succ]
-    have hmpos : (0 : ℚ) ≤ efac m := efac_nonneg (hs m hms).2.2
-    calc (∏ q ∈ s, efac q) = (∏ q ∈ s.erase m, efac q) * efac m :=
-          (Finset.prod_erase_mul s efac hms).symm
-      _ ≥ (∏ i ∈ Finset.range k, efac (small.getD i 0)) * efac m :=
-          mul_le_mul_of_nonneg_right ih' hmpos
-      _ ≥ (∏ i ∈ Finset.range k, efac (small.getD i 0)) * efac (small.getD k 0) :=
-          mul_le_mul_of_nonneg_left hmono hprodnonneg
-
-/-- The 33-smallest admissible Euler product is a rational slightly below `1/2`. -/
-lemma Q33_bounds : (4991 / 10000 : ℚ) < ∏ i ∈ Finset.range 33, efac (small.getD i 0)
-    ∧ (∏ i ∈ Finset.range 33, efac (small.getD i 0)) < 1 / 2 := by
-  have hval : (∏ i ∈ Finset.range 33, efac (small.getD i 0)) =
-      ∏ i ∈ Finset.range 33, efac (([5, 11, 17, 23, 29, 41, 47, 53, 59, 71, 83, 89, 101, 107, 113, 131, 137,
-        149, 167, 173, 179, 191, 197, 227, 233, 239, 251, 257, 263, 269, 281, 293, 311] : List ℕ).getD i 0) := by
-    simp [small]
-  rw [hval]
-  constructor <;> norm_num [efac, Finset.prod_range_succ]
-
-/-- Every 33-element admissible set has Euler product at least `Q33`. -/
-theorem prod_ge_Q33 (s : Finset ℕ) (hs : ∀ p ∈ s, AllowedOdd p) (hc : s.card = 33) :
-    (∏ i ∈ Finset.range 33, efac (small.getD i 0)) ≤ ∏ p ∈ s, efac p :=
-  prod_ge_prefix 33 s hs hc (le_refl 33)
-
-
 end A067843OS_LEMMAS
 
 namespace A067843CUTOFF
 
 open Finset
 open A067843OS_LEMMAS
-
-set_option maxRecDepth 1000000 in
-/-- Sharp lower bound for the Euler product of the 32 smallest admissible primes (exact value ≈ 0.50078337). -/
-lemma P32_lb : (500783 / 1000000 : ℚ) < ∏ i ∈ Finset.range 32, efac (small.getD i 0) := by
-  have hpt : ∀ i ∈ Finset.range 32,
-      small.getD i 0 = ([5, 11, 17, 23, 29, 41, 47, 53, 59, 71, 83, 89, 101, 107, 113, 131, 137,
-        149, 167, 173, 179, 191, 197, 227, 233, 239, 251, 257, 263, 269, 281, 293] : List ℕ).getD i 0 := by
-    intro i hi
-    rw [Finset.mem_range] at hi
-    interval_cases i <;> rfl
-  have hval : (∏ i ∈ Finset.range 32, efac (small.getD i 0)) =
-      ∏ i ∈ Finset.range 32, efac (([5, 11, 17, 23, 29, 41, 47, 53, 59, 71, 83, 89, 101, 107, 113, 131, 137,
-        149, 167, 173, 179, 191, 197, 227, 233, 239, 251, 257, 263, 269, 281, 293] : List ℕ).getD i 0) :=
-    Finset.prod_congr rfl (fun i hi => by rw [hpt i hi])
-  rw [hval]
-  norm_num [efac, Finset.prod_range_succ]
-
-/-- KEY CUTOFF: a 33-element admissible set with Euler product `< 1/2` has every prime factor `≤ 617`.
-(`641` is the next admissible prime after `617`, and `efac 641 * P32 > 1/2`.) -/
-theorem prime_le_617 (s : Finset ℕ) (hall : ∀ p ∈ s, AllowedOdd p) (hcard : s.card = 33)
-    (hprod : (∏ p ∈ s, efac p) < 1 / 2) : ∀ p ∈ s, p ≤ 617 := by
-  intro p hp
-  by_contra hgt
-  rw [not_le] at hgt
-  have hadm_gap : ∀ q ∈ Finset.Icc 618 640, ¬ (q.Prime ∧ q % 3 = 2) := by
-    set_option maxRecDepth 1000000 in
-    decide
-  have hp641 : 641 ≤ p := by
-    have hpp : p.Prime := (hall p hp).1
-    have hp3 : p % 3 = 2 := (hall p hp).2.1
-    rcases Nat.lt_or_ge p 641 with h | h
-    · exfalso
-      rcases Nat.lt_or_ge p 618 with h1 | h1
-      · omega
-      · exact hadm_gap p (Finset.mem_Icc.mpr ⟨h1, by omega⟩) ⟨hpp, hp3⟩
-    · exact h
-  have hcard' : (s.erase p).card = 32 := by
-    rw [Finset.card_erase_of_mem hp, hcard]
-  have hs' : ∀ q ∈ s.erase p, AllowedOdd q := fun q hq => hall q (Finset.mem_of_mem_erase hq)
-  have hOS := prod_ge_prefix 32 (s.erase p) hs' hcard' (by norm_num)
-  have hsplit : (∏ q ∈ s, efac q) = efac p * ∏ q ∈ s.erase p, efac q :=
-    (Finset.mul_prod_erase s efac hp).symm
-  have hpnn : (0 : ℚ) ≤ ∏ q ∈ s.erase p, efac q :=
-    Finset.prod_nonneg (fun q hq => efac_nonneg (hs' q hq).2.2)
-  have hmono : efac 641 ≤ efac p := efac_mono (by norm_num) hp641
-  have hbig : (1 / 2 : ℚ) < efac 641 * (∏ i ∈ Finset.range 32, efac (small.getD i 0)) := by
-    have hP := P32_lb
-    have hf : (640 / 641 : ℚ) ≤ efac 641 := by rw [efac]; norm_num
-    have hmul := mul_le_mul hf hP.le (by norm_num : (0:ℚ) ≤ 500783/1000000) (efac_nonneg (by norm_num : 5 ≤ 641))
-    have hnum : (1 / 2 : ℚ) < (640 / 641) * (500783 / 1000000) := by norm_num
-    linarith
-  have : (1 / 2 : ℚ) < ∏ q ∈ s, efac q := by
-    rw [hsplit]
-    calc (1 / 2 : ℚ) < efac 641 * (∏ i ∈ Finset.range 32, efac (small.getD i 0)) := hbig
-      _ ≤ efac p * (∏ i ∈ Finset.range 32, efac (small.getD i 0)) := by
-          exact mul_le_mul_of_nonneg_right hmono (Finset.prod_nonneg (fun i _ => efac_getD_nonneg i))
-      _ ≤ efac p * (∏ q ∈ s.erase p, efac q) := mul_le_mul_of_nonneg_left hOS (efac_nonneg (by
-          have := (hall p hp).2.2; omega))
-  linarith
 
 end A067843CUTOFF
 
