@@ -32,43 +32,6 @@ lemma step (n : ℕ) : 6 * E (n + 6) =
   simp (disch := omega) [Finset.sum_range_succ]
   ring
 
--- Subtract the affine trend. The six-term moving average preserves a weighted sum.
-noncomputable def err (n : ℕ) : ℚ := E (n + 1) - (6 * (n + 1) + 100) / 21
-
-lemma mean (n : ℕ) : 6 * err (n + 6) =
-    err n + err (n + 1) + err (n + 2) + err (n + 3) + err (n + 4) + err (n + 5) := by
-  have h := step (n + 1)
-  unfold err
-  push_cast
-  simp only [Nat.add_assoc, Nat.reduceAdd] at *
-  linarith
-
-lemma balance (n : ℕ) : err n + 2 * err (n + 1) + 3 * err (n + 2) +
-    4 * err (n + 3) + 5 * err (n + 4) + 6 * err (n + 5) = 0 := by
-  induction n with
-  | zero => norm_num [err, near]
-  | succ n ih =>
-    simp only [Nat.add_assoc, Nat.reduceAdd]
-    linarith [mean n]
-
--- Eliminate the newest term using balance. The geometric bound obeys
--- exactly the resulting positive recurrence with weights 5,4,3,2,1 over 36.
-theorem estimate (n : ℕ) : |err n| ≤ 6 / 5 * (5 / 6) ^ n := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    by_cases h : n < 6
-    · interval_cases n <;> norm_num [err, near]
-    obtain ⟨j, rfl⟩ : ∃ j, n = j + 6 := ⟨n - 6, by omega⟩
-    have bound (i : ℕ) (hi : i < 6) := abs_le.mp (ih (j + i) (by omega))
-    have b0 := bound 0 (by decide)
-    have b1 := bound 1 (by decide)
-    have b2 := bound 2 (by decide)
-    have b3 := bound 3 (by decide)
-    have b4 := bound 4 (by decide)
-    norm_num [pow_add] at b0 b1 b2 b3 b4 ⊢
-    rw [abs_le]
-    constructor <;> linarith [mean j, balance j]
-
 -- Separate the six-roll plateau from the excess. The latter starts at
 -- distance 7, so its scaling can be geometric all the way back to 1.
 noncomputable def extra (n : ℕ) : ℚ := if n = 0 then 0 else (E n - 6) * 6 ^ n / 6 ^ 7
@@ -104,45 +67,6 @@ lemma decompose (n : ℕ) : (if n = 0 then 0 else a n) = plateau n + extra n := 
   rw [ceiling]
   simp [plateau, extra, pow_add]
   ring
-
--- The excess has an integer numerator congruent to 1 modulo 6
--- from distance 7 onward. In particular the affine trend is never exact.
-lemma residue (n : ℕ) : ∃ t : ℤ, extra n = t ∧ (7 ≤ n → t % 6 = 1) := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    by_cases h : n ≤ 6
-    · exact ⟨0, by simpa using start n h, by omega⟩
-    by_cases h7 : n = 7
-    · subst n
-      exact ⟨1, by simpa using impulse, by omega⟩
-    obtain ⟨j, rfl⟩ : ∃ j, n = j + 7 := ⟨n - 7, by omega⟩
-    obtain ⟨a, ha, ra⟩ := ih (j + 6) (by omega)
-    obtain ⟨b, hb, _⟩ := ih j (by omega)
-    refine ⟨7 * a - 46656 * b, ?_, by omega⟩
-    rw [excess j (by omega), ha, hb]
-    push_cast
-    rfl
-
-theorem neverExact (n : ℕ) : err n ≠ 0 := by
-  by_cases h : n < 6
-  · interval_cases n <;> norm_num [err, near]
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-  obtain ⟨t, ht, rt⟩ := residue (k + 7)
-  intro he
-  simp only [err, Nat.add_assoc, Nat.reduceAdd, sub_eq_zero] at he
-  have eq : (21 : ℚ) * t = 2 * ((3 * (k : ℚ) + 8) * 6 ^ k) := by
-    rw [← ht]
-    simp [extra, he, pow_add]
-    ring
-  have parity : 21 * t = 2 * ((3 * (k : ℤ) + 8) * 6 ^ k) := by exact_mod_cast eq
-  omega
-
-/-- A uniform, strictly nonzero error for the unscaled expected roll count. -/
-theorem exactLanding (d : ℕ) (hd : 1 ≤ d) :
-    let δ := E d - (6 * (d : ℚ) + 100) / 21
-    0 < |δ| ∧ |δ| ≤ 6 / 5 * (5 / 6) ^ (d - 1) := by
-  obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by omega⟩
-  simpa [err] using And.intro (abs_pos.mpr (neverExact n)) (estimate n)
 
 open PowerSeries
 
