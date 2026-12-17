@@ -77,59 +77,27 @@ theorem prime_113 : Nat.Prime 113 := by norm_num
 
 theorem prime_127 : Nat.Prime 127 := by norm_num
 
-theorem prime_131 : Nat.Prime 131 := by norm_num
-
-theorem prime_163 : Nat.Prime 163 := by norm_num
-
-theorem prime_193 : Nat.Prime 193 := by norm_num
-
 theorem prime_197 : Nat.Prime 197 := by norm_num
 
-theorem prime_271 : Nat.Prime 271 := by norm_num
-
 theorem prime_281 : Nat.Prime 281 := by norm_num
-
-theorem prime_307 : Nat.Prime 307 := by norm_num
 
 theorem prime_421 : Nat.Prime 421 := by norm_num
 
 theorem prime_431 : Nat.Prime 431 := by norm_num
 
-theorem prime_653 : Nat.Prime 653 := by norm_num
-
 theorem prime_659 : Nat.Prime 659 := by norm_num
-
-theorem prime_773 : Nat.Prime 773 := by norm_num
 
 theorem prime_1049 : Nat.Prime 1049 := by norm_num
 
 theorem prime_1129 : Nat.Prime 1129 := by norm_num
 
-theorem prime_1783 : Nat.Prime 1783 := by norm_num
-
-theorem prime_2437 : Nat.Prime 2437 := by norm_num
-
 theorem prime_2711 : Nat.Prime 2711 := by norm_num
-
-theorem prime_3109 : Nat.Prime 3109 := by norm_num
-
-theorem prime_3373 : Nat.Prime 3373 := by norm_num
 
 theorem prime_3919 : Nat.Prime 3919 := by norm_num
 
 theorem prime_5527 : Nat.Prime 5527 := by norm_num
 
-theorem prime_7151 : Nat.Prime 7151 := by norm_num
-
 theorem prime_12437 : Nat.Prime 12437 := by norm_num
-
-theorem prime_14303 : Nat.Prime 14303 := by norm_num
-
-theorem prime_15809 : Nat.Prime 15809 := by norm_num
-
-theorem prime_19267 : Nat.Prime 19267 := by norm_num
-
-theorem prime_21397 : Nat.Prime 21397 := by norm_num
 
 theorem prime_28607 : Nat.Prime 28607 := by norm_num
 
