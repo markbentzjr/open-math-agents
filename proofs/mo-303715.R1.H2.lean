@@ -1,6 +1,5 @@
 import OMAReductions.R_mo_303715_R1
 import Mathlib
-
 -- Step mo-303715.R1.H2: hypothesis H2 of reduction mo-303715.R1.
 -- Vendors the merged root proof proofs/mo-303715.lean verbatim (OMA.solution -> OMA.root;
 -- statement import dropped because OMAReductions.R_mo_303715_R1 already imports it).
@@ -45,9 +44,6 @@ noncomputable def pv (b a : P C X Y) : P C X Y := by
 
 theorem ph_p {f g : C.Hom1 X Y} {j k : C.Hom1 Y Z}
     (b : C.Cell2 j k) (a : C.Cell2 f g) : ph (p b) (p a) = p (C.hcomp b a) := rfl
-
-theorem pt_p (T : Strict2Monad C) {f g : C.Hom1 X Y} (a : C.Cell2 f g) :
-    pt T (p a) = p (T.map2 a) := rfl
 
 theorem pv_p {f g h : C.Hom1 X Y} (b : C.Cell2 g h) (a : C.Cell2 f g) :
     pv (p b) (p a) = p (C.vcomp b a) := by
@@ -120,24 +116,12 @@ theorem pe_pi (T : Strict2Monad C) (f : C.Hom1 X (T.obj Y)) :
     pe T (pi f) = pi (C.comp1 (T.mu Y) (T.map1 f)) := by
   rw [pe, pt_id, ph_id]
 
-theorem pe_eta (T : Strict2Monad C) (X : C.Obj) :
-    pe T (pi (T.eta X)) = pi (C.id1 (T.obj X)) := by
-  rw [pe_pi, T.mu_eta_right]
-
 theorem pr_pi (T : Strict2Monad C) (f : C.Hom1 (T.obj X) (T.obj Y)) :
     pr T (pi f) = pi (C.comp1 f (T.eta X)) := ph_id _ _
-
-theorem pr_id (T : Strict2Monad C) (X : C.Obj) :
-    pr T (pi (C.id1 (T.obj X))) = pi (T.eta X) := by
-  rw [pr_pi, C.comp1_id_left]
 
 theorem pr_pe (T : Strict2Monad C) (a : P C X (T.obj Y)) :
     pr T (pe T a) = a := by
   rw [pr, pe, ← ph_assoc, eta_nat, ph_assoc, ph_id, T.mu_eta_left, ph_il]
-
-theorem pe_inj (T : Strict2Monad C) (a b : P C X (T.obj Y)) (h : pe T a = pe T b) :
-    a = b := by
-  simpa only [pr_pe] using congrArg (pr T) h
 
 theorem pe_pr (T : Strict2Monad C) (a : P C (T.obj X) (T.obj Y))
     (h : ph a (pi (T.mu X)) = ph (pi (T.mu Y)) (pt T a)) :
@@ -192,16 +176,6 @@ theorem pr_h (T : Strict2Monad C) (b : P C (T.obj Y) (T.obj Z)) (a : P C (T.obj 
     pr T (ph b a) = pk T (pr T b) (pr T a) := by
   rw [pk, pe_pr T b h, pr, pr, ph_assoc]
 
-theorem pe_vp (T : Strict2Monad C) {f g j : C.Hom1 X (T.obj Y)}
-    (b : C.Cell2 g j) (a : C.Cell2 f g) :
-    pe T (p (C.vcomp b a)) = pv (pe T (p b)) (pe T (p a)) := by
-  rw [← pv_p, pe_v T rfl]
-
-theorem pr_vp (T : Strict2Monad C) {f g j : C.Hom1 (T.obj X) (T.obj Y)}
-    (b : C.Cell2 g j) (a : C.Cell2 f g) :
-    pr T (p (C.vcomp b a)) = pv (pr T (p b)) (pr T (p a)) := by
-  rw [← pv_p, pr_v T rfl]
-
 abbrev ef (T : Strict2Monad C) (f : C.Hom1 X (T.obj Y)) := C.comp1 (T.mu Y) (T.map1 f)
 
 def ea (T : Strict2Monad C) {f g : C.Hom1 X (T.obj Y)} (a : C.Cell2 f g) :
@@ -243,12 +217,6 @@ theorem ef_rf (T : Strict2Monad C) (f : C.Hom1 (T.obj X) (T.obj Y))
   have he := pe_pr T (pi f) hh
   rw [pr_pi, pe_pi] at he
   exact congrArg Sigma.fst he
-
-theorem rf_ef (T : Strict2Monad C) (f : C.Hom1 X (T.obj Y)) :
-    rf T (ef T f) = f := by
-  have h := pr_pe T (pi f)
-  rw [pe_pi, pr_pi] at h
-  exact congrArg Sigma.fst h
 
 theorem rf_comp (T : Strict2Monad C) (g : C.Hom1 (T.obj Y) (T.obj Z))
     (f : C.Hom1 (T.obj X) (T.obj Y))
