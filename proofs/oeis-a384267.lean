@@ -1,6 +1,5 @@
 import OMAStatements.S_oeis_a384267
 import Mathlib
-
 /-!
 # A384267: Hanna's parity conjecture (C.1)
 
@@ -25,7 +24,6 @@ open scoped BigOperators
 noncomputable section
 /- Escape audit unfinished: https://github.com/the-omega-institute/trureturing/issues/19951. -/
 
-open PowerSeries
 
 namespace D5.S1.Recurrence.Invariants.AbsoluteReciprocalSquareParity
 
@@ -37,7 +35,6 @@ end D5.S1.Recurrence.Invariants.AbsoluteReciprocalSquareParity
 end
 
 noncomputable section
-open PowerSeries
 
 namespace D5.S1.Recurrence.Parity.StripThreeTernaryCatalanParity
 
@@ -115,23 +112,6 @@ theorem q16 : constantCoeff q14 = 1 ∧
   · ext i
     exact (q15 (i + 2) i (by omega)).trans
       (q9 (q15 (i + 1)) i (by omega)).symm
-
-theorem q17 (B : PowerSeries ℤ) (h0 : constantCoeff B = 1)
-    (hB : B = q3 (1 + X * B ^ 3)) : B = q14 := by
-  have h : ∀ n, q4 n B q14 := by
-    intro n
-    induction n with
-    | zero => intro i hi; omega
-    | succ n ih =>
-      cases n with
-      | zero =>
-        intro i hi
-        have : i = 0 := by omega
-        simpa only [this, coeff_zero_eq_constantCoeff, q16.1] using h0
-      | succ n =>
-        simpa only [q7, ← hB, ← q16.2] using q9 ih
-  ext i
-  exact h (i + 1) i (by omega)
 
 private theorem q18 (F : PowerSeries ℤ) :
     (q3 F).map (Int.castRingHom (ZMod 2)) =
@@ -301,7 +281,6 @@ end
 noncomputable section
 /- Escape audit unfinished: https://github.com/the-omega-institute/trureturing/issues/19951. -/
 
-open PowerSeries
 open D5.S1.Recurrence.Invariants.AbsoluteReciprocalSquareParity (q0)
 
 namespace D5.S1.Recurrence.Parity.AbsoluteReciprocalSquareShiftParity
@@ -385,18 +364,6 @@ theorem q16 : constantCoeff q14 = 1 ∧
     (q9 h0 (q11 (i + 1))
       (q15 (i + 1)) i (by omega)).symm
 
-theorem q17 (B : PowerSeries ℤ) (h0 : constantCoeff B = 1)
-    (hB : B = q0 (1 + X * invOfUnit (B ^ 2) 1)) : B = q14 := by
-  have h : ∀ n, q4 n B q14 := by
-    intro n
-    induction n with
-    | zero => intro i hi; omega
-    | succ n ih =>
-      have hs := q9 h0 q16.1 ih
-      simpa only [q7, ← hB, ← q16.2] using hs
-  ext i
-  exact h (i + 1) i (by omega)
-
 private theorem q34 (F : PowerSeries ℤ) :
     (q0 F).map (Int.castRingHom (ZMod 2)) = F.map (Int.castRingHom (ZMod 2)) := by
   ext n
@@ -476,12 +443,6 @@ theorem q31 : q14.map (Int.castRingHom (ZMod 2)) =
   change F = 1 + X * E
   linear_combination he - htwo
 
-theorem q38 : q13 0 = 1 := by
-  calc
-    q13 0 = coeff 0 q14 := (coeff_mk 0 q13).symm
-    _ = constantCoeff q14 := congrFun coeff_zero_eq_constantCoeff _
-    _ = 1 := q16.1
-
 private theorem q39 (n : ℕ) (hn : 0 < n) : Nat.Coprime (3 * n - 1) n := by
   apply Nat.coprime_of_dvd'
   intro k _ hk hkn
@@ -514,14 +475,6 @@ private theorem q42 (n : ℕ) (hn : 0 < n) :
     _ = n * Nat.choose (3 * n - 1) n := by rw [Nat.mul_div_cancel' (q41 n hn)]
     _ = (3 * n - 1) * Nat.choose (3 * n - 2) (n - 1) := by
       rw [q40 n hn, Nat.mul_comm]
-
-theorem q43 (r : ℕ) :
-    Nat.choose (6 * r + 2) (2 * r + 1) / (6 * r + 2) =
-      Nat.choose (6 * r + 1) (2 * r) / (2 * r + 1) := by
-  apply Nat.eq_div_of_mul_eq_right (by omega)
-  simpa only [show 3 * (2 * r + 1) - 1 = 6 * r + 2 by omega,
-    show 3 * (2 * r + 1) - 2 = 6 * r + 1 by omega,
-    show 2 * r + 1 - 1 = 2 * r by omega] using q42 (2 * r + 1) (by omega)
 
 private theorem q20 (n k : ℕ) :
     (Nat.choose n k : ZMod 2) =
