@@ -58,7 +58,7 @@ theorem to_sum (T : ℝ) (A : Set ℝ) (hA : A ⊆ Set.Ioc 0 T) (h : ℝ → ℕ
   simp only [Set.Finite.coe_toFinset, Set.mem_ofPred_eq]
   exact ⟨hA hmem, fun hm => hγ (hh γ hm)⟩
 
-open Classical in
+open Classical
 theorem count_eq (T α β : ℝ) :
     zetaPairCorrelationCount T α β =
       ∑ γ₂ ∈ (fin_ord T).toFinset, ∑ γ₁ ∈ (fin_ord T).toFinset,
@@ -108,7 +108,6 @@ theorem scale_lt {T a b : ℝ} (hT : 1 < T) (hab : a < b) :
     2 * Real.pi * a / Real.log T < 2 * Real.pi * b / Real.log T :=
   div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hab (by positivity)) (Real.log_pos hT)
 
-open Classical in
 theorem h1_adj (T a b c : ℝ) (hT : 1 < T) (hab : a ≤ b) (hbc : b ≤ c) :
     zetaPairCorrelationCount T a b + zetaPairCorrelationCount T b c =
       zetaPairCorrelationCount T a c + zetaPairCorrelationCount T b b := by
@@ -116,28 +115,12 @@ theorem h1_adj (T a b c : ℝ) (hT : 1 < T) (hab : a ≤ b) (hbc : b ≤ c) :
   refine Finset.sum_congr rfl (fun u _ => Finset.sum_congr rfl (fun v _ => ?_))
   exact key1 _ _ _ _ _ (scale_le hT hab) (scale_le hT hbc)
 
-open Classical in
 theorem h1_sep (T a b c d : ℝ) (hT : 1 < T) (hab : a ≤ b) (hbc : b < c) (hcd : c ≤ d) :
     zetaPairCorrelationCount T a b + zetaPairCorrelationCount T c d ≤
       zetaPairCorrelationCount T a d := by
   simp only [count_eq, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum (fun u _ => Finset.sum_le_sum (fun v _ => ?_))
   exact key2 _ _ _ _ _ _ (scale_le hT hab) (scale_lt hT hbc) (scale_le hT hcd)
-
-open Classical in
-theorem h2_refl (T a b : ℝ) :
-    zetaPairCorrelationCount T a b = zetaPairCorrelationCount T (-b) (-a) := by
-  rw [count_eq, count_eq]
-  conv_rhs => rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl (fun u _ => Finset.sum_congr rfl (fun v _ => ?_))
-  have e1 : 2 * Real.pi * -b / Real.log T = -(2 * Real.pi * b / Real.log T) := by ring
-  have e2 : 2 * Real.pi * -a / Real.log T = -(2 * Real.pi * a / Real.log T) := by ring
-  rw [e1, e2]
-  split_ifs with h1 h2 h2
-  · exact mul_comm _ _
-  · exact absurd ⟨by linarith [h1.2], by linarith [h1.1]⟩ h2
-  · exact absurd ⟨by linarith [h2.2], by linarith [h2.1]⟩ h1
-  · rfl
 
 end W11Mont
 
