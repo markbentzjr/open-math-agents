@@ -3,28 +3,10 @@ import OMAReductions.R_oeis_a112388_R1
 
 namespace R1R
 
-/-- Search the low `f` base-`B` digits of `r` (current position `j`) for the digit `d`;
-a zero digit must sit at a position at most `lim`. -/
-noncomputable def hasD (B d lim : ℕ) (f : ℕ) : ℕ → ℕ → Bool :=
-  Nat.rec (fun _ _ => false)
-    (fun _ ih j r => cond (Nat.beq (Nat.mod r B) d && (!Nat.beq d 0 || Nat.ble j lim)) true
-      (ih (Nat.succ j) (Nat.div r B))) f
-
-/-- Check the digits `d0, d0 + 1, ..., d0 + c - 1` in the window `r`. -/
-noncomputable def hasAll (B lim K r : ℕ) (c : ℕ) : ℕ → Bool :=
-  Nat.rec (fun _ => true) (fun _ ih d => hasD B d lim K 0 r && ih (Nat.succ d)) c
-
 theorem win (B K m i : ℕ) (hi : i < K) : m % B ^ K / B ^ i % B = m / B ^ i % B := by
   have h : B ^ K = B ^ i * B ^ (K - i) := by rw [← pow_add]; congr 1; omega
   rw [h, Nat.mod_mul_right_div_self, Nat.mod_mod_of_dvd]
   exact dvd_pow_self B (by omega)
-
-/-- Walk `k, k + 1, ..., k + n - 1` with `r = b ^ k mod M`, checking `c` digits from `d0` at each
-`k`, a zero digit at a position at most `c1 * k / c2`. -/
-noncomputable def run (b B c d0 c1 c2 K M : ℕ) (n : ℕ) : ℕ → ℕ → Bool :=
-  Nat.rec (fun _ _ => true)
-    (fun _ ih k r => hasAll B (Nat.div (Nat.mul c1 k) c2) K r c d0 &&
-      ih (Nat.succ k) (Nat.mod (Nat.mul b r) M)) n
 
 end R1R
 
