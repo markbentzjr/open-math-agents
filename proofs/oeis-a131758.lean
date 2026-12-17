@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a131758
-import Mathlib
 noncomputable section
 
 /-!
@@ -25,11 +24,6 @@ def a (n m : ℕ) : ℚ :=
         (-1 : ℚ) ^ j * (Nat.choose n j : ℚ) * (m - k + 1 : ℕ) ^ j /
           (Nat.factorial j : ℚ))
 
-/-- The source polynomial, with coefficients given by its explicit finite formula. -/
-def P (n : ℕ) : Polynomial ℚ :=
-  ∑ m ∈ Finset.range (n + 1), Polynomial.monomial m (a n m)
-
-/-- An integer realization of the complete row, including its degree-n coefficient. -/
 def IsSourceRow (n : ℕ) (row : Fin (n + 1) → ℤ) : Prop :=
   ∀ m : Fin (n + 1), (row m : ℚ) = a n m.val
 
