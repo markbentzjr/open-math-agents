@@ -67,16 +67,6 @@ private theorem or_inl (A B : S.Form) : S.Prov (S.imp A (fOr S A B)) := by
     S.mp (S.axS (fNeg S A) S.bot B) (imp_const S (ex_falso S B))
   exact imp_trans S h1 h2
 
-private theorem dni (A : S.Form) : S.Prov (S.imp A (fNeg S (fNeg S A))) := by
-  have hflip : ∀ X Y Z, S.Prov (S.imp X (S.imp Y Z)) → S.Prov (S.imp Y (S.imp X Z)) := by
-    intro X Y Z h
-    have h1 : S.Prov (S.imp Y (S.imp X (S.imp Y Z))) := imp_const S h
-    have h2 : S.Prov (S.imp (S.imp X (S.imp Y Z)) (S.imp (S.imp X Y) (S.imp X Z))) :=
-      S.axS X Y Z
-    have h3 : S.Prov (S.imp Y (S.imp (S.imp X Y) (S.imp X Z))) := imp_trans S h1 h2
-    exact S.mp (S.mp (S.axS Y (S.imp X Y) (S.imp X Z)) h3) (S.axK Y X)
-  exact hflip (fNeg S A) A S.bot (imp_refl S (fNeg S A))
-
 /-! ### Part 2: Core Incompleteness & Undecidability Theorems -/
 
 /-- Explosion inside S: box bot -> AllDecidable. -/
@@ -281,7 +271,7 @@ private theorem glModel3_not_allDecidable : ¬ glModel3.Prov (AllDecidable glMod
 
 end OMA.P_mo_363473
 
-open OMA.S_mo_363473 in
+open OMA.S_mo_363473
 theorem OMA.solution : type_of% @OMA.S_mo_363473.main :=
   ⟨fun S =>
     ⟨OMA.P_mo_363473.existsUndecidable_imp_con S,
