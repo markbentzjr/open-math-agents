@@ -20,8 +20,6 @@ instance acg (A : AbGroup) : AddCommGroup A.Carrier where
   zsmul := zsmulRec
 
 theorem ab_add (A : AbGroup) (x y : A.Carrier) : A.add x y = x + y := rfl
-theorem ab_neg (A : AbGroup) (x : A.Carrier) : A.neg x = -x := rfl
-theorem ab_zero (A : AbGroup) : A.zero = (0 : A.Carrier) := rfl
 theorem ab_sub (A : AbGroup) (x y : A.Carrier) : abSub x y = x - y := by
   show x + -y = x - y
   rw [sub_eq_add_neg]
@@ -32,21 +30,13 @@ def toAH {A B : AbGroup} (f : AbHom A B) : A.Carrier →+ B.Carrier :=
 theorem h_add {A B : AbGroup} (f : AbHom A B) (x y : A.Carrier) :
     f.toFun (x + y) = f.toFun x + f.toFun y := f.map_add x y
 theorem h_zero {A B : AbGroup} (f : AbHom A B) : f.toFun 0 = 0 := (toAH f).map_zero
-theorem h_neg {A B : AbGroup} (f : AbHom A B) (x : A.Carrier) :
-    f.toFun (-x) = -f.toFun x := (toAH f).map_neg x
 theorem h_sub {A B : AbGroup} (f : AbHom A B) (x y : A.Carrier) :
     f.toFun (x - y) = f.toFun x - f.toFun y := (toAH f).map_sub x y
-
-theorem int_carrier_add (x y : intGroup.Carrier) : (x + y : intGroup.Carrier) = ((x : Int) + y : Int) := rfl
-theorem int_carrier_neg (x : intGroup.Carrier) : (-x : intGroup.Carrier) = (-(x : Int) : Int) := rfl
 
 theorem iota_sub (RI : RealWithInt) (a b : Int) :
     RI.iota.toFun (a - b) = RI.iota.toFun a - RI.iota.toFun b := by
   have := h_sub RI.iota a b
   exact this
-
-theorem iota_neg (RI : RealWithInt) (a : Int) :
-    RI.iota.toFun (-a) = - RI.iota.toFun a := h_neg RI.iota a
 
 theorem iota_add (RI : RealWithInt) (a b : Int) :
     RI.iota.toFun (a + b) = RI.iota.toFun a + RI.iota.toFun b := h_add RI.iota a b
