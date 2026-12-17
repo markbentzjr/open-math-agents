@@ -5,10 +5,6 @@ import OMAReductions.R_oeis_a032448_R1
 
 namespace OMAHelp_a2pr
 def pc (B n : ℕ) : Bool := decide (2 ≤ n ∧ ∀ m < B, 2 ≤ m → m < n → n % m ≠ 0)
-lemma pc_of_prime {B n : ℕ} (h : n.Prime) : pc B n = true := by
-  simp only [pc, decide_eq_true_eq]
-  refine ⟨h.two_le, fun m _ hm2 hmn hmod => ?_⟩
-  rcases h.eq_one_or_self_of_dvd m (Nat.dvd_of_mod_eq_zero hmod) with h' | h' <;> omega
 lemma prime_of_pc {B n : ℕ} (hB : n < B * B) (h : pc B n = true) : n.Prime := by
   simp only [pc, decide_eq_true_eq] at h
   obtain ⟨h2, hm⟩ := h
@@ -29,7 +25,7 @@ lemma prime_of_pp {B n : ℕ} (h : pp B n = true) : n.Prime := by
   exact prime_of_pc h.1 h.2
 end OMAHelp_a2pr
 
-open OMAHelp_a2pr in
+open OMAHelp_a2pr
 theorem OMA.solution : OMA.R_oeis_a032448_R1.H1 := by
   show ∀ p : ℕ, p ≤ 300 → Nat.Prime p → ∃ q : ℕ, Nat.Prime q ∧ p ∣ (q + 1) ∧ q ≤ p ^ 2 - 1
   have key : ∀ p < 301, p.Prime → ∃ k < 23, 1 ≤ k * p ∧ pp 100 (k * p - 1) = true ∧ k * p - 1 ≤ p ^ 2 - 1 := by
