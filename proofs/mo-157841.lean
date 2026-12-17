@@ -43,11 +43,6 @@ def singletonMap (X : Type u) [TopologicalSpace X] : C(X, NonemptyCompacts X) :=
 def vietorisMap (f : C(X, Y)) : C(NonemptyCompacts X, NonemptyCompacts Y) :=
   ⟨NonemptyCompacts.map f f.continuous, f.continuous.nonemptyCompacts_map⟩
 
-/-- On metric spaces the same Vietoris hyperspace carries the original Hausdorff distance. -/
-theorem vietoris_dist_eq {M : Type u} [MetricSpace M] (K L : NonemptyCompacts M) :
-    dist K L = Metric.hausdorffDist (K : Set M) (L : Set M) :=
-  Metric.NonemptyCompacts.dist_eq
-
 @[simp]
 theorem vietorisMap_id (X : Type u) [TopologicalSpace X] :
     vietorisMap (ContinuousMap.id X) = ContinuousMap.id (NonemptyCompacts X) :=
@@ -77,49 +72,6 @@ theorem surjective_singletonPullback (X : Type u)
   intro f
   change ∃ g : C(NonemptyCompacts X, ℂ), g.comp (singletonMap X) = f
   exact f.exists_extension (NonemptyCompacts.isClosedEmbedding_singleton (α := X))
-
-theorem singletonPullback_natural (f : C(X, Y)) :
-    (singletonPullback X).comp ((vietorisMap f).compStarAlgHom' ℂ ℂ) =
-      (f.compStarAlgHom' ℂ ℂ).comp (singletonPullback Y) := by
-  apply StarAlgHom.ext
-  intro g
-  apply ContinuousMap.ext
-  intro x
-  change g (vietorisMap f (singletonMap X x)) = g (singletonMap Y (f x))
-  rw [vietorisMap_singleton]
-
-/-- Direct images lift homeomorphisms to homeomorphisms of Vietoris spaces. -/
-def vietorisHomeo (e : X ≃ₜ Y) : NonemptyCompacts X ≃ₜ NonemptyCompacts Y where
-  toFun := vietorisMap (e : C(X, Y))
-  invFun := vietorisMap (e.symm : C(Y, X))
-  left_inv K := by
-    change ((vietorisMap (e.symm : C(Y, X))).comp (vietorisMap (e : C(X, Y)))) K = K
-    simp only [← vietorisMap_comp, Homeomorph.symm_comp_toContinuousMap, vietorisMap_id,
-      ContinuousMap.id_apply]
-  right_inv K := by
-    change ((vietorisMap (e : C(X, Y))).comp (vietorisMap (e.symm : C(Y, X)))) K = K
-    simp only [← vietorisMap_comp, Homeomorph.toContinuousMap_comp_symm, vietorisMap_id,
-      ContinuousMap.id_apply]
-  continuous_toFun := (vietorisMap (e : C(X, Y))).continuous
-  continuous_invFun := (vietorisMap (e.symm : C(Y, X))).continuous
-
-open WeakDual.CharacterSpace in
-/-- Taking direct images respects the natural identification of a compact space
-with the character space of its algebra of continuous functions. -/
-theorem homeoEvalVietoris_natural [CompactSpace X] [T2Space X] [CompactSpace Y] [T2Space Y]
-    (f : C(X, Y)) :
-    (vietorisMap (homeoEval Y ℂ : C(_, _))).comp (vietorisMap f) =
-      (vietorisMap (compContinuousMap (f.compStarAlgHom' ℂ ℂ))).comp
-        (vietorisMap (homeoEval X ℂ : C(_, _))) := by
-  simp only [← vietorisMap_comp, homeoEval_naturality (𝕜 := ℂ) f]
-
-/-- Pullback identifies the spectrum-based hyperspace algebra with the original
-hyperspace algebra of the given compact Hausdorff space. -/
-noncomputable def homeoEvalVietorisStarAlgEquiv (X : Type u)
-    [TopologicalSpace X] [CompactSpace X] [T2Space X] :
-    C(NonemptyCompacts (WeakDual.characterSpace ℂ C(X, ℂ)), ℂ) ≃⋆ₐ[ℂ]
-      C(NonemptyCompacts X, ℂ) :=
-  (vietorisHomeo (WeakDual.CharacterSpace.homeoEval X ℂ)).compStarAlgEquiv' ℂ ℂ
 
 end OMA.MO157841Vietoris
 
@@ -153,8 +105,8 @@ private def secondRestriction (A : SepCStar) : Ambient A →⋆ₐ[ℂ] Characte
 private def extension (A : SepCStar) : StarSubalgebra ℂ (Ambient A) :=
   StarAlgHom.equalizer (firstRestriction A) (secondRestriction A)
 
-private theorem extension_closed (A : SepCStar) : IsClosed (extension A : Set (Ambient A)) := by
-  exact isClosed_eq
+private theorem extension_closed (A : SepCStar) : IsClosed (extension A : Set (Ambient A)) :=
+  isClosed_eq
     ((map_continuous (characterTransform A)).comp continuous_fst)
     ((continuous_singletonPullback _).comp continuous_snd)
 
@@ -258,51 +210,6 @@ private def commutativeComparison (A : SepCStar) (hA : ∀ a b : A, a * b = b * 
     exact Subtype.ext (Prod.ext (g.injective (hx.trans ((congrArg _ hs).trans hy.symm))) hs)
   · intro h
     exact ⟨⟨(g.symm (singletonPullback _ h), h), g.apply_symm_apply _⟩, rfl⟩
-
-private abbrev continuousFunctions (X : Type u) [TopologicalSpace X] [CompactSpace X]
-    [T2Space X] [SecondCountableTopology X] : SepCStar.{u} where
-  carrier := C(X, ℂ)
-  algebra := inferInstance
-  separable := inferInstance
-
-private def originalComparison (X : Type u) [TopologicalSpace X] [CompactSpace X]
-    [T2Space X] [SecondCountableTopology X] :
-    extendObject (continuousFunctions X) ≃⋆ₐ[ℂ] C(NonemptyCompacts X, ℂ) :=
-  (commutativeComparison _ (by
-    intro a b
-    change (a : C(X, ℂ)) * b = b * a
-    exact mul_comm a b)).trans
-    (homeoEvalVietorisStarAlgEquiv X)
-
-theorem originalComparison_natural {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
-    [CompactSpace X] [CompactSpace Y] [T2Space X] [T2Space Y]
-    [SecondCountableTopology X] [SecondCountableTopology Y]
-    (f : C(X, Y)) (x : extendObject (continuousFunctions Y)) :
-    originalComparison X
-      (extendMap (A := continuousFunctions Y) (B := continuousFunctions X)
-        (f.compStarAlgHom' ℂ ℂ) x) =
-      (originalComparison Y x).comp (vietorisMap f) := by
-  apply ContinuousMap.ext
-  intro K
-  change (hyperspaceMap
-      (A := continuousFunctions Y) (B := continuousFunctions X) (f.compStarAlgHom' ℂ ℂ)
-      x.val.2) (vietorisMap (CharacterSpace.homeoEval X ℂ : C(X, characterSpace ℂ C(X, ℂ))) K) =
-    x.val.2 (vietorisMap (CharacterSpace.homeoEval Y ℂ : C(Y, characterSpace ℂ C(Y, ℂ))) (vietorisMap f K))
-  rw [hyperspaceMap_apply]
-  exact congrArg x.val.2
-    (congrArg (fun g : C(NonemptyCompacts X,
-      NonemptyCompacts (characterSpace ℂ C(Y, ℂ))) => g K)
-      (homeoEvalVietoris_natural f)).symm
-
-/-- The extension preserves the presence of noncommuting elements because
-its first projection is surjective. -/
-theorem extension_noncommutative (A : SepCStar) (hA : ∃ a b : A, a * b ≠ b * a) :
-    ∃ a b : extendObject A, a * b ≠ b * a := by
-  obtain ⟨a, b, hn⟩ := hA
-  obtain ⟨x, hx⟩ := originalProjection_surjective A a
-  obtain ⟨y, hy⟩ := originalProjection_surjective A b
-  refine ⟨x, y, fun he => hn ?_⟩
-  simpa only [map_mul, hx, hy] using congrArg (originalProjection A) he
 
 theorem completed : type_of% @OMA.S_mo_157841.main := by
   refine ⟨extensionFunctor, naturalProjection, commutativeComparison,
