@@ -16,14 +16,6 @@ theorem lower_le (w : W n) (x : E d) (i : Fin n) : lowerEnvelope P w x ≤ cost 
 theorem lower_attained (w : W n) (x : E d) : ∃ i, cost P w x i=lowerEnvelope P w x :=
   exists_eq_ciInf_of_finite
 
-theorem lower_of_cell {w : W n} {x : E d} {i : Fin n} (h : x ∈ cell P w i) :
-    lowerEnvelope P w x=cost P w x i := le_antisymm (lower_le _ _ _ _) (le_ciInf h)
-
-theorem cell_measurable (w : W n) (i : Fin n) : MeasurableSet (cell P w i) := by
-  have eq : cell P w i = ⋂ j, {x | cost P w x i ≤ cost P w x j} := by ext x; simp [cell,cost]
-  rw [eq];apply MeasurableSet.iInter;intro j
-  apply measurableSet_le <;> unfold cost <;> fun_prop
-
 theorem envelope_measurable (w : W n) : Measurable (lowerEnvelope P w) := by
   unfold lowerEnvelope
   apply Measurable.iInf
