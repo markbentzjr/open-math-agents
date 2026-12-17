@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_284192
 import Mathlib
-
 open MeasureTheory TopologicalSpace
 open scoped Topology ContDiff Manifold
 
@@ -27,54 +26,6 @@ theorem rotate_hopf (g : Circle) (p : S3) : hopf (rotate g p) = hopf p := by
   · change Complex.normSq ((g : ℂ) * p.1.1) - Complex.normSq ((g : ℂ) * p.1.2) =
       Complex.normSq p.1.1 - Complex.normSq p.1.2
     rw [Complex.normSq_mul, Complex.normSq_mul, Circle.normSq_coe, one_mul, one_mul]
-
-theorem hopf_fiber (p q : S3) : hopf p = hopf q ↔ ∃ g : Circle, rotate g p = q := by
-  constructor
-  · intro h
-    let a := p.1.1
-    let b := p.1.2
-    let c := q.1.1
-    let d := q.1.2
-    have hp : Complex.normSq a + Complex.normSq b = 1 := p.2
-    have hq : Complex.normSq c + Complex.normSq d = 1 := q.2
-    have hd : Complex.normSq a - Complex.normSq b = Complex.normSq c - Complex.normSq d :=
-      congrArg (fun z : S2 => z.1.2) h
-    have hab := congrArg (fun z : S2 => z.1.1) h
-    change 2 * a * star b = 2 * c * star d at hab
-    have hcross : a * star b = c * star d :=
-      mul_left_cancel₀ (by norm_num : (2 : ℂ) ≠ 0) (by simpa only [mul_assoc] using hab)
-    have hcross' : b * star a = d * star c := by
-      simpa only [star_mul, star_star] using congrArg (fun u : ℂ => star u) hcross
-    have ha : Complex.normSq a = Complex.normSq c := by linarith
-    have hb : Complex.normSq b = Complex.normSq d := by linarith
-    let u : ℂ := c * star a + d * star b
-    have mul_star (v : ℂ) : v * star v = (Complex.normSq v : ℂ) := by
-      rw [Complex.star_def, Complex.mul_conj]
-    have hcSum : (Complex.normSq a : ℂ) + (Complex.normSq d : ℂ) = 1 := by
-      exact_mod_cast (show Complex.normSq a + Complex.normSq d = 1 by linarith)
-    have hdSum : (Complex.normSq c : ℂ) + (Complex.normSq b : ℂ) = 1 := by
-      exact_mod_cast (show Complex.normSq c + Complex.normSq b = 1 by linarith)
-    have hua : u * a = c := calc
-      u * a = c * (a * star a) + d * (a * star b) := by dsimp [u]; ring
-      _ = c * (a * star a) + c * (d * star d) := by rw [hcross]; ring
-      _ = c := by rw [mul_star a, mul_star d, ← mul_add, hcSum, mul_one]
-    have hub : u * b = d := calc
-      u * b = c * (b * star a) + d * (b * star b) := by dsimp [u]; ring
-      _ = d * (c * star c) + d * (b * star b) := by rw [hcross']; ring
-      _ = d := by rw [mul_star c, mul_star b, ← mul_add, hdSum, mul_one]
-    have hu : Complex.normSq u = 1 := calc
-      _ = Complex.normSq u * (Complex.normSq a + Complex.normSq b) := by rw [hp, mul_one]
-      _ = Complex.normSq (u * a) + Complex.normSq (u * b) := by simp only [Complex.normSq_mul, mul_add]
-      _ = 1 := by rw [hua, hub, hq]
-    have hnorm : ‖u‖ = 1 := by
-      rw [Complex.normSq_eq_norm_sq] at hu
-      exact (sq_eq_sq₀ (norm_nonneg u) zero_le_one).1 (by simpa using hu)
-    let g : Circle := ⟨u, mem_sphere_zero_iff_norm.mpr hnorm⟩
-    refine ⟨g, Subtype.ext (Prod.ext ?_ ?_)⟩
-    · exact hua
-    · exact hub
-  · rintro ⟨g, rfl⟩
-    exact (rotate_hopf g p).symm
 
 theorem hopf_surjective : Function.Surjective hopf := by
   intro y
@@ -128,22 +79,6 @@ theorem northChart_coords (u : ℝ × ℝ) (hu : u.1 ^ 2 + u.2 ^ 2 ≤ 1) :
     northCoordinates (northChart u) = u := by
   rw [northChart_eq u hu]
   rfl
-
-theorem northCoordinates_chart (p : S2) (hp : 0 ≤ p.1.2) :
-    northChart (northCoordinates p) = p := by
-  have he : p.1.1.re ^ 2 + p.1.1.im ^ 2 + p.1.2 ^ 2 = 1 := by
-    have h := p.property
-    change p.1.1.re * p.1.1.re + p.1.1.im * p.1.1.im + p.1.2 ^ 2 = 1 at h
-    convert h using 1 <;> ring
-  have hle : p.1.1.re ^ 2 + p.1.1.im ^ 2 ≤ 1 :=
-    le_of_sub_nonneg (by linarith [sq_nonneg p.1.2])
-  rw [northChart_eq _ hle]
-  apply Subtype.ext
-  apply Prod.ext
-  · apply Complex.ext <;> rfl
-  · change Real.sqrt (1 - (p.1.1.re ^ 2 + p.1.1.im ^ 2)) = p.1.2
-    rw [show 1 - (p.1.1.re ^ 2 + p.1.1.im ^ 2) = p.1.2 ^ 2 by linarith,
-      Real.sqrt_sq hp]
 
 theorem northChart_eventually :
     ∀ᶠ u : ℝ × ℝ in 𝓝 0, u.1 ^ 2 + u.2 ^ 2 < 1 := by
@@ -223,52 +158,6 @@ theorem hopfSection_hopf (b : S2) : hopf (hopfSection b) = b := by
   unfold hopfSection
   exact Classical.epsilon_spec (hopf_surjective b)
 
-theorem orbitMap_injective (p : S3) : Function.Injective (fun g : Circle => rotate g p) := by
-  intro a b hab
-  have h₁ : (a : ℂ) * p.1.1 = (b : ℂ) * p.1.1 := congrArg (fun z : S3 => z.1.1) hab
-  have h₂ : (a : ℂ) * p.1.2 = (b : ℂ) * p.1.2 := congrArg (fun z : S3 => z.1.2) hab
-  apply Subtype.ext
-  by_cases hfirst : p.1.1 = 0
-  · have hsecond : p.1.2 ≠ 0 := by
-      intro hz
-      have hp := p.2
-      simp [hfirst, hz] at hp
-    exact mul_right_cancel₀ hsecond h₂
-  · exact mul_right_cancel₀ hfirst h₁
-
-theorem continuous_orbitMap (p : S3) : Continuous (fun g : Circle => rotate g p) := by
-  apply Continuous.subtype_mk
-  change Continuous (fun g : Circle => ((g : ℂ) * p.1.1, (g : ℂ) * p.1.2))
-  exact (continuous_subtype_val.mul continuous_const).prodMk
-    (continuous_subtype_val.mul continuous_const)
-
-theorem orbitMap_range (p : S3) : Set.range (fun g : Circle => rotate g p) =
-    {x | hopf x = hopf p} := by
-  ext x
-  exact (hopf_fiber p x).symm.trans eq_comm
-
-theorem fiberAverage_eq_integral (f : S3 → ℝ) (hf : Continuous f) (b : S2) :
-    fiberAverage f b = ∫ x, f x ∂fiberMeasure b := by
-  unfold fiberMeasure fiberAverage
-  symm
-  exact integral_map (continuous_orbitMap (hopfSection b)).aemeasurable
-    hf.measurable.aestronglyMeasurable
-
-theorem rotate_mul (a b : Circle) (p : S3) :
-    rotate a (rotate b p) = rotate (b * a) p := by
-  apply Subtype.ext
-  apply Prod.ext <;> change _ * (_ * _) = _ * _
-  all_goals rw [Circle.coe_mul] <;> ring
-
-theorem fiberAverage_hopf (f : S3 → ℝ) (p : S3) :
-    fiberAverage f (hopf p) = ∫ g : Circle, f (rotate g p) ∂circleProbability := by
-  obtain ⟨a, ha⟩ := (hopf_fiber p (hopfSection (hopf p))).mp
-    (hopfSection_hopf (hopf p)).symm
-  unfold fiberAverage
-  rw [← ha]
-  simp_rw [rotate_mul]
-  exact MeasureTheory.integral_mul_left_eq_self (fun g => f (rotate g p)) a
-
 theorem fiberAverage_basic (f : S2 → ℝ) :
     fiberAverage (f ∘ hopf) = f := by
   funext b
@@ -291,8 +180,8 @@ theorem imagWitness_smooth : SphereSmooth imagWitness := by
   intro p
   rfl
 
-theorem oddWitness_smooth : SphereSmooth oddWitness := by
-  exact ⟨fun z => Complex.reCLM z.1, by fun_prop, fun _ => rfl⟩
+theorem oddWitness_smooth : SphereSmooth oddWitness :=
+  ⟨fun z => Complex.reCLM z.1, by fun_prop, fun _ => rfl⟩
 
 theorem rotate_neg_one_odd (a : Circle) (p : S3) :
     oddWitness (rotate ((-(1 : Circle)) * a) p) = -oddWitness (rotate a p) := by
@@ -318,96 +207,8 @@ theorem fiberAverage_imag_mul_odd :
     -(imagWitness (rotate a (hopfSection b)) * oddWitness (rotate a (hopfSection b)))
   simp only [imagWitness, rotate_hopf, rotate_neg_one_odd, mul_neg]
 
-theorem hopf_sourcePole : hopf sourcePole = north := by
-  apply Subtype.ext
-  apply Prod.ext <;> simp [hopf, sourcePole, north]
-
-private theorem realEuclidean_normSq {n : ℕ} (x : Fin n → ℝ) :
-    ‖WithLp.toLp 2 x‖ ^ 2 = ∑ i, x i ^ 2 := by
-  rw [PiLp.norm_sq_eq_of_L2]
-  simp [Real.norm_eq_abs]
-
-def sourceCoordinates (z : ℂ × ℂ) : EuclideanSpace ℝ (Fin 4) :=
-  WithLp.toLp 2 ![z.1.re, z.1.im, z.2.re, z.2.im]
-
-def targetCoordinates (b : ℂ × ℝ) : EuclideanSpace ℝ (Fin 3) :=
-  WithLp.toLp 2 ![b.1.re, b.1.im, b.2]
-
-def sourceFromCoordinates (z : EuclideanSpace ℝ (Fin 4)) : ℂ × ℂ :=
-  (⟨z 0, z 1⟩, ⟨z 2, z 3⟩)
-
-def targetFromCoordinates (b : EuclideanSpace ℝ (Fin 3)) : ℂ × ℝ :=
-  (⟨b 0, b 1⟩, b 2)
-
-theorem sourceCoordinates_inverse (z : EuclideanSpace ℝ (Fin 4)) :
-    sourceCoordinates (sourceFromCoordinates z) = z := by
-  ext i
-  fin_cases i <;> rfl
-
-theorem targetCoordinates_inverse (b : EuclideanSpace ℝ (Fin 3)) :
-    targetCoordinates (targetFromCoordinates b) = b := by
-  ext i
-  fin_cases i <;> rfl
-
-theorem sourceCoordinates_normSq (z : ℂ × ℂ) :
-    ‖sourceCoordinates z‖ ^ 2 = Complex.normSq z.1 + Complex.normSq z.2 := by
-  rw [sourceCoordinates, realEuclidean_normSq]
-  simp [Fin.sum_univ_succ, Complex.normSq_apply, pow_two, add_assoc]
-
-theorem targetCoordinates_normSq (b : ℂ × ℝ) :
-    ‖targetCoordinates b‖ ^ 2 = Complex.normSq b.1 + b.2 ^ 2 := by
-  rw [targetCoordinates, realEuclidean_normSq]
-  simp [Fin.sum_univ_succ, Complex.normSq_apply, pow_two, add_assoc]
-
-def sourceUnitSphere : S3 ≃ Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 where
-  toFun z := ⟨sourceCoordinates z.1, mem_sphere_zero_iff_norm.mpr (by
-    have h := sourceCoordinates_normSq z.1
-    rw [z.2] at h
-    nlinarith [norm_nonneg (sourceCoordinates z.1)])⟩
-  invFun z := ⟨sourceFromCoordinates z.1, by
-    rw [← sourceCoordinates_normSq, sourceCoordinates_inverse,
-      mem_sphere_zero_iff_norm.mp z.2, one_pow]⟩
-  left_inv _ := Subtype.ext rfl
-  right_inv z := Subtype.ext (sourceCoordinates_inverse z.1)
-
-def targetUnitSphere : S2 ≃ Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 where
-  toFun b := ⟨targetCoordinates b.1, mem_sphere_zero_iff_norm.mpr (by
-    have h := targetCoordinates_normSq b.1
-    rw [b.2] at h
-    nlinarith [norm_nonneg (targetCoordinates b.1)])⟩
-  invFun b := ⟨targetFromCoordinates b.1, by
-    rw [← targetCoordinates_normSq, targetCoordinates_inverse,
-      mem_sphere_zero_iff_norm.mp b.2, one_pow]⟩
-  left_inv _ := Subtype.ext rfl
-  right_inv b := Subtype.ext (targetCoordinates_inverse b.1)
-
-theorem sourceFromCoordinates_contDiff : ContDiff ℝ ∞ sourceFromCoordinates := by
-  let coordinate (i : Fin 4) : EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ :=
-    PiLp.proj 2 (fun _ : Fin 4 => ℝ) i
-  let asComplex (i : Fin 4) := Complex.ofRealCLM.comp (coordinate i)
-  have hcoordinate (i : Fin 4) : ContDiff ℝ ∞ (asComplex i) := (asComplex i).contDiff
-  have h : ContDiff ℝ ∞ (fun z => (asComplex 0 z + asComplex 1 z * Complex.I,
-      asComplex 2 z + asComplex 3 z * Complex.I)) := by fun_prop
-  convert h using 1
-  funext z
-  simp only [sourceFromCoordinates, Complex.mk_eq_add_mul_I, asComplex, coordinate,
-    ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply, PiLp.proj_apply]
-
 local instance : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 4)) = 3 + 1) :=
   ⟨by simp⟩
-
-/-- The witness functions are smooth on the standard embedded sphere. -/
-theorem SphereSmooth.contMDiff {f : S3 → ℝ} (hf : SphereSmooth f) :
-    ContMDiff (𝓡 3) 𝓘(ℝ, ℝ) ∞ (f ∘ sourceUnitSphere.symm) := by
-  obtain ⟨F, hF, hEq⟩ := hf
-  have hcoe : ContMDiff (𝓡 3) 𝓘(ℝ, EuclideanSpace ℝ (Fin 4)) ∞
-      (fun z : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 => z.1) := contMDiff_coe_sphere
-  have heq : f ∘ sourceUnitSphere.symm =
-      fun z : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 => F (sourceFromCoordinates z.1) := by
-    funext z
-    exact (hEq (sourceUnitSphere.symm z)).symm
-  rw [heq]
-  exact (hF.comp sourceFromCoordinates_contDiff).contMDiff.comp hcoe
 
 end OMA.S_mo_284192
 
