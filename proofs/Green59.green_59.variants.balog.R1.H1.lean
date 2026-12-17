@@ -1,6 +1,5 @@
 import OMAReductions.R_Green59_green_59_variants_balog_R1
 import Mathlib
-
 -- Port: Mertens' first and second theorem machinery (namespace OMALib.Mertens) copied unchanged
 -- from the merged proof proofs/BalancedPrimes.balanced_primes.R1.H2.lean; new here: convergence
 -- of the Mertens partial-summation sequence and the limit form of the second theorem.
@@ -228,21 +227,6 @@ theorem log_le_log_floor_add (x : ℝ) (hx : 1 ≤ x) :
     apply Real.log_le_log (by linarith)
     linarith
 
-/-- **Mertens' first theorem.** For real `x ≥ 1`,
-`|∑_{p ≤ x} log p / p - log x| ≤ log 4 + log 2 + 1 + primePowerConst`. -/
-theorem abs_sum_log_div_sub_log_le (x : ℝ) (hx : 1 ≤ x) :
-    |∑ p ∈ Nat.primesLE ⌊x⌋₊, Real.log p / p - Real.log x| ≤ mertens1Const + Real.log 2 := by
-  have h := abs_sum_log_div_sub_log_le_nat ⌊x⌋₊
-  obtain ⟨h1, h2⟩ := log_le_log_floor_add x hx
-  have h3 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  rw [abs_le] at h ⊢
-  constructor <;> linarith [h.1, h.2]
-
-/-- **Mertens' first theorem**, existential form. -/
-theorem mertens1 : ∃ C : ℝ, ∀ x : ℝ, 2 ≤ x →
-    |∑ p ∈ Nat.primesLE ⌊x⌋₊, Real.log p / p - Real.log x| ≤ C :=
-  ⟨mertens1Const + Real.log 2, fun x hx => abs_sum_log_div_sub_log_le x (by linarith)⟩
-
 theorem sum_succ_eq (N : ℕ) (f : ℕ → ℝ) :
     ∑ p ∈ Nat.primesLE (N + 1), f p =
       (∑ p ∈ Nat.primesLE N, f p) + if (N + 1).Prime then f (N + 1) else 0 := by
@@ -335,23 +319,6 @@ theorem mertensG_step (N : ℕ) (hN : 2 ≤ N) :
       rw [abs_mul, abs_of_nonneg hpos]
       gcongr
     _ = (mertens1Const + 1) * (1 / a - 1 / b) := by ring
-
-theorem abs_mertensG_sub_le (N : ℕ) (hN : 2 ≤ N) :
-    |mertensG N - mertensG 2| ≤ (mertens1Const + 1) * (1 / Real.log 2 - 1 / Real.log N) := by
-  induction N, hN using Nat.le_induction with
-  | base => simp
-  | succ n hn ih =>
-    have hs := mertensG_step n hn
-    calc |mertensG (n + 1) - mertensG 2|
-        = |(mertensG (n + 1) - mertensG n) + (mertensG n - mertensG 2)| := by ring_nf
-      _ ≤ |mertensG (n + 1) - mertensG n| + |mertensG n - mertensG 2| := abs_add_le _ _
-      _ ≤ _ := add_le_add hs ih
-      _ = _ := by push_cast; ring
-
-
-/-- The constant in Mertens' second theorem over the naturals. -/
-noncomputable def mertens2NatConst : ℝ :=
-  |mertensG 2| + (2 * mertens1Const + 1) / Real.log 2
 
 theorem mertens1Const_nonneg : 0 ≤ mertens1Const := by
   have := primePowerConst_nonneg
