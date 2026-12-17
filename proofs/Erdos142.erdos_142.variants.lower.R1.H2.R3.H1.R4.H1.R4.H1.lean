@@ -1,6 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R4_H1_R4
 import Mathlib
-
 /-
 Erdos 142, step lower.R1.H2.R3.H1.R4.H1.R4.H1 (reduction by @drdedge): three elementary facts.
 (1) A subset S of [1, N] with no four-term progression has 4 |S| <= 3 (N + 3). (2) For d > 0
@@ -71,19 +70,6 @@ end
 namespace OMADel
 
 open Erdos142
-
-/-- A progression-free subset of [1, N] has at most r_k(N) elements. -/
-theorem le_r (k N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 N)
-    (hf : (S : Set ℕ).IsAPOfLengthFree k) : S.card ≤ r k N := by
-  show S.card ≤ Set.IsAPOfLengthFree.maxCard k N
-  unfold Set.IsAPOfLengthFree.maxCard
-  apply le_csSup
-  · refine ⟨N, ?_⟩
-    rintro _ ⟨T, hT, _, rfl⟩
-    have h1 := Finset.card_le_card hT
-    rw [Nat.card_Icc] at h1
-    omega
-  · exact ⟨S, hS, hf, rfl⟩
 
 /-- A subset of [1, N] with no four-term progression has at most three elements in each block
 of four consecutive integers. -/
