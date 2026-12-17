@@ -1,8 +1,6 @@
 import OMAReductions.R_Erdos954_erdos_954_R2
 -- Step Erdos954.erdos_954.R2.H1: hypothesis H1 of reduction Erdos954.erdos_954.R2
 -- Credit: @ehsanmok
-import Mathlib
-
 /-! Rosen's sequence is strictly increasing, the stage counts stabilise, the
 solution count is at least x and equals x at each term, and it splits into the
 pairs with first index 0 plus the positive pairs B. The greedy recurrence
@@ -156,22 +154,6 @@ theorem smono : StrictMono rosen := strictMono_nat_of_lt_succ lt_succ'
 
 theorem idle (j : ℕ) : j ≤ rosen j := smono.le_apply
 
-theorem trunc (m M n : ℕ) (h : n < rosen (m+1)) (hM : m ≤ M) :
-    pairCount rosen M n = pairCount rosen m n := by
-  apply le_antisymm _ (mono_m rosen m M n hM)
-  unfold pairCount
-  apply card_le_card
-  intro p
-  simp only [mem_filter, mem_product, mem_range]
-  intro hp
-  refine ⟨⟨?_, ?_⟩, hp.2⟩
-  · by_contra hc
-    have : rosen (m+1) ≤ rosen p.1 := smono.monotone (by omega)
-    omega
-  · by_contra hc
-    have : rosen (m+1) ≤ rosen p.2 := smono.monotone (by omega)
-    omega
-
 theorem F1 (n : ℕ) : n ≤ solutionCount n := by
   have h := spec2 n n (by have := idle (n+1); omega)
   exact h
@@ -299,7 +281,7 @@ theorem arith (s0 s1 a0 a1 b0 b1 n : ℕ) (e1 : s0 = a0+b0) (e2 : s1 = a1+b1)
 
 end OMA.S954
 
-open Finset Erdos954 OMA.S954 in
+open Finset Erdos954 OMA.S954
 theorem OMA.solution : OMA.R_Erdos954_erdos_954_R2.H1 := by
   refine ⟨fun y => ((range (y+1) ×ˢ range (y+1)).filter (fun p : ℕ × ℕ =>
     0 < p.1 ∧ p.1 ≤ p.2 ∧ rosen p.1+rosen p.2 ≤ y)).card, fun y => rfl, ?_, ?_⟩
