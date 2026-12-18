@@ -8,4 +8,4 @@ theorem checked : ∀ i : Fin 301, 2 ≤ i.val → a i.val ≠ a 1 := by
 
 theorem OMA.solution : OMA.R_oeis_a223088_R1.H1 := by
   intro n hmax hmin
-  exact checked ⟨n, Nat.lt_succ_of_le hmax⟩ hmin
+  exact checked ⟨n, by omega⟩ hmin
