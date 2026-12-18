@@ -1,16 +1,14 @@
 import OMAStatements.S_oeis_a178527
-import Mathlib
-
 /-!
-At `x = 607` the four counting functions in OEIS A178527, Conjecture (2),
-give `C(x) = 27`, `A(x) = 29`, `c(x) = 7`, and `π(x) = 111`. The
+At `x = 607` the four counting functions in OEIS A178527, Conjecture 2,
+give `C(x) = 27`, `A(x) = 29`, `c(x) = 7`, and `πx = 111`. The
 counting certificate checks disjoint intervals and then adds their totals.
 Source: https://oeis.org/A178527.
 -/
 
 open OMA.S_oeis_a178527
 
-private theorem filter_range_split (P : ℕ → Prop) [DecidablePred P]
+theorem filter_range_split (P : ℕ → Prop) [DecidablePred P]
     (i j : ℕ) (h : i ≤ j) :
     ((Finset.range j).filter P).card =
       ((Finset.range i).filter P).card + ((Finset.Ico i j).filter P).card := by
@@ -26,7 +24,7 @@ private theorem filter_range_split (P : ℕ → Prop) [DecidablePred P]
   omega
 
 
-private def testPrime (n : ℕ) : Prop :=
+def testPrime (n : ℕ) : Prop :=
   2 ≤ n ∧
   (n ≤ 2 ∨ n % 2 ≠ 0) ∧ (n ≤ 3 ∨ n % 3 ≠ 0) ∧
   (n ≤ 5 ∨ n % 5 ≠ 0) ∧ (n ≤ 7 ∨ n % 7 ≠ 0) ∧
@@ -38,13 +36,13 @@ private instance (n : ℕ) : Decidable (testPrime n) := by
   unfold testPrime
   infer_instance
 
-private def testPair (n : ℕ) : Prop := testPrime n ∧ testPrime (n+4)
+def testPair (n : ℕ) : Prop := testPrime n ∧ testPrime (n+4)
 
 private instance (n : ℕ) : Decidable (testPair n) := by
   unfold testPair
   infer_instance
 
-private theorem prime_iff_test (n : ℕ) (hn : n ≤ 611) :
+theorem prime_iff_test (n : ℕ) (hn : n ≤ 611) :
     n.Prime ↔ testPrime n := by
   constructor
   · intro hp
@@ -81,14 +79,14 @@ private theorem prime_iff_test (n : ℕ) (hn : n ≤ 611) :
     rcases hdlist with hval | hval | hval | hval | hval | hval | hval | hval | hval <;>
       rw [hval] at hm hdl <;> omega
 
-private theorem countPrime_eq_test : count Nat.Prime 607 = count testPrime 607 := by
+theorem countPrime_eq_test : count Nat.Prime 607 = count testPrime 607 := by
   unfold count
   apply congrArg Finset.card
   apply Finset.filter_congr
   intro p hp
   exact prime_iff_test p (by have := Finset.mem_range.mp hp; omega)
 
-private theorem countPair_eq_test : count ordinaryPair 603 = count testPair 603 := by
+theorem countPair_eq_test : count ordinaryPair 603 = count testPair 603 := by
   unfold count
   apply congrArg Finset.card
   apply Finset.filter_congr
@@ -97,120 +95,101 @@ private theorem countPair_eq_test : count ordinaryPair 603 = count testPair 603 
   exact and_congr (prime_iff_test p (by omega)) (prime_iff_test (p+4) (by omega))
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime0 :
+theorem blockPrime0 :
     ((Finset.Ico 0 32).filter testPrime).card = 11 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime32 :
+theorem blockPrime32 :
     ((Finset.Ico 32 64).filter testPrime).card = 7 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime64 :
+theorem blockPrime64 :
     ((Finset.Ico 64 96).filter testPrime).card = 6 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime96 :
+theorem blockPrime96 :
     ((Finset.Ico 96 128).filter testPrime).card = 7 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime128 :
+theorem blockPrime128 :
     ((Finset.Ico 128 160).filter testPrime).card = 6 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime160 :
+theorem blockPrime160 :
     ((Finset.Ico 160 192).filter testPrime).card = 6 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime192 :
+theorem blockPrime192 :
     ((Finset.Ico 192 224).filter testPrime).card = 5 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime224 :
+theorem blockPrime224 :
     ((Finset.Ico 224 256).filter testPrime).card = 6 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime256 :
+theorem blockPrime256 :
     ((Finset.Ico 256 288).filter testPrime).card = 7 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime288 :
+theorem blockPrime288 :
     ((Finset.Ico 288 320).filter testPrime).card = 5 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime320 :
+theorem blockPrime320 :
     ((Finset.Ico 320 352).filter testPrime).card = 4 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime352 :
+theorem blockPrime352 :
     ((Finset.Ico 352 384).filter testPrime).card = 6 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime384 :
+theorem blockPrime384 :
     ((Finset.Ico 384 416).filter testPrime).card = 4 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime416 :
+theorem blockPrime416 :
     ((Finset.Ico 416 448).filter testPrime).card = 6 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime448 :
+theorem blockPrime448 :
     ((Finset.Ico 448 480).filter testPrime).card = 6 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime480 :
+theorem blockPrime480 :
     ((Finset.Ico 480 512).filter testPrime).card = 5 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime512 :
+theorem blockPrime512 :
     ((Finset.Ico 512 544).filter testPrime).card = 3 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime544 :
+theorem blockPrime544 :
     ((Finset.Ico 544 576).filter testPrime).card = 5 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPrime576 :
+theorem blockPrime576 :
     ((Finset.Ico 576 608).filter testPrime).card = 6 := by
   decide +kernel
 
-private theorem countPrime : count Nat.Prime 607 = 111 := by
+theorem countPrime : count Nat.Prime 607 = 111 := by
   rw [countPrime_eq_test]
   change ((Finset.range 608).filter testPrime).card = 111
   rw [filter_range_split testPrime 576 608 (by decide), blockPrime576]
@@ -235,120 +214,101 @@ private theorem countPrime : count Nat.Prime 607 = 111 := by
   norm_num
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair0 :
+theorem blockPair0 :
     ((Finset.Ico 0 32).filter testPair).card = 4 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair32 :
+theorem blockPair32 :
     ((Finset.Ico 32 64).filter testPair).card = 2 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair64 :
+theorem blockPair64 :
     ((Finset.Ico 64 96).filter testPair).card = 2 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair96 :
+theorem blockPair96 :
     ((Finset.Ico 96 128).filter testPair).card = 4 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair128 :
+theorem blockPair128 :
     ((Finset.Ico 128 160).filter testPair).card = 0 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair160 :
+theorem blockPair160 :
     ((Finset.Ico 160 192).filter testPair).card = 1 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair192 :
+theorem blockPair192 :
     ((Finset.Ico 192 224).filter testPair).card = 2 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair224 :
+theorem blockPair224 :
     ((Finset.Ico 224 256).filter testPair).card = 1 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair256 :
+theorem blockPair256 :
     ((Finset.Ico 256 288).filter testPair).card = 1 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair288 :
+theorem blockPair288 :
     ((Finset.Ico 288 320).filter testPair).card = 2 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair320 :
+theorem blockPair320 :
     ((Finset.Ico 320 352).filter testPair).card = 1 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair352 :
+theorem blockPair352 :
     ((Finset.Ico 352 384).filter testPair).card = 1 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair384 :
+theorem blockPair384 :
     ((Finset.Ico 384 416).filter testPair).card = 1 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair416 :
+theorem blockPair416 :
     ((Finset.Ico 416 448).filter testPair).card = 1 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair448 :
+theorem blockPair448 :
     ((Finset.Ico 448 480).filter testPair).card = 2 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair480 :
+theorem blockPair480 :
     ((Finset.Ico 480 512).filter testPair).card = 2 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair512 :
+theorem blockPair512 :
     ((Finset.Ico 512 544).filter testPair).card = 0 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair544 :
+theorem blockPair544 :
     ((Finset.Ico 544 576).filter testPair).card = 0 := by
   decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-private theorem blockPair576 :
+theorem blockPair576 :
     ((Finset.Ico 576 604).filter testPair).card = 0 := by
   decide +kernel
 
-private theorem countPair : count ordinaryPair 603 = 27 := by
+theorem countPair : count ordinaryPair 603 = 27 := by
   rw [countPair_eq_test]
   change ((Finset.range 604).filter testPair).card = 27
   rw [filter_range_split testPair 576 604 (by decide), blockPair576]
@@ -372,7 +332,7 @@ private theorem countPair : count ordinaryPair 603 = 27 := by
   rw [filter_range_split testPair 0 32 (by decide), blockPair0]
   norm_num
 
-private theorem primeFactors_prod (ps : List ℕ) (hp : ∀ p ∈ ps, p.Prime) :
+theorem primeFactors_prod (ps : List ℕ) (hp : ∀ p ∈ ps, p.Prime) :
     ps.prod.primeFactors = ps.toFinset := by
   induction ps with
   | nil => simp
@@ -383,260 +343,199 @@ private theorem primeFactors_prod (ps : List ℕ) (hp : ∀ p ∈ ps, p.Prime) :
     rw [List.prod_cons, Nat.primeFactors_mul pp.ne_zero hne, pp.primeFactors, ih hs]
     simp
 
-private theorem factor_count (m k : ℕ) (ps : List ℕ) (hm : ps.prod = m)
+theorem factor_count (m k : ℕ) (ps : List ℕ) (hm : ps.prod = m)
     (hp : ∀ p ∈ ps, p.Prime) (hk : ps.toFinset.card = k) :
     m.primeFactors.card = k := by
   rw [← hm, primeFactors_prod ps hp, hk]
 
-private def supported : Finset ℕ := {103, 107, 163, 167, 193, 197, 229, 233, 257, 271, 283, 313, 317, 347, 359, 383, 397, 401, 431, 433, 457, 463, 467, 523, 557, 563, 587, 593, 607}
+def supported : Finset ℕ := {103, 107, 163, 167, 193, 197, 229, 233, 257, 271, 283, 313, 317, 347, 359, 383, 397, 401, 431, 433, 457, 463, 467, 523, 557, 563, 587, 593, 607}
 
-private def excluded : Finset ℕ := {3, 7, 13, 19, 37, 43, 67, 79, 97, 109, 127, 223, 277, 307, 349, 379, 439, 457, 487, 499}
+def excluded : Finset ℕ := {3, 7, 13, 19, 37, 43, 67, 79, 97, 109, 127, 223, 277, 307, 349, 379, 439, 457, 487, 499}
 
-private theorem factors1 : (1 : ℕ).primeFactors.card = 0 := by
-  exact factor_count 1 0 []
+theorem factors1 : (1 : ℕ).primeFactors.card = 0 := factor_count 1 0 []
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors5 : (5 : ℕ).primeFactors.card = 1 := by
-  exact factor_count 5 1 [5]
+theorem factors5 : (5 : ℕ).primeFactors.card = 1 := factor_count 5 1 [5]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors9 : (9 : ℕ).primeFactors.card = 1 := by
-  exact factor_count 9 1 [3, 3]
+theorem factors9 : (9 : ℕ).primeFactors.card = 1 := factor_count 9 1 [3, 3]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors11 : (11 : ℕ).primeFactors.card = 1 := by
-  exact factor_count 11 1 [11]
+theorem factors11 : (11 : ℕ).primeFactors.card = 1 := factor_count 11 1 [11]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors15 : (15 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 15 2 [3, 5]
+theorem factors15 : (15 : ℕ).primeFactors.card = 2 := factor_count 15 2 [3, 5]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors17 : (17 : ℕ).primeFactors.card = 1 := by
-  exact factor_count 17 1 [17]
+theorem factors17 : (17 : ℕ).primeFactors.card = 1 := factor_count 17 1 [17]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors21 : (21 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 21 2 [3, 7]
+theorem factors21 : (21 : ℕ).primeFactors.card = 2 := factor_count 21 2 [3, 7]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors35 : (35 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 35 2 [5, 7]
+theorem factors35 : (35 : ℕ).primeFactors.card = 2 := factor_count 35 2 [5, 7]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors39 : (39 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 39 2 [3, 13]
+theorem factors39 : (39 : ℕ).primeFactors.card = 2 := factor_count 39 2 [3, 13]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors41 : (41 : ℕ).primeFactors.card = 1 := by
-  exact factor_count 41 1 [41]
+theorem factors41 : (41 : ℕ).primeFactors.card = 1 := factor_count 41 1 [41]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors45 : (45 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 45 2 [3, 3, 5]
+theorem factors45 : (45 : ℕ).primeFactors.card = 2 := factor_count 45 2 [3, 3, 5]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors65 : (65 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 65 2 [5, 13]
+theorem factors65 : (65 : ℕ).primeFactors.card = 2 := factor_count 65 2 [5, 13]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors69 : (69 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 69 2 [3, 23]
+theorem factors69 : (69 : ℕ).primeFactors.card = 2 := factor_count 69 2 [3, 23]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors77 : (77 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 77 2 [7, 11]
+theorem factors77 : (77 : ℕ).primeFactors.card = 2 := factor_count 77 2 [7, 11]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors81 : (81 : ℕ).primeFactors.card = 1 := by
-  exact factor_count 81 1 [3, 3, 3, 3]
+theorem factors81 : (81 : ℕ).primeFactors.card = 1 := factor_count 81 1 [3, 3, 3, 3]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors95 : (95 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 95 2 [5, 19]
+theorem factors95 : (95 : ℕ).primeFactors.card = 2 := factor_count 95 2 [5, 19]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors99 : (99 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 99 2 [3, 3, 11]
+theorem factors99 : (99 : ℕ).primeFactors.card = 2 := factor_count 99 2 [3, 3, 11]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors105 : (105 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 105 3 [3, 5, 7]
+theorem factors105 : (105 : ℕ).primeFactors.card = 3 := factor_count 105 3 [3, 5, 7]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors107 : (107 : ℕ).primeFactors.card = 1 := by
-  exact factor_count 107 1 [107]
+theorem factors107 : (107 : ℕ).primeFactors.card = 1 := factor_count 107 1 [107]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors111 : (111 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 111 2 [3, 37]
+theorem factors111 : (111 : ℕ).primeFactors.card = 2 := factor_count 111 2 [3, 37]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors125 : (125 : ℕ).primeFactors.card = 1 := by
-  exact factor_count 125 1 [5, 5, 5]
+theorem factors125 : (125 : ℕ).primeFactors.card = 1 := factor_count 125 1 [5, 5, 5]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors129 : (129 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 129 2 [3, 43]
+theorem factors129 : (129 : ℕ).primeFactors.card = 2 := factor_count 129 2 [3, 43]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors165 : (165 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 165 3 [3, 5, 11]
+theorem factors165 : (165 : ℕ).primeFactors.card = 3 := factor_count 165 3 [3, 5, 11]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors195 : (195 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 195 3 [3, 5, 13]
+theorem factors195 : (195 : ℕ).primeFactors.card = 3 := factor_count 195 3 [3, 5, 13]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors221 : (221 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 221 2 [13, 17]
+theorem factors221 : (221 : ℕ).primeFactors.card = 2 := factor_count 221 2 [13, 17]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors225 : (225 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 225 2 [3, 3, 5, 5]
+theorem factors225 : (225 : ℕ).primeFactors.card = 2 := factor_count 225 2 [3, 3, 5, 5]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors231 : (231 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 231 3 [3, 7, 11]
+theorem factors231 : (231 : ℕ).primeFactors.card = 3 := factor_count 231 3 [3, 7, 11]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors255 : (255 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 255 3 [3, 5, 17]
+theorem factors255 : (255 : ℕ).primeFactors.card = 3 := factor_count 255 3 [3, 5, 17]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors273 : (273 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 273 3 [3, 7, 13]
+theorem factors273 : (273 : ℕ).primeFactors.card = 3 := factor_count 273 3 [3, 7, 13]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors275 : (275 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 275 2 [5, 5, 11]
+theorem factors275 : (275 : ℕ).primeFactors.card = 2 := factor_count 275 2 [5, 5, 11]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors279 : (279 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 279 2 [3, 3, 31]
+theorem factors279 : (279 : ℕ).primeFactors.card = 2 := factor_count 279 2 [3, 3, 31]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors285 : (285 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 285 3 [3, 5, 19]
+theorem factors285 : (285 : ℕ).primeFactors.card = 3 := factor_count 285 3 [3, 5, 19]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors305 : (305 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 305 2 [5, 61]
+theorem factors305 : (305 : ℕ).primeFactors.card = 2 := factor_count 305 2 [5, 61]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors309 : (309 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 309 2 [3, 103]
+theorem factors309 : (309 : ℕ).primeFactors.card = 2 := factor_count 309 2 [3, 103]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors315 : (315 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 315 3 [3, 3, 5, 7]
+theorem factors315 : (315 : ℕ).primeFactors.card = 3 := factor_count 315 3 [3, 3, 5, 7]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors345 : (345 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 345 3 [3, 5, 23]
+theorem factors345 : (345 : ℕ).primeFactors.card = 3 := factor_count 345 3 [3, 5, 23]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors347 : (347 : ℕ).primeFactors.card = 1 := by
-  exact factor_count 347 1 [347]
+theorem factors347 : (347 : ℕ).primeFactors.card = 1 := factor_count 347 1 [347]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors351 : (351 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 351 2 [3, 3, 3, 13]
+theorem factors351 : (351 : ℕ).primeFactors.card = 2 := factor_count 351 2 [3, 3, 3, 13]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors357 : (357 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 357 3 [3, 7, 17]
+theorem factors357 : (357 : ℕ).primeFactors.card = 3 := factor_count 357 3 [3, 7, 17]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors377 : (377 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 377 2 [13, 29]
+theorem factors377 : (377 : ℕ).primeFactors.card = 2 := factor_count 377 2 [13, 29]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors381 : (381 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 381 2 [3, 127]
+theorem factors381 : (381 : ℕ).primeFactors.card = 2 := factor_count 381 2 [3, 127]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors385 : (385 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 385 3 [5, 7, 11]
+theorem factors385 : (385 : ℕ).primeFactors.card = 3 := factor_count 385 3 [5, 7, 11]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors399 : (399 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 399 3 [3, 7, 19]
+theorem factors399 : (399 : ℕ).primeFactors.card = 3 := factor_count 399 3 [3, 7, 19]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors429 : (429 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 429 3 [3, 11, 13]
+theorem factors429 : (429 : ℕ).primeFactors.card = 3 := factor_count 429 3 [3, 11, 13]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors435 : (435 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 435 3 [3, 5, 29]
+theorem factors435 : (435 : ℕ).primeFactors.card = 3 := factor_count 435 3 [3, 5, 29]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors437 : (437 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 437 2 [19, 23]
+theorem factors437 : (437 : ℕ).primeFactors.card = 2 := factor_count 437 2 [19, 23]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors441 : (441 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 441 2 [3, 3, 7, 7]
+theorem factors441 : (441 : ℕ).primeFactors.card = 2 := factor_count 441 2 [3, 3, 7, 7]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors455 : (455 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 455 3 [5, 7, 13]
+theorem factors455 : (455 : ℕ).primeFactors.card = 3 := factor_count 455 3 [5, 7, 13]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors459 : (459 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 459 2 [3, 3, 3, 17]
+theorem factors459 : (459 : ℕ).primeFactors.card = 2 := factor_count 459 2 [3, 3, 3, 17]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors463 : (463 : ℕ).primeFactors.card = 1 := by
-  exact factor_count 463 1 [463]
+theorem factors463 : (463 : ℕ).primeFactors.card = 1 := factor_count 463 1 [463]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors465 : (465 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 465 3 [3, 5, 31]
+theorem factors465 : (465 : ℕ).primeFactors.card = 3 := factor_count 465 3 [3, 5, 31]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors485 : (485 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 485 2 [5, 97]
+theorem factors485 : (485 : ℕ).primeFactors.card = 2 := factor_count 485 2 [5, 97]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors489 : (489 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 489 2 [3, 163]
+theorem factors489 : (489 : ℕ).primeFactors.card = 2 := factor_count 489 2 [3, 163]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors497 : (497 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 497 2 [7, 71]
+theorem factors497 : (497 : ℕ).primeFactors.card = 2 := factor_count 497 2 [7, 71]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors501 : (501 : ℕ).primeFactors.card = 2 := by
-  exact factor_count 501 2 [3, 167]
+theorem factors501 : (501 : ℕ).primeFactors.card = 2 := factor_count 501 2 [3, 167]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors525 : (525 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 525 3 [3, 5, 5, 7]
+theorem factors525 : (525 : ℕ).primeFactors.card = 3 := factor_count 525 3 [3, 5, 5, 7]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors555 : (555 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 555 3 [3, 5, 37]
+theorem factors555 : (555 : ℕ).primeFactors.card = 3 := factor_count 555 3 [3, 5, 37]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors561 : (561 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 561 3 [3, 11, 17]
+theorem factors561 : (561 : ℕ).primeFactors.card = 3 := factor_count 561 3 [3, 11, 17]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors585 : (585 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 585 3 [3, 3, 5, 13]
+theorem factors585 : (585 : ℕ).primeFactors.card = 3 := factor_count 585 3 [3, 3, 5, 13]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors595 : (595 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 595 3 [5, 7, 17]
+theorem factors595 : (595 : ℕ).primeFactors.card = 3 := factor_count 595 3 [5, 7, 17]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem factors609 : (609 : ℕ).primeFactors.card = 3 := by
-  exact factor_count 609 3 [3, 7, 29]
+theorem factors609 : (609 : ℕ).primeFactors.card = 3 := factor_count 609 3 [3, 7, 29]
     (by decide) (by decide +kernel) (by decide)
 
-private theorem supported_spec (p : ℕ) (hp : p ∈ supported) :
+theorem supported_spec (p : ℕ) (hp : p ∈ supported) :
     p < 608 ∧ inSequence p := by
   simp only [supported, Finset.mem_insert, Finset.mem_singleton] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -757,7 +656,7 @@ private theorem supported_spec (p : ℕ) (hp : p ∈ supported) :
     rw [factors609]
     decide
 
-private theorem excluded_spec (p : ℕ) (hp : p ∈ excluded) :
+theorem excluded_spec (p : ℕ) (hp : p ∈ excluded) :
     p < 604 ∧ ordinaryPair p ∧ ¬ sequencePair p := by
   simp only [excluded, Finset.mem_insert, Finset.mem_singleton] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -862,7 +761,7 @@ private theorem excluded_spec (p : ℕ) (hp : p ∈ excluded) :
     rw [factors497, factors501] at hf
     omega
 
-private theorem countIn_lower : 29 ≤ count inSequence 607 := by
+theorem countIn_lower : 29 ≤ count inSequence 607 := by
   have hc : supported.card = 29 := by decide
   rw [← hc]
   apply Finset.card_le_card
@@ -870,7 +769,7 @@ private theorem countIn_lower : 29 ≤ count inSequence 607 := by
   obtain ⟨hbound, hmem⟩ := supported_spec p hp
   exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hbound,hmem⟩
 
-private theorem countBoth_upper : count sequencePair 603 ≤ 7 := by
+theorem countBoth_upper : count sequencePair 603 ≤ 7 := by
   let matched := (Finset.range 604).filter sequencePair
   have hc : excluded.card = 20 := by decide
   have hd : Disjoint matched excluded := Finset.disjoint_left.mpr (by
