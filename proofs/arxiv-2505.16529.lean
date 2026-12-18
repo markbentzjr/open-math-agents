@@ -1,7 +1,5 @@
 import OMAStatements.S_arxiv_2505_16529
-import Mathlib
-
-open OMA.S_arxiv_2505_16529 in
+open OMA.S_arxiv_2505_16529
 def OMA.SS : Finset Mat :=
   {!![1,0;0,1], !![2,0;0,2], !![4,0;0,4], !![3,0;0,3],
    !![0,1;2,0], !![0,2;4,0], !![0,4;3,0], !![0,3;1,0],
@@ -11,7 +9,6 @@ def OMA.SS : Finset Mat :=
 theorem OMA.SS_mul : ∀ x ∈ OMA.SS, ∀ y ∈ OMA.SS, x * y ∈ OMA.SS := by
   decide +kernel
 
-open OMA.S_arxiv_2505_16529 in
 theorem OMA.SS_words : ∀ x ∈ OMA.SS, ∃ i ∈ Finset.range 8, ∃ j ∈ Finset.range 2, a ^ i * b ^ j = x := by
   decide +kernel
 
@@ -24,7 +21,6 @@ theorem OMA.SS_one : (1 : OMA.S_arxiv_2505_16529.Mat) ∈ OMA.SS := by
 theorem OMA.SS_ab : OMA.S_arxiv_2505_16529.a ∈ OMA.SS ∧ OMA.S_arxiv_2505_16529.b ∈ OMA.SS := by
   decide +kernel
 
-open OMA.S_arxiv_2505_16529 in
 theorem OMA.G_eq : (G : Set Mat) = ↑OMA.SS := by
   apply Set.Subset.antisymm
   · let T : Submonoid Mat :=
