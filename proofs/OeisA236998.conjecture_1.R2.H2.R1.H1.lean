@@ -8,10 +8,10 @@ using Euler's product formula to compute the totients from their prime factors. 
 
 namespace OMA.P_OeisA236998_conjecture_1_R2_H2_R1_H1
 
-private def phi (n : ℕ) : ℕ :=
+def phi (n : ℕ) : ℕ :=
   (n / ∏ q ∈ n.primeFactors, q) * ∏ q ∈ n.primeFactors, (q - 1)
 
-private def Certified (p c x : ℕ) : Prop :=
+def Certified (p c x : ℕ) : Prop :=
   let y := c * p - x
   0 < x ∧ x < y ∧ x + y = c * p ∧ IsSquare (phi x * phi y) ∧
     (∀ q ∈ x.primeFactors, q ≤ p) ∧ (∀ q ∈ y.primeFactors, q ≤ p)
@@ -20,11 +20,11 @@ private instance (p c x : ℕ) : Decidable (Certified p c x) := by
   unfold Certified
   infer_instance
 
-private def HasSplit (p c : ℕ) : Prop :=
+def HasSplit (p c : ℕ) : Prop :=
   ∃ x y : ℕ, 0 < x ∧ x < y ∧ x + y = c * p ∧ IsSquare (x.totient * y.totient) ∧
     ∀ q ∈ (x * y).primeFactors, q ≤ p
 
-private theorem certified_split {p c x : ℕ} (h : Certified p c x) : HasSplit p c := by
+theorem certified_split {p c x : ℕ} (h : Certified p c x) : HasSplit p c := by
   obtain ⟨hx, hxy, heq, hsq, hfx, hfy⟩ := h
   refine ⟨x, c * p - x, hx, hxy, heq, ?_, ?_⟩
   · rwa [Nat.totient_eq_div_primeFactors_mul x,
@@ -35,7 +35,7 @@ private theorem certified_split {p c x : ℕ} (h : Certified p c x) : HasSplit p
     · exact hfx q hq
     · exact hfy q hq
 
-private def CertifiedBlock (start : ℕ) (rows : Array (ℕ × ℕ × ℕ)) : Prop :=
+def CertifiedBlock (start : ℕ) (rows : Array (ℕ × ℕ × ℕ)) : Prop :=
   ∀ i : Fin rows.size,
     let p := start + i.val
     let entry := rows[i]
@@ -47,7 +47,7 @@ private instance (start : ℕ) (rows : Array (ℕ × ℕ × ℕ)) :
   unfold CertifiedBlock
   infer_instance
 
-private theorem split_in_block {start : ℕ} {rows : Array (ℕ × ℕ × ℕ)}
+theorem split_in_block {start : ℕ} {rows : Array (ℕ × ℕ × ℕ)}
     (h : CertifiedBlock start rows) {p c : ℕ} (hlo : start ≤ p)
     (hhi : p < start + rows.size) (hp : p.Prime) (hc : c = 1 ∨ c = 2 ∨ c = 5)
     (h19 : (c, p) ≠ (2, 19)) (h11 : (c, p) ≠ (5, 11)) : HasSplit p c := by
@@ -62,7 +62,7 @@ private theorem split_in_block {start : ℕ} {rows : Array (ℕ × ℕ × ℕ)}
   · exact certified_split (h2 (fun he => h19 (by simp [he])))
   · exact certified_split (h5 (fun he => h11 (by simp [he])))
 
-private def block11 : Array (ℕ × ℕ × ℕ) := #[
+def block11 : Array (ℕ × ℕ × ℕ) := #[
   (1, 6, 0), (0, 0, 0), (1, 6, 2), (0, 0, 0), (0, 0, 0), (0, 0, 0), (5, 2, 7),
   (0, 0, 0), (2, 0, 4), (0, 0, 0), (0, 0, 0), (0, 0, 0), (3, 7, 1), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (12, 1, 17), (0, 0, 0), (4, 2, 3),
@@ -73,10 +73,9 @@ private def block11 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block11_ok : CertifiedBlock 11 block11 := by decide +kernel
+theorem block11_ok : CertifiedBlock 11 block11 := by decide +kernel
 
-private def block61 : Array (ℕ × ℕ × ℕ) := #[
+def block61 : Array (ℕ × ℕ × ℕ) := #[
   (1, 8, 1), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (3, 8, 15),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (3, 17, 13), (0, 0, 0), (10, 10, 1), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (5, 6, 20), (0, 0, 0), (0, 0, 0),
@@ -87,10 +86,9 @@ private def block61 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block61_ok : CertifiedBlock 61 block61 := by decide +kernel
+theorem block61_ok : CertifiedBlock 61 block61 := by decide +kernel
 
-private def block111 : Array (ℕ × ℕ × ℕ) := #[
+def block111 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (0, 0, 0), (5, 4, 15), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (1, 7, 5), (0, 0, 0), (0, 0, 0), (0, 0, 0), (5, 6, 7),
@@ -101,10 +99,9 @@ private def block111 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block111_ok : CertifiedBlock 111 block111 := by decide +kernel
+theorem block111_ok : CertifiedBlock 111 block111 := by decide +kernel
 
-private def block161 : Array (ℕ × ℕ × ℕ) := #[
+def block161 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (0, 0, 0), (15, 3, 39), (0, 0, 0), (0, 0, 0), (0, 0, 0), (4, 7, 10),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (27, 6, 11), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (16, 7, 19), (0, 0, 0), (13, 21, 9),
@@ -115,10 +112,9 @@ private def block161 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block161_ok : CertifiedBlock 161 block161 := by decide +kernel
+theorem block161_ok : CertifiedBlock 161 block161 := by decide +kernel
 
-private def block211 : Array (ℕ × ℕ × ℕ) := #[
+def block211 : Array (ℕ × ℕ × ℕ) := #[
   (85, 22, 26), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (13, 2, 27), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (8, 10, 1), (0, 0, 0), (10, 2, 74), (0, 0, 0), (0, 0, 0),
@@ -129,10 +125,9 @@ private def block211 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block211_ok : CertifiedBlock 211 block211 := by decide +kernel
+theorem block211_ok : CertifiedBlock 211 block211 := by decide +kernel
 
-private def block261 : Array (ℕ × ℕ × ℕ) := #[
+def block261 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (0, 0, 0), (20, 12, 54), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (9, 34, 13), (0, 0, 0), (15, 2, 4), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (18, 4, 13), (0, 0, 0), (0, 0, 0), (0, 0, 0), (6, 42, 11),
@@ -143,10 +138,9 @@ private def block261 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block261_ok : CertifiedBlock 261 block261 := by decide +kernel
+theorem block261_ok : CertifiedBlock 261 block261 := by decide +kernel
 
-private def block311 : Array (ℕ × ℕ × ℕ) := #[
+def block311 : Array (ℕ × ℕ × ℕ) := #[
   (9, 16, 19), (0, 0, 0), (7, 20, 13), (0, 0, 0), (0, 0, 0), (0, 0, 0), (2, 5, 35),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (65, 10, 5),
@@ -157,10 +151,9 @@ private def block311 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block311_ok : CertifiedBlock 311 block311 := by decide +kernel
+theorem block311_ok : CertifiedBlock 311 block311 := by decide +kernel
 
-private def block361 : Array (ℕ × ℕ × ℕ) := #[
+def block361 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (7, 4, 25),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (117, 6, 136), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (4, 30, 4), (0, 0, 0), (0, 0, 0),
@@ -171,10 +164,9 @@ private def block361 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block361_ok : CertifiedBlock 361 block361 := by decide +kernel
+theorem block361_ok : CertifiedBlock 361 block361 := by decide +kernel
 
-private def block411 : Array (ℕ × ℕ × ℕ) := #[
+def block411 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (14, 135, 48), (0, 0, 0), (11, 17, 57), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (27, 37, 48),
@@ -185,10 +177,9 @@ private def block411 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block411_ok : CertifiedBlock 411 block411 := by decide +kernel
+theorem block411_ok : CertifiedBlock 411 block411 := by decide +kernel
 
-private def block461 : Array (ℕ × ℕ × ℕ) := #[
+def block461 : Array (ℕ × ℕ × ℕ) := #[
   (5, 4, 43), (0, 0, 0), (4, 16, 20), (0, 0, 0), (0, 0, 0), (0, 0, 0), (33, 16, 135),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (20, 9, 20), (0, 0, 0), (0, 0, 0),
@@ -199,10 +190,9 @@ private def block461 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block461_ok : CertifiedBlock 461 block461 := by decide +kernel
+theorem block461_ok : CertifiedBlock 461 block461 := by decide +kernel
 
-private def block511 : Array (ℕ × ℕ × ℕ) := #[
+def block511 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (8, 13, 7), (0, 0, 0), (10, 38, 140), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
@@ -213,10 +203,9 @@ private def block511 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block511_ok : CertifiedBlock 511 block511 := by decide +kernel
+theorem block511_ok : CertifiedBlock 511 block511 := by decide +kernel
 
-private def block561 : Array (ℕ × ℕ × ℕ) := #[
+def block561 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (0, 0, 0), (17, 16, 7), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (2, 18, 10), (0, 0, 0), (1, 8, 50), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (10, 13, 78), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
@@ -227,10 +216,9 @@ private def block561 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block561_ok : CertifiedBlock 561 block561 := by decide +kernel
+theorem block561_ok : CertifiedBlock 561 block561 := by decide +kernel
 
-private def block611 : Array (ℕ × ℕ × ℕ) := #[
+def block611 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (0, 0, 0), (18, 10, 218), (0, 0, 0), (0, 0, 0), (0, 0, 0), (13, 19, 1),
   (0, 0, 0), (18, 14, 7), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (1, 14, 3),
@@ -241,10 +229,9 @@ private def block611 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block611_ok : CertifiedBlock 611 block611 := by decide +kernel
+theorem block611_ok : CertifiedBlock 611 block611 := by decide +kernel
 
-private def block661 : Array (ℕ × ℕ × ℕ) := #[
+def block661 : Array (ℕ × ℕ × ℕ) := #[
   (7, 26, 7), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (7, 192, 35), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (14, 3, 11), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
@@ -255,10 +242,9 @@ private def block661 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block661_ok : CertifiedBlock 661 block661 := by decide +kernel
+theorem block661_ok : CertifiedBlock 661 block661 := by decide +kernel
 
-private def block711 : Array (ℕ × ℕ × ℕ) := #[
+def block711 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (16, 88, 31), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (13, 14, 65), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
@@ -269,10 +255,9 @@ private def block711 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block711_ok : CertifiedBlock 711 block711 := by decide +kernel
+theorem block711_ok : CertifiedBlock 711 block711 := by decide +kernel
 
-private def block761 : Array (ℕ × ℕ × ℕ) := #[
+def block761 : Array (ℕ × ℕ × ℕ) := #[
   (61, 2, 55), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (1, 13, 5), (0, 0, 0), (0, 0, 0), (0, 0, 0), (5, 4, 27), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
@@ -283,10 +268,9 @@ private def block761 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block761_ok : CertifiedBlock 761 block761 := by decide +kernel
+theorem block761_ok : CertifiedBlock 761 block761 := by decide +kernel
 
-private def block811 : Array (ℕ × ℕ × ℕ) := #[
+def block811 : Array (ℕ × ℕ × ℕ) := #[
   (35, 6, 2), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (5, 7, 1), (0, 0, 0), (44, 16, 3), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (2, 24, 4), (0, 0, 0), (50, 8, 22), (0, 0, 0), (0, 0, 0),
@@ -297,10 +281,9 @@ private def block811 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block811_ok : CertifiedBlock 811 block811 := by decide +kernel
+theorem block811_ok : CertifiedBlock 811 block811 := by decide +kernel
 
-private def block861 : Array (ℕ × ℕ × ℕ) := #[
+def block861 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (0, 0, 0), (69, 21, 64), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (41, 2, 2), (0, 0, 0), (0, 0, 0), (0, 0, 0), (8, 7, 5),
@@ -311,10 +294,9 @@ private def block861 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block861_ok : CertifiedBlock 861 block861 := by decide +kernel
+theorem block861_ok : CertifiedBlock 861 block861 := by decide +kernel
 
-private def block911 : Array (ℕ × ℕ × ℕ) := #[
+def block911 : Array (ℕ × ℕ × ℕ) := #[
   (29, 2, 96), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (13, 2, 17), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (19, 34, 70), (0, 0, 0), (0, 0, 0),
@@ -325,10 +307,9 @@ private def block911 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block911_ok : CertifiedBlock 911 block911 := by decide +kernel
+theorem block911_ok : CertifiedBlock 911 block911 := by decide +kernel
 
-private def block961 : Array (ℕ × ℕ × ℕ) := #[
+def block961 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (18, 15, 66),
   (0, 0, 0), (0, 0, 0), (0, 0, 0), (2, 18, 10), (0, 0, 0), (0, 0, 0), (0, 0, 0),
   (0, 0, 0), (0, 0, 0), (5, 56, 37), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
@@ -337,12 +318,11 @@ private def block961 : Array (ℕ × ℕ × ℕ) := #[
   (0, 0, 0), (12, 3, 75)]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem block961_ok : CertifiedBlock 961 block961 := by decide +kernel
+theorem block961_ok : CertifiedBlock 961 block961 := by decide +kernel
 
 end OMA.P_OeisA236998_conjecture_1_R2_H2_R1_H1
 
-open OMA.P_OeisA236998_conjecture_1_R2_H2_R1_H1 in
+open OMA.P_OeisA236998_conjecture_1_R2_H2_R1_H1
 theorem OMA.solution : OMA.R_OeisA236998_conjecture_1_R2_H2_R1.H1 := by
   intro p c hp hlo hhi hc h19 h11
   by_cases hb : p < 61

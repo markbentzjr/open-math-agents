@@ -1,6 +1,4 @@
 import OMAStatements.S_oeis_a334514
-import Mathlib
-
 /-! Barker's conjectures for cyclic Rule 107. From width 17 onwards a pair
 of off cells travels four places every four steps, with three intervening
 patterns. The exact period is lcm(n,4). Smaller cycles are certified directly. -/
@@ -9,7 +7,7 @@ open OMA.S_oeis_a334514
 
 /-- The exceptional cells in the first twelve stages, against the alternating
 uniform background. Indices n-j represent negative offsets. -/
-private def rule107Mask (n : ℕ) : ℕ → ℕ → Bool
+def rule107Mask (n : ℕ) : ℕ → ℕ → Bool
   | 0, i => decide (i = 0)
   | 1, i => !decide (i = 0 ∨ i = 1)
   | 2, i => decide (i = n-1 ∨ i = 1 ∨ i = 2)
@@ -23,21 +21,21 @@ private def rule107Mask (n : ℕ) : ℕ → ℕ → Bool
   | 10, i => decide (i = n-2 ∨ i = n-1 ∨ i = 1 ∨ i = 2 ∨ i = 6 ∨ i = 7 ∨ i = 9 ∨ i = 10)
   | _, i => !decide (i = 3 ∨ i = 11)
 
-private lemma rule107_pred_val {n : ℕ} (i : Fin n) :
+lemma rule107_pred_val {n : ℕ} (i : Fin n) :
     (i.val+n-1) % n = if i.val = 0 then n-1 else i.val-1 := by
   split_ifs with h
   · rw [h, zero_add, Nat.mod_eq_of_lt (by omega)]
   · rw [show i.val+n-1 = i.val-1+n by omega, Nat.add_mod_right,
       Nat.mod_eq_of_lt (by omega)]
 
-private lemma rule107_succ_val {n : ℕ} (i : Fin n) :
+lemma rule107_succ_val {n : ℕ} (i : Fin n) :
     (i.val+1) % n = if i.val+1 = n then 0 else i.val+1 := by
   split_ifs with h
   · simp [h]
   · exact Nat.mod_eq_of_lt (by omega)
 
 set_option maxHeartbeats 1200000 in
-private lemma rule107_mask_step {n : ℕ} (hn : 17 ≤ n) (i : Fin n)
+lemma rule107_mask_step {n : ℕ} (hn : 17 ≤ n) (i : Fin n)
     (t : ℕ) (ht : t < 11) :
     step 107 n (fun j => rule107Mask n t j.val) i = rule107Mask n (t+1) i.val := by
   simp only [step, rule107_pred_val, rule107_succ_val]
@@ -50,7 +48,7 @@ private lemma rule107_mask_step {n : ℕ} (hn : 17 ≤ n) (i : Fin n)
     simp (disch := omega) only [rule107Mask, if_pos, if_neg, true_or, or_true,
       decide_eq_true, decide_eq_false] <;> decide
 
-private lemma rule107_state_mask {n : ℕ} (hn : 17 ≤ n) (t : ℕ) (ht : t ≤ 11) (i : Fin n) :
+lemma rule107_state_mask {n : ℕ} (hn : 17 ≤ n) (t : ℕ) (ht : t ≤ 11) (i : Fin n) :
     state 107 n t i = rule107Mask n t i.val := by
   induction t generalizing i with
   | zero => rfl
@@ -60,23 +58,23 @@ private lemma rule107_state_mask {n : ℕ} (hn : 17 ≤ n) (t : ℕ) (ht : t ≤
       exact ih (by omega) j]
     exact rule107_mask_step hn i t (by omega)
 
-private lemma rule107_seven {n : ℕ} (hn : 17 ≤ n) (i : Fin n) :
+lemma rule107_seven {n : ℕ} (hn : 17 ≤ n) (i : Fin n) :
     state 107 n 7 i = !decide (i.val = n-1 ∨ i.val = 7) :=
   rule107_state_mask hn 7 (by decide) i
 
-private lemma rule107_eight {n : ℕ} (hn : 17 ≤ n) (i : Fin n) :
+lemma rule107_eight {n : ℕ} (hn : 17 ≤ n) (i : Fin n) :
     state 107 n 8 i = decide (i.val = n-2 ∨ i.val = n-1 ∨ i.val = 0 ∨ i.val = 6 ∨ i.val = 7 ∨ i.val = 8) :=
   rule107_state_mask hn 8 (by decide) i
 
-private lemma rule107_nine {n : ℕ} (hn : 17 ≤ n) (i : Fin n) :
+lemma rule107_nine {n : ℕ} (hn : 17 ≤ n) (i : Fin n) :
     state 107 n 9 i = !decide (i.val = n-1 ∨ i.val = 1 ∨ i.val = 7 ∨ i.val = 9) :=
   rule107_state_mask hn 9 (by decide) i
 
-private lemma rule107_ten {n : ℕ} (hn : 17 ≤ n) (i : Fin n) :
+lemma rule107_ten {n : ℕ} (hn : 17 ≤ n) (i : Fin n) :
     state 107 n 10 i = decide (i.val = n-2 ∨ i.val = n-1 ∨ i.val = 1 ∨ i.val = 2 ∨ i.val = 6 ∨ i.val = 7 ∨ i.val = 9 ∨ i.val = 10) :=
   rule107_state_mask hn 10 (by decide) i
 
-private lemma rule107_eleven {n : ℕ} [NeZero n] (hn : 17 ≤ n) (i : Fin n) :
+lemma rule107_eleven {n : ℕ} [NeZero n] (hn : 17 ≤ n) (i : Fin n) :
     state 107 n 11 i = state 107 n 7 (i - 4) := by
   rw [rule107_state_mask hn 11 (by decide), rule107_seven hn]
   simp only [rule107Mask, Bool.not_inj_iff, decide_eq_decide, Fin.val_sub,
@@ -88,9 +86,8 @@ private lemma rule107_eleven {n : ℕ} [NeZero n] (hn : 17 ≤ n) (i : Fin n) :
       Nat.mod_eq_of_lt (by omega : i.val-4 < n)]
     omega
 
-open OMA.S_oeis_a334514
 
-private lemma rule107_stabilizer {n : ℕ} [NeZero n] (hn : 17 ≤ n)
+lemma rule107_stabilizer {n : ℕ} [NeZero n] (hn : 17 ≤ n)
     (h7 : ∀ i : Fin n, state 107 n 7 i = !decide (i.val=n-1 ∨ i.val=7))
     (s : Fin n) (h : ∀ i : Fin n, state 107 n 7 (i+s) = state 107 n 7 i) :
     s = 0 := by
@@ -110,7 +107,7 @@ private lemma rule107_stabilizer {n : ℕ} [NeZero n] (hn : 17 ≤ n)
 
 /-- If a shifted configuration has three distinct holes, it cannot agree
 with the seventh row, which has only two. -/
-private lemma rule107_three_holes {n : ℕ} [NeZero n]
+lemma rule107_three_holes {n : ℕ} [NeZero n]
     (h7 : ∀ i : Fin n, state 107 n 7 i = !decide (i.val=n-1 ∨ i.val=7))
     (t : Fin n → Bool) (x y z : Fin n)
     (hxy : x ≠ y) (hyz : y ≠ z) (hxz : x ≠ z)
@@ -133,7 +130,7 @@ private lemma rule107_three_holes {n : ℕ} [NeZero n]
   have := hole z hz
   omega
 
-private lemma rule107_no_other_shift {n : ℕ} [NeZero n] (hn : 17 ≤ n)
+lemma rule107_no_other_shift {n : ℕ} [NeZero n] (hn : 17 ≤ n)
     (h7 : ∀ i : Fin n, state 107 n 7 i = !decide (i.val=n-1 ∨ i.val=7))
     (h8 : ∀ i : Fin n, state 107 n 8 i = decide (i.val=n-2 ∨ i.val=n-1 ∨ i.val=0 ∨
       i.val=6 ∨ i.val=7 ∨ i.val=8))
@@ -159,14 +156,14 @@ private lemma rule107_no_other_shift {n : ℕ} [NeZero n] (hn : 17 ≤ n)
 
 open OMA.S_oeis_a334514 Fin.NatCast
 
-private lemma rule107_prev {n : ℕ} [NeZero n] (hn : 17 ≤ n) (i : Fin n) :
+lemma rule107_prev {n : ℕ} [NeZero n] (hn : 17 ≤ n) (i : Fin n) :
     (⟨(i.val+n-1)%n, Nat.mod_lt _ (Fin.pos i)⟩ : Fin n) = i-1 := by
   apply Fin.ext
   simp only [Fin.sub_def, Fin.val_one', Nat.mod_eq_of_lt (by omega : 1<n)]
   congr 1
   omega
 
-private lemma rule107_step_shift {n : ℕ} [NeZero n] (hn : 17 ≤ n)
+lemma rule107_step_shift {n : ℕ} [NeZero n] (hn : 17 ≤ n)
     (x : Fin n → Bool) (s i : Fin n) :
     step 107 n (fun j => x (j+s)) i = step 107 n x (i+s) := by
   have next (j : Fin n) : (⟨(j.val+1)%n, Nat.mod_lt _ (Fin.pos j)⟩ : Fin n) = j+1 := by
@@ -177,7 +174,7 @@ private lemma rule107_step_shift {n : ℕ} [NeZero n] (hn : 17 ≤ n)
   dsimp only
   rw [show i-1+s=(i+s)-1 by abel, show i+1+s=(i+s)+1 by abel]
 
-private lemma rule107_orbit {n : ℕ} [NeZero n] (hn : 17 ≤ n)
+lemma rule107_orbit {n : ℕ} [NeZero n] (hn : 17 ≤ n)
     (shift : ∀ i : Fin n, state 107 n 11 i = state 107 n 7 (i-4))
     (stabilizer : ∀ s : Fin n, (∀ i, state 107 n 7 (i+s) = state 107 n 7 i) → s=0)
     (different : ∀ q : ℕ, 0 < q → q < 4 → ∀ s : Fin n,
@@ -264,9 +261,8 @@ private lemma rule107_orbit {n : ℕ} [NeZero n] (hn : 17 ≤ n)
   have rk : r=4*k := by omega
   exact Nat.le_of_dvd hr (Nat.lcm_dvd ((rk ▸ Nat.dvd_of_mod_eq_zero md) : n ∣ r) ⟨k,rk⟩)
 
-open OMA.S_oeis_a334514
 
-private lemma rule107_certify {n T P : ℕ} (hn : n ≠ 0) (hp : 0 < P) (table : List ℕ)
+lemma rule107_certify {n T P : ℕ} (hn : n ≠ 0) (hp : 0 < P) (table : List ℕ)
     (h0 : ∀ i : Fin n, decide (i.val = 0) = (table.getD 0 0).testBit i.val)
     (hstep : ∀ j : Fin (T+P), ∀ i : Fin n,
       step 107 n (fun k => (table.getD j.val 0).testBit k.val) i =
@@ -322,59 +318,50 @@ private lemma rule107_certify {n T P : ℕ} (hn : n ≠ 0) (hp : 0 < P) (table :
   exact congrFun same i
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_1 : a 1 = 2 := by
+lemma rule107_small_1 : a 1 = 2 := by
   apply rule107_certify (T := 0) (by decide) (by decide)
       [1, 0, 1] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_2 : a 2 = 2 := by
+lemma rule107_small_2 : a 2 = 2 := by
   apply rule107_certify (T := 0) (by decide) (by decide)
       [1, 2, 1] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_3 : a 3 = 3 := by
+lemma rule107_small_3 : a 3 = 3 := by
   apply rule107_certify (T := 0) (by decide) (by decide)
       [1, 4, 2, 1] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_4 : a 4 = 2 := by
+lemma rule107_small_4 : a 4 = 2 := by
   apply rule107_certify (T := 2) (by decide) (by decide)
       [1, 12, 14, 11, 14] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_5 : a 5 = 15 := by
+lemma rule107_small_5 : a 5 = 15 := by
   apply rule107_certify (T := 1) (by decide) (by decide)
       [1, 28, 22, 15, 25, 13, 30, 19, 26, 29, 7, 21,
        27, 14, 11, 23, 28] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_6 : a 6 = 2 := by
+lemma rule107_small_6 : a 6 = 2 := by
   apply rule107_certify (T := 5) (by decide) (by decide)
       [1, 60, 38, 23, 45, 63, 0, 63] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_7 : a 7 = 28 := by
+lemma rule107_small_7 : a 7 = 28 := by
   apply rule107_certify (T := 4) (by decide) (by decide)
       [1, 124, 70, 55, 125, 7, 117, 27, 95, 112, 94, 51,
        123, 14, 107, 54, 63, 97, 61, 102, 119, 28, 87, 108,
        126, 67, 122, 77, 111, 56, 47, 89, 125] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_8 : a 8 = 2 := by
+lemma rule107_small_8 : a 8 = 2 := by
   apply rule107_certify (T := 3) (by decide) (by decide)
       [1, 252, 134, 119, 221, 119] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_9 : a 9 = 36 := by
+lemma rule107_small_9 : a 9 = 36 := by
   apply rule107_certify (T := 6) (by decide) (by decide)
       [1, 508, 262, 247, 413, 215, 493, 63, 417, 221, 502, 287,
        464, 366, 251, 399, 232, 183, 381, 455, 116, 347, 446, 483,
@@ -382,30 +369,26 @@ private lemma rule107_small_9 : a 9 = 36 := by
        135, 373, 475, 126, 323, 442, 493] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_10 : a 10 = 20 := by
+lemma rule107_small_10 : a 10 = 20 := by
   apply rule107_certify (T := 7) (by decide) (by decide)
       [1, 1020, 518, 503, 797, 471, 877, 511, 769, 509, 774, 1015,
        28, 983, 108, 895, 448, 383, 705, 1021, 7, 1013, 27, 991,
        112, 863, 432, 511] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_11 : a 11 = 11 := by
+lemma rule107_small_11 : a 11 = 11 := by
   apply rule107_certify (T := 1) (by decide) (by decide)
       [1, 2044, 1030, 1015, 1565, 983, 1645, 895, 1985, 125, 1862, 1463,
        2044] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_12 : a 12 = 12 := by
+lemma rule107_small_12 : a 12 = 12 := by
   apply rule107_certify (T := 3) (by decide) (by decide)
       [1, 4092, 2054, 2039, 3101, 2007, 3181, 1919, 3521, 1917, 3526, 3959,
        476, 3447, 1756, 2039] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_13 : a 13 = 117 := by
+lemma rule107_small_13 : a 13 = 117 := by
   apply rule107_certify (T := 11) (by decide) (by decide)
       [1, 8188, 4102, 4087, 6173, 4055, 6253, 3967, 6593, 3453, 7878, 5111,
        6684, 7638, 5999, 7672, 5902, 3563, 7991, 444, 7655, 1844, 5563, 7150,
@@ -420,8 +403,7 @@ private lemma rule107_small_13 : a 13 = 117 := by
        3688, 2935, 6109, 7287, 1884, 5559, 7164, 7686, 5111] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_14 : a 14 = 28 := by
+lemma rule107_small_14 : a 14 = 28 := by
   apply rule107_certify (T := 11) (by decide) (by decide)
       [1, 16380, 8198, 8183, 12317, 8151, 12397, 8063, 12737, 7549, 14022, 16375,
        28, 16343, 108, 16255, 448, 15743, 1728, 14335, 7168, 6143, 11265, 16381,
@@ -429,8 +411,7 @@ private lemma rule107_small_14 : a 14 = 28 := by
        12289, 8189, 12294, 16375] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_15 : a 15 = 60 := by
+lemma rule107_small_15 : a 15 = 60 := by
   apply rule107_certify (T := 7) (by decide) (by decide)
       [1, 32764, 16390, 16375, 24605, 16343, 24685, 16255, 25025, 15741, 26310, 30711,
        7196, 22487, 27756, 32638, 16835, 32122, 18125, 30703, 7224, 22447, 27864, 32510,
@@ -440,13 +421,12 @@ private lemma rule107_small_15 : a 15 = 60 := by
        24801, 16061, 25446, 31735, 3612, 27607, 13932, 16255] <;> decide +kernel
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2500000 in
-private lemma rule107_small_16 : a 16 = 8 := by
+lemma rule107_small_16 : a 16 = 8 := by
   apply rule107_certify (T := 7) (by decide) (by decide)
       [1, 65532, 32774, 32759, 49181, 32727, 49261, 32639, 49601, 32125, 50886, 63479,
        7196, 55255, 27756, 32639] <;> decide +kernel
 
-private lemma rule107_small (n : ℕ) (hn : n < 17) :
+lemma rule107_small (n : ℕ) (hn : n < 17) :
     a n = ([0, 2, 2, 3, 2, 15, 2, 28, 2, 36, 20, 11, 12, 117, 28, 60, 8] : List ℕ).getD n 0 := by
   interval_cases n
   · rfl
@@ -470,7 +450,7 @@ private lemma rule107_small (n : ℕ) (hn : n < 17) :
 open OMA.S_oeis_a334514 PowerSeries
 
 set_option maxHeartbeats 3000000 in
-private lemma rule107_conclusion
+lemma rule107_conclusion
     (hs : ∀ n : ℕ, n < 17 → a n = ([0,2,2,3,2,15,2,28,2,36,20,11,12,117,28,60,8] : List ℕ).getD n 0)
     (tailLaw : ∀ n : ℕ, 17 ≤ n → a n = n * (4 / Nat.gcd n 4)) :
     (∀ n : ℕ, 24 < n → (a n : ℤ) = 2 * a (n - 4) - a (n - 8)) ∧

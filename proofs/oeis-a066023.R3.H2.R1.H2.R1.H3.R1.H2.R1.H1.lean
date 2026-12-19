@@ -13,24 +13,24 @@ namespace A066023CarryWindow
 open private center cubic scaled monic relative_sign from
   OMAReductions.R_oeis_a066023_R3_H2_R1_H2_R1_H3_R1_H2_R1
 
-private def cost (k : ℤ) : ℤ := k ^ 3 + 200 * k
+def cost (k : ℤ) : ℤ := k ^ 3 + 200 * k
 
-private theorem scaledCubic (k s ell : ℤ) :
+theorem scaledCubic (k s ell : ℤ) :
     scaled s k (108 * k * ell) = 1259712 * k ^ 2 * cubic k s ell := by
   unfold scaled monic cubic
   ring
 
-private def rescaled (s k d x : ℤ) : ℤ :=
+def rescaled (s k d x : ℤ) : ℤ :=
   monic (d * (108 * (6 * s ^ 2 + 2))) (d ^ 2 * (11664 * k * (4 * s ^ 3 + 9 * s + 2 * k)))
     (d ^ 3 * (1259712 * k ^ 2 * (s ^ 4 + (4 * s + k) ^ 2))) x
 
-private theorem rescale (s k d x : ℤ) : rescaled s k d (d * x) = d ^ 3 * scaled s k x := by
+theorem rescale (s k d x : ℤ) : rescaled s k d (d * x) = d ^ 3 * scaled s k x := by
   unfold rescaled scaled monic
   ring
 
 /-- After shifting `k` and `s - k` to nonnegative variables, the required
 signs are certificates with nonnegative coefficients. -/
-private theorem centerSigns {k s : ℤ} (hk : 8 ≤ k) (hs : k ≤ s) :
+theorem centerSigns {k s : ℤ} (hk : 8 ≤ k) (hs : k ≤ s) :
     0 < center s k ∧ scaled s k (center s k) < 0 ∧
       0 < rescaled s k s (s * center s k + cost k) := by
   obtain ⟨u, hu, rfl⟩ : ∃ u : ℤ, 0 ≤ u ∧ s = k + u := ⟨s - k, by omega, by ring⟩
@@ -45,7 +45,7 @@ private theorem centerSigns {k s : ℤ} (hk : 8 ≤ k) (hs : k ≤ s) :
   · ring_nf
     positivity
 
-private theorem rootWindow {k s ell : ℤ} (hk : 8 ≤ k) (hs : k ≤ s) (hell : 0 < ell)
+theorem rootWindow {k s ell : ℤ} (hk : 8 ≤ k) (hs : k ≤ s) (hell : 0 < ell)
     (hroot : cubic k s ell = 0) :
     center s k < 108 * k * ell ∧ (108 * k * ell - center s k) * s < cost k := by
   let x := 108 * k * ell
@@ -69,7 +69,7 @@ private theorem rootWindow {k s ell : ℤ} (hk : 8 ≤ k) (hs : k ≤ s) (hell :
   change center s k < x ∧ (x - center s k) * s < cost k
   exact ⟨low, by nlinarith only [high]⟩
 
-private theorem excludeBracket {k s ell lo : ℤ} (hk : 0 < k) (hs : 0 < s)
+theorem excludeBracket {k s ell lo : ℤ} (hk : 0 < k) (hs : 0 < s)
     (hell : 0 < ell) (hlo : 0 < lo) (hneg : cubic k s lo < 0)
     (hpos : 0 < cubic k s (lo + 1)) (hroot : cubic k s ell = 0) : False := by
   have hkM : 0 < 108 * k := by positivity
@@ -90,51 +90,51 @@ private theorem excludeBracket {k s ell lo : ℤ} (hk : 0 < k) (hs : 0 < s)
   omega
 
 
-private def gap (k r : ℕ) : ℕ :=
+def gap (k r : ℕ) : ℕ :=
   let d : ℤ := 108 * k
   (d - center r k % d).toNat
 
-private def cap (k r : ℕ) : ℕ :=
+def cap (k r : ℕ) : ℕ :=
   min ((7 * k ^ 3 + 1260 * k - 1) / 45) ((k ^ 3 + 200 * k - 1) / gap k r)
 
-private def count (k r : ℕ) : ℕ := (cap k r - r) / (3 * k) + 1
+def count (k r : ℕ) : ℕ := (cap k r - r) / (3 * k) + 1
 
-private def cubicLeft (k ell : ℕ) : ℕ := k * ell ^ 3
+def cubicLeft (k ell : ℕ) : ℕ := k * ell ^ 3
 
-private def cubicRight (k s ell : ℕ) : ℕ :=
+def cubicRight (k s ell : ℕ) : ℕ :=
   ((6 * s ^ 2 + 2) * ell + (4 * s ^ 3 + 9 * s + 2 * k)) * ell + s ^ 4 + (4 * s + k) ^ 2
 
-private theorem cubicAsDifference (k s ell : ℕ) :
+theorem cubicAsDifference (k s ell : ℕ) :
     cubic k s ell = (cubicLeft k ell : ℤ) - (cubicRight k s ell : ℤ) := by
   unfold cubic cubicLeft cubicRight
   push_cast
   ring
 
 /-- The integer comparisons use natural arithmetic on both sides of the cubic. -/
-private def bisect (k s : ℕ) : ℕ → ℕ → ℕ → ℕ
+def bisect (k s : ℕ) : ℕ → ℕ → ℕ → ℕ
   | 0, lo, _ => lo
   | fuel + 1, lo, hi =>
     let mid := (lo + hi) / 2
     if cubicLeft k mid ≤ cubicRight k s mid then bisect k s fuel mid hi
     else bisect k s fuel lo mid
 
-private def bracket (k s : ℕ) : ℕ :=
+def bracket (k s : ℕ) : ℕ :=
   let lo := (648 * s ^ 2 + 72 * k * s + 216 - 5 * k ^ 2) / (108 * k)
   if cubicRight k s (lo + 1) < cubicLeft k (lo + 1) then lo
   else if cubicRight k s (lo + 2) < cubicLeft k (lo + 2) then lo + 1
   else bisect k s 16 0 (2 + 20 * s ^ 2 / k + s + k)
 
 /-- The proposed endpoints only matter through their verified sign tests. -/
-private def checkBracket (k s : ℕ) : Bool :=
+def checkBracket (k s : ℕ) : Bool :=
   let lo := bracket k s
   decide (0 < lo ∧ cubicLeft k lo < cubicRight k s lo ∧
     cubicRight k s (lo + 1) < cubicLeft k (lo + 1))
 
-private def allBelow (p : ℕ → Bool) : ℕ → Bool
+def allBelow (p : ℕ → Bool) : ℕ → Bool
   | 0 => true
   | n + 1 => p n && allBelow p n
 
-private theorem ofAllBelow {p : ℕ → Bool} {n : ℕ} (hp : allBelow p n = true)
+theorem ofAllBelow {p : ℕ → Bool} {n : ℕ} (hp : allBelow p n = true)
     (j : ℕ) (hj : j < n) : p j = true := by
   induction n with
   | zero => omega
@@ -145,64 +145,53 @@ private theorem ofAllBelow {p : ℕ → Bool} {n : ℕ} (hp : allBelow p n = tru
     · rwa [he]
     · exact ih htail (by omega)
 
-private def smallScan (k : ℕ) : Bool :=
+def smallScan (k : ℕ) : Bool :=
   allBelow (fun s => if s = 0 then true else checkBracket k s) k
 
-private def largeScan (k : ℕ) : Bool :=
+def largeScan (k : ℕ) : Bool :=
   allBelow (fun r => allBelow (fun t =>
     let s := r + 3 * k * t
     if s < k then true else checkBracket k s) (count k r)) (3 * k)
 
-private def scanBlock (block : ℕ) : Bool :=
+def scanBlock (block : ℕ) : Bool :=
   allBelow (fun r =>
     let k := 8 + 11 * block + r
     smallScan k && largeScan k) 11
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
-private theorem checkBlock0 : scanBlock 0 = true := by decide +kernel
+theorem checkBlock0 : scanBlock 0 = true := by decide +kernel
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
-private theorem checkBlock1 : scanBlock 1 = true := by decide +kernel
+theorem checkBlock1 : scanBlock 1 = true := by decide +kernel
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
-private theorem checkBlock2 : scanBlock 2 = true := by decide +kernel
+theorem checkBlock2 : scanBlock 2 = true := by decide +kernel
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
-private theorem checkBlock3 : scanBlock 3 = true := by decide +kernel
+theorem checkBlock3 : scanBlock 3 = true := by decide +kernel
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
-private theorem checkBlock4 : scanBlock 4 = true := by decide +kernel
+theorem checkBlock4 : scanBlock 4 = true := by decide +kernel
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
-private theorem checkBlock5 : scanBlock 5 = true := by decide +kernel
+theorem checkBlock5 : scanBlock 5 = true := by decide +kernel
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
-private theorem checkBlock6 : scanBlock 6 = true := by decide +kernel
+theorem checkBlock6 : scanBlock 6 = true := by decide +kernel
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
-private theorem checkBlock7 : scanBlock 7 = true := by decide +kernel
+theorem checkBlock7 : scanBlock 7 = true := by decide +kernel
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
-private theorem checkBlock8 : scanBlock 8 = true := by decide +kernel
+theorem checkBlock8 : scanBlock 8 = true := by decide +kernel
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
-private theorem checkBlock9 : scanBlock 9 = true := by decide +kernel
+theorem checkBlock9 : scanBlock 9 = true := by decide +kernel
 
 set_option maxRecDepth 50000 in
-set_option maxHeartbeats 50000000 in
-private theorem checkBlock10 : scanBlock 10 = true := by decide +kernel
+theorem checkBlock10 : scanBlock 10 = true := by decide +kernel
 
-private theorem scanBlockTrue (block : Fin 11) : scanBlock block.val = true := by
+theorem scanBlockTrue (block : Fin 11) : scanBlock block.val = true := by
   fin_cases block
   · exact checkBlock0
   · exact checkBlock1
@@ -216,20 +205,20 @@ private theorem scanBlockTrue (block : Fin 11) : scanBlock block.val = true := b
   · exact checkBlock9
   · exact checkBlock10
 
-private theorem gapCast {k r : ℕ} (hk : 0 < k) :
+theorem gapCast {k r : ℕ} (hk : 0 < k) :
     (gap k r : ℤ) = 108 * (k : ℤ) - center r k % (108 * (k : ℤ)) := by
   unfold gap
   have hd : 0 < 108 * (k : ℤ) := by positivity
   exact Int.toNat_of_nonneg (sub_nonneg.mpr (Int.emod_lt_of_pos _ hd).le)
 
-private theorem gapPos {k r : ℕ} (hk : 0 < k) : 0 < gap k r := by
+theorem gapPos {k r : ℕ} (hk : 0 < k) : 0 < gap k r := by
   have hd : 0 < 108 * (k : ℤ) := by positivity
   have hh : 0 < (gap k r : ℤ) := by
     rw [gapCast hk]
     exact sub_pos.mpr (Int.emod_lt_of_pos _ hd)
   exact_mod_cast hh
 
-private theorem gapPeriodic (k s : ℕ) : gap k s = gap k (s % (3 * k)) := by
+theorem gapPeriodic (k s : ℕ) : gap k s = gap k (s % (3 * k)) := by
   let r := s % (3 * k)
   let t := s / (3 * k)
   have hst : (r : ℤ) + 3 * (k : ℤ) * (t : ℤ) = (s : ℤ) := by
@@ -246,7 +235,7 @@ private theorem gapPeriodic (k s : ℕ) : gap k s = gap k (s % (3 * k)) := by
 
 /-- The distance to the next multiple of `108 * k` only depends on
 the residue of the deficit modulo `3 * k`. -/
-private theorem gapBound {k s ell : ℕ} (hk : 8 ≤ k) (hs : k ≤ s) (hell : 0 < ell)
+theorem gapBound {k s ell : ℕ} (hk : 8 ≤ k) (hs : k ≤ s) (hell : 0 < ell)
     (hroot : cubic k s ell = 0) : gap k (s % (3 * k)) * s < k ^ 3 + 200 * k := by
   have hk0 : 0 < k := by omega
   have ⟨low, high⟩ := rootWindow (by exact_mod_cast hk) (by exact_mod_cast hs)
@@ -267,7 +256,7 @@ private theorem gapBound {k s ell : ℕ} (hk : 8 ≤ k) (hs : k ≤ s) (hell : 0
   rw [← gapPeriodic k s]
   exact_mod_cast hcast
 
-private theorem capBound {k s ell : ℕ} (hk : 8 ≤ k) (hs : k ≤ s) (hell : 0 < ell)
+theorem capBound {k s ell : ℕ} (hk : 8 ≤ k) (hs : k ≤ s) (hell : 0 < ell)
     (hroot : cubic k s ell = 0) (hbound : 45 * s < 7 * k ^ 3 + 1260 * k) :
     s ≤ cap k (s % (3 * k)) := by
   have hk0 : 0 < k := by omega
@@ -281,7 +270,7 @@ private theorem capBound {k s ell : ℕ} (hk : 8 ≤ k) (hs : k ≤ s) (hell : 0
     rw [mul_comm]
     omega
 
-private theorem allScans {k : ℕ} (hk : 8 ≤ k) (hk' : k ≤ 128) :
+theorem allScans {k : ℕ} (hk : 8 ≤ k) (hk' : k ≤ 128) :
     smallScan k = true ∧ largeScan k = true := by
   let index := k - 8
   let block := index / 11
@@ -299,13 +288,13 @@ private theorem allScans {k : ℕ} (hk : 8 ≤ k) (hk' : k ≤ 128) :
   rw [hK] at checked
   exact (Bool.and_eq_true _ _).mp checked
 
-private theorem checkedSmall {k s : ℕ} (hscan : smallScan k = true) (hs : 0 < s)
+theorem checkedSmall {k s : ℕ} (hscan : smallScan k = true) (hs : 0 < s)
     (hsk : s < k) : checkBracket k s = true := by
   unfold smallScan at hscan
   have found := ofAllBelow hscan s hsk
   simpa only [if_neg (Nat.ne_of_gt hs)] using found
 
-private theorem checkedLarge {k s : ℕ} (hk : 0 < k) (hscan : largeScan k = true) (hs : k ≤ s)
+theorem checkedLarge {k s : ℕ} (hk : 0 < k) (hscan : largeScan k = true) (hs : k ≤ s)
     (hc : s ≤ cap k (s % (3 * k))) : checkBracket k s = true := by
   let r := s % (3 * k)
   let t := s / (3 * k)
@@ -326,7 +315,7 @@ private theorem checkedLarge {k s : ℕ} (hk : 0 < k) (hscan : largeScan k = tru
   rw [hsplit] at found
   simpa only [if_neg (not_lt.mpr hs)] using found
 
-private theorem solve : OMA.R_oeis_a066023_R3_H2_R1_H2_R1_H3_R1_H2_R1.H1 := by
+theorem solve : OMA.R_oeis_a066023_R3_H2_R1_H2_R1_H3_R1_H2_R1.H1 := by
   intro n m p e h A L s k chart _ _ _ _ carry hk hk' hbound
   rcases chart with ⟨_, _, _, _, _, _, _, _, _, hL, hLA, _, _, _, _, _, _, _, _⟩
   rcases carry with ⟨hDef, _, _, _, _, hCubic, _, _, _, _, _, _⟩
@@ -367,5 +356,4 @@ private theorem solve : OMA.R_oeis_a066023_R3_H2_R1_H2_R1_H3_R1_H2_R1.H1 := by
 
 end A066023CarryWindow
 
-theorem OMA.solution : OMA.R_oeis_a066023_R3_H2_R1_H2_R1_H3_R1_H2_R1.H1 := by
-  exact A066023CarryWindow.solve
+theorem OMA.solution : OMA.R_oeis_a066023_R3_H2_R1_H2_R1_H3_R1_H2_R1.H1 := A066023CarryWindow.solve

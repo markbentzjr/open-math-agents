@@ -18,7 +18,7 @@ def op (x y : H) : H :=
 def hinv (x : H) : H :=
   ⟨-x.a, -x.b, -x.c + x.a * x.b⟩
 
-private theorem op_assoc (x y z : H) :
+theorem op_assoc (x y z : H) :
     op (op x y) z = op x (op y z) := by
   cases x
   cases y
@@ -26,17 +26,17 @@ private theorem op_assoc (x y z : H) :
   dsimp [op]
   congr 1 <;> ring
 
-private theorem zero_op (x : H) : op ⟨0, 0, 0⟩ x = x := by
+theorem zero_op (x : H) : op ⟨0, 0, 0⟩ x = x := by
   cases x
   dsimp [op]
   congr 1 <;> ring
 
-private theorem op_zero (x : H) : op x ⟨0, 0, 0⟩ = x := by
+theorem op_zero (x : H) : op x ⟨0, 0, 0⟩ = x := by
   cases x
   dsimp [op]
   congr 1 <;> ring
 
-private theorem hinv_op (x : H) : op (hinv x) x = ⟨0, 0, 0⟩ := by
+theorem hinv_op (x : H) : op (hinv x) x = ⟨0, 0, 0⟩ := by
   cases x
   dsimp [op, hinv]
   congr 1 <;> ring
@@ -55,26 +55,26 @@ def gx : H := ⟨1, 0, 0⟩
 def gy : H := ⟨0, 1, 0⟩
 
 set_option maxRecDepth 4096 in
-private theorem center_iff (x : H) :
+theorem center_iff (x : H) :
     x ∈ Subgroup.center H ↔ x.a = 0 ∧ x.b = 0 := by
   revert x
   simp only [Subgroup.mem_center_iff]
   decide +kernel
 
-private theorem z_central : z ∈ Subgroup.center H :=
+theorem z_central : z ∈ Subgroup.center H :=
   (center_iff z).mpr ⟨rfl, rfl⟩
 
-private theorem z_comm (x : H) : z * x = x * z := by
+theorem z_comm (x : H) : z * x = x * z := by
   revert x
   decide +kernel
 
-private theorem center_choices (x : H) (hx : x ∈ Subgroup.center H) :
+theorem center_choices (x : H) (hx : x ∈ Subgroup.center H) :
     x = 1 ∨ x = z ∨ x = z * z := by
   revert x
   simp only [center_iff]
   decide +kernel
 
-private theorem center_le_of_z_mem (M : Subgroup H) (hz : z ∈ M) :
+theorem center_le_of_z_mem (M : Subgroup H) (hz : z ∈ M) :
     Subgroup.center H ≤ M := by
   intro x hx
   rcases center_choices x hx with h | h | h
@@ -110,7 +110,7 @@ theorem cardH : Nat.card H = 3 ^ (2 * 1 + 1) := by
   rw [Nat.card_eq_fintype_card]
   decide +kernel
 
-private theorem center_ne_top : Subgroup.center H ≠ ⊤ := by
+theorem center_ne_top : Subgroup.center H ≠ ⊤ := by
   intro heq
   have hx : gx ∈ Subgroup.center H := by
     rw [heq]
@@ -121,19 +121,19 @@ def comm (x y : H) : H :=
   x * y * x⁻¹ * y⁻¹
 
 set_option maxRecDepth 4096 in
-private theorem comm_central (x y : H) :
+theorem comm_central (x y : H) :
     comm x y ∈ Subgroup.center H := by
   revert x y
   simp only [center_iff]
   decide +kernel
 
 set_option maxRecDepth 4096 in
-private theorem comm_choices (x y : H) :
+theorem comm_choices (x y : H) :
     x * y = y * x ∨ comm x y = z ∨ comm x y * comm x y = z := by
   revert x y
   decide +kernel
 
-private theorem z_mem_commutator : z ∈ commutator H := by
+theorem z_mem_commutator : z ∈ commutator H := by
   change z ∈ Subgroup.closure _
   apply Subgroup.subset_closure
   exact ⟨gx, by trivial, gy, by trivial, by decide +kernel⟩
@@ -172,7 +172,7 @@ def centralizerOf (x : H) : Subgroup H where
       _ = (y * x) * y⁻¹ := by rw [hy]
       _ = y * (x * y⁻¹) := mul_assoc _ _ _
 
-private theorem z_mem_of_isCoatom (M : Subgroup H) (hM : IsCoatom M) :
+theorem z_mem_of_isCoatom (M : Subgroup H) (hM : IsCoatom M) :
     z ∈ M := by
   classical
   by_contra hz
@@ -222,11 +222,11 @@ def coordinate : Bool → H → ZMod 3
   | false, x => x.b
   | true, x => x.a
 
-private theorem coordinate_mul (i : Bool) (x y : H) :
+theorem coordinate_mul (i : Bool) (x y : H) :
     coordinate i (x * y) = coordinate i x + coordinate i y := by
   cases i <;> rfl
 
-private theorem coordinate_inv (i : Bool) (x : H) :
+theorem coordinate_inv (i : Bool) (x : H) :
     coordinate i (x⁻¹) = -coordinate i x := by
   cases i <;> rfl
 
@@ -246,19 +246,19 @@ def hyperplane (i : Bool) : Subgroup H where
     change coordinate i (x⁻¹) = 0
     rw [coordinate_inv, hx, neg_zero]
 
-private theorem coordinate_nonzero :
+theorem coordinate_nonzero :
     ∀ i : Bool, ∃ x : H, coordinate i x ≠ 0 := by
   decide +kernel
 
 set_option maxRecDepth 4096 in
-private theorem coordinate_cover :
+theorem coordinate_cover :
     ∀ (i : Bool) (x y : H), coordinate i x ≠ 0 →
       coordinate i y = 0 ∨
       coordinate i (x⁻¹ * y) = 0 ∨
       coordinate i ((x * x)⁻¹ * y) = 0 := by
   decide +kernel
 
-private theorem hyperplane_isCoatom (i : Bool) :
+theorem hyperplane_isCoatom (i : Bool) :
     IsCoatom (hyperplane i) := by
   classical
   constructor
@@ -288,7 +288,7 @@ private theorem hyperplane_isCoatom (i : Bool) :
     · simpa only [mul_inv_cancel_left] using
         M.mul_mem (M.mul_mem hx hx) (hle hy)
 
-private theorem mem_frattini (x : H) :
+theorem mem_frattini (x : H) :
     x ∈ frattini H ↔
       ∀ M : Subgroup H, IsCoatom M → x ∈ M := by
   simp [frattini, Order.radical]
@@ -368,69 +368,60 @@ def matrix (x : H) : Matrix (Fin 4) (Fin 4) (ZMod 7) :=
        0, 0, 0, root x.a]
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-private theorem matrix_mul00 :
+theorem matrix_mul00 :
     ∀ (c : ZMod 3) (y : H),
       matrix (op ⟨0, 0, c⟩ y) = matrix ⟨0, 0, c⟩ * matrix y := by
   decide +kernel
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-private theorem matrix_mul01 :
+theorem matrix_mul01 :
     ∀ (c : ZMod 3) (y : H),
       matrix (op ⟨0, 1, c⟩ y) = matrix ⟨0, 1, c⟩ * matrix y := by
   decide +kernel
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-private theorem matrix_mul02 :
+theorem matrix_mul02 :
     ∀ (c : ZMod 3) (y : H),
       matrix (op ⟨0, 2, c⟩ y) = matrix ⟨0, 2, c⟩ * matrix y := by
   decide +kernel
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-private theorem matrix_mul10 :
+theorem matrix_mul10 :
     ∀ (c : ZMod 3) (y : H),
       matrix (op ⟨1, 0, c⟩ y) = matrix ⟨1, 0, c⟩ * matrix y := by
   decide +kernel
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-private theorem matrix_mul11 :
+theorem matrix_mul11 :
     ∀ (c : ZMod 3) (y : H),
       matrix (op ⟨1, 1, c⟩ y) = matrix ⟨1, 1, c⟩ * matrix y := by
   decide +kernel
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-private theorem matrix_mul12 :
+theorem matrix_mul12 :
     ∀ (c : ZMod 3) (y : H),
       matrix (op ⟨1, 2, c⟩ y) = matrix ⟨1, 2, c⟩ * matrix y := by
   decide +kernel
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-private theorem matrix_mul20 :
+theorem matrix_mul20 :
     ∀ (c : ZMod 3) (y : H),
       matrix (op ⟨2, 0, c⟩ y) = matrix ⟨2, 0, c⟩ * matrix y := by
   decide +kernel
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-private theorem matrix_mul21 :
+theorem matrix_mul21 :
     ∀ (c : ZMod 3) (y : H),
       matrix (op ⟨2, 1, c⟩ y) = matrix ⟨2, 1, c⟩ * matrix y := by
   decide +kernel
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-private theorem matrix_mul22 :
+theorem matrix_mul22 :
     ∀ (c : ZMod 3) (y : H),
       matrix (op ⟨2, 2, c⟩ y) = matrix ⟨2, 2, c⟩ * matrix y := by
   decide +kernel
 
-private theorem matrix_mul (x y : H) :
+theorem matrix_mul (x y : H) :
     matrix (x * y) = matrix x * matrix y := by
   rcases x with ⟨a, b, c⟩
   fin_cases a <;> fin_cases b <;>
@@ -445,12 +436,11 @@ private theorem matrix_mul (x y : H) :
     | exact matrix_mul21 c y
     | exact matrix_mul22 c y
 
-private theorem matrix_one : matrix (1 : H) = 1 := by
+theorem matrix_one : matrix (1 : H) = 1 := by
   decide +kernel
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-private theorem matrix_injective : Function.Injective matrix := by
+theorem matrix_injective : Function.Injective matrix := by
   decide +kernel
 
 def representationUnit (x : H) :
@@ -478,7 +468,7 @@ theorem rho_injective : Function.Injective rho := by
     (fun u : Matrix.GeneralLinearGroup (Fin 4) (ZMod 7) =>
       (u : Matrix (Fin 4) (Fin 4) (ZMod 7))) h
 
-private theorem trace_neq :
+theorem trace_neq :
     Matrix.trace (matrix (autom gx)) ≠ Matrix.trace (matrix gx) := by
   decide +kernel
 
@@ -522,7 +512,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_130667.main) := by
   have hbad :=
     (h OMA.Work.H 3 1
       (by decide +kernel)
-      (by exact ⟨1, rfl⟩)
+      (⟨1, rfl⟩)
       OMA.Work.cardH OMA.Work.extraspecial
       (ZMod 7) (Fin 4) OMA.Work.rho OMA.Work.rho_injective).1
   exact OMA.Work.not_induced
