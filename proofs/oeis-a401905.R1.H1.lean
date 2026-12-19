@@ -285,3 +285,4 @@ theorem OMA.solution : OMA.R_oeis_a401905_R1.H1 := by
   change Fusible (5 / 2 + 1 / 2 ^ 51) ∧ (5 / 2 : ℚ) < 5 / 2 + 1 / 2 ^ 51
   exact ⟨(tree_iff _).mp endpoint_fusible, by norm_num⟩
 
+
